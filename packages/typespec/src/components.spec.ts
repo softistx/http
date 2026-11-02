@@ -180,7 +180,7 @@ using Nxgt;
 	]);
 });
 
-it('refuses one server URL defined twice on a path, and emits nothing', async () => {
+it('refuses one server URL defined twice on a path, keeping the first', async () => {
 	const file = await variant(`
 import "@typespec/http";
 import "@nxgt/typespec";
@@ -192,7 +192,7 @@ using Nxgt;
 `);
 	const { doc, codes } = await emit(file);
 	expect(codes).toEqual(['@nxgt/typespec/path-server-conflict']);
-	expect(doc).toEqual({});
+	expect(doc['paths']['/q'].servers).toHaveLength(1);
 });
 
 const HEAD = `
@@ -246,6 +246,66 @@ it('keeps each service its own servers and responses on a path they share', asyn
 	// Each document has its own component.
 	expect(a?.['components'].responses.Gone).toBeDefined();
 	expect(b?.['components'].responses.Gone).toBeDefined();
+});
+
+const SERVICES = (body: string) => `${HEAD}${body}`;
+
+it('keeps a dotted service name its own servers beside a plain one', async () => {
+	const file = await variant(
+		SERVICES(`
+@service namespace A { @route("/p") @pathServer("https://a.example.com") @get op fromA(): string; }
+namespace Org {
+  @service namespace B { @route("/p") @pathServer("https://b.example.com") @get op fromB(): string; }
+}
+`),
+	);
+	const { docs, codes } = await emit(file, '3.1.0', '@nxgt/typespec', null);
+	expect(codes).toEqual([]);
+	const urls = Object.values(docs).map((doc) => doc['paths']['/p'].servers);
+	expect(urls.sort((l, r) => l[0].url.localeCompare(r[0].url))).toEqual([
+		[{ url: 'https://a.example.com' }],
+		[{ url: 'https://b.example.com' }],
+	]);
+});
+
+it('gives a nested service only the servers of its own operations', async () => {
+	const file = await variant(
+		SERVICES(`
+@service namespace Outer {
+  @route("/p") @pathServer("https://outer.example.com") @get op fromOuter(): string;
+  @service namespace Inner {
+    @route("/p") @pathServer("https://inner.example.com") @post op fromInner(): string;
+  }
+}
+`),
+	);
+	const { docs, codes } = await emit(file, '3.1.0', '@nxgt/typespec', null);
+	expect(codes).toEqual([]);
+	const servers = Object.values(docs)
+		.map((doc) => doc['paths']['/p'].servers.map((s: Doc) => s['url']))
+		.sort((l, r) => l.length - r.length);
+	expect(servers).toEqual([
+		['https://inner.example.com'],
+		['https://outer.example.com', 'https://inner.example.com'],
+	]);
+});
+
+it('is not fooled by a service named like the file', async () => {
+	const file = await variant(
+		SERVICES(`
+@service namespace openapi { @route("/p") @pathServer("https://one.example.com") @get op one(): string; }
+@service namespace Other { @route("/p") @pathServer("https://two.example.com") @get op two(): string; }
+`),
+	);
+	const { docs, codes } = await emit(file, '3.1.0', '@nxgt/typespec', null);
+	expect(codes).toEqual([]);
+	const urls = Object.values(docs).map(
+		(doc) => doc['paths']['/p'].servers[0].url,
+	);
+	expect(urls.sort()).toEqual([
+		'https://one.example.com',
+		'https://two.example.com',
+	]);
 });
 
 it('refuses a URL variable that has no property, and a variable that is not a string', async () => {

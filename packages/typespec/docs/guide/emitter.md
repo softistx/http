@@ -199,7 +199,7 @@ What to know:
 - **A `@pathServer` is for a path item, not an operation**: `get` and `post`
   of one route share it. The same server on several operations of one path is
   written once; one URL with a different description or variables on another
-  is the error `path-server-conflict`, and nothing is emitted.
+  is the error `path-server-conflict`, and the first is the one emitted.
 - **Server variables** are `@server`'s third parameter: each property is a
   variable, its default the variable's `default` (`""` without one), its
   `@doc` the `description`, and a literal, enum or union of literals type its
@@ -229,10 +229,10 @@ What to know:
             default: /jmap
             description: Where it is mounted
   ```
-- **Several services** keep their own: the emitter finds a document's service
-  by its routes and, with several, by the service name in the file name
-  (`openapi.{service-name}.yaml`). Services with the same routes that ask for
-  different things are `shared-service-ambiguous`.
+- **Several services** keep their own: each decorator marks the object the
+  emitter writes for its own operation or header, and the emitter reads and
+  takes off those marks per document, so the same path in two services, a
+  dotted service name or a nested service never mixes them.
 - **Nothing changes without them.** A spec that uses none of the three emits
   byte-identical output, and the hoisting is the same in 3.1 and 3.2.
 - `@nxgt/openapi-codegen` generates a document with `$ref` responses and

@@ -50,7 +50,7 @@ export const $lib = createTypeSpecLibrary({
 		'path-server-conflict': {
 			severity: 'error',
 			messages: {
-				default: paramMessage`${'operation'} gives the server ${'url'} to ${'path'} with a description or variables that differ from another @pathServer of that path. Give the path one definition of it.`,
+				default: paramMessage`Two @pathServer of ${'path'} give the server ${'url'} a description or variables that differ. Give the path one definition of it.`,
 			},
 		},
 		'path-server-missing-variable': {
@@ -69,13 +69,6 @@ export const $lib = createTypeSpecLibrary({
 			severity: 'error',
 			messages: {
 				default: paramMessage`${'name'} is marked @sharedHeader outside a response header: it applies to a @header of a reply only, not to a request header or a body property.`,
-			},
-		},
-		'shared-service-ambiguous': {
-			severity: 'error',
-			messages: {
-				default:
-					'Several services have the routes of one emitted document and ask for different shared responses or path servers on them, so none can be applied. Give the services different routes, or the same definitions.',
 			},
 		},
 		'invalid-component-name': {

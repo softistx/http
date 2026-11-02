@@ -602,7 +602,6 @@ overrides verbs, on a namespace or an interface.
 | `path-server-missing-variable` | error: a `{name}` of a `@pathServer` URL has no property in its parameters |
 | `path-server-invalid-variable` | error: a `@pathServer` variable is not a string, a string enum or a union of strings |
 | `shared-header-misplaced` | error: `@sharedHeader` on a request header or a body property |
-| `shared-service-ambiguous` | error: services with the same routes ask for different shared responses or path servers |
 | `invalid-component-name` | error: the name given to `@sharedResponse` or `@sharedHeader` has a character OpenAPI does not allow in a component name |
 | `path-server-conflict` | error: two `@pathServer` of one path give one URL a different description or variables |
 | `shared-needs-nxgt-emitter` | error: `@typespec/openapi3` is in `emit` beside a `@sharedResponse`, `@sharedHeader` or `@pathServer` |

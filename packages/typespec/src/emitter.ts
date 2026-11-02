@@ -16,10 +16,10 @@ import {
 	NoTarget,
 	type Program,
 } from '@typespec/compiler';
-import { componentsPlan } from './components';
 import { $lib } from './lib';
 import { queryMethods } from './query-method';
 import { withQueryOperations } from './query-operations';
+import { markSharedResponses } from './response-marks';
 import { type Problem, withComponents } from './shared-components';
 
 /** `@typespec/openapi3`'s default, when `openapi-versions` is not set. */
@@ -91,9 +91,10 @@ function reportProblems(program: Program, problems: Problem[]): void {
 		const key = JSON.stringify(problem);
 		if (seen.has(key)) continue;
 		seen.add(key);
-		if (problem.kind === 'ambiguous') {
+		if (problem.kind === 'server') {
 			$lib.reportDiagnostic(program, {
-				code: 'shared-service-ambiguous',
+				code: 'path-server-conflict',
+				format: { path: problem.path, url: problem.url },
 				target: NoTarget,
 			});
 		} else if (problem.kind === 'misplaced') {
@@ -127,7 +128,7 @@ export async function $onEmit(context: EmitContext): Promise<void> {
 	// Every file `@typespec/openapi3` writes goes through `program.host`: a
 	// stand-in whose every call is the real host's, on the real host.
 	const host = program.host;
-	const plan = componentsPlan(program);
+	markSharedResponses(program);
 	const problems: Problem[] = [];
 	const writing = new Proxy(host, {
 		get(target, key) {
@@ -136,7 +137,7 @@ export async function $onEmit(context: EmitContext): Promise<void> {
 					target.writeFile(
 						path,
 						// Components first: the paths still say `post`.
-						withQueryOperations(withComponents(content, plan, problems, path)),
+						withQueryOperations(withComponents(content, problems)),
 					);
 			}
 			const value = Reflect.get(target, key, target);

@@ -390,19 +390,6 @@ parameter and a body property is a schema.
 
 **Fix:** take `@sharedHeader` off, or keep it on a `@header` of a reply model.
 
-## `Several services have the routes of one emitted document and ask for different shared responses or path servers on them, so none can be applied. Give the services different routes, or the same definitions.`
-
-**When:** `tsp compile` with several `@service` namespaces that have the same
-routes and, on them, different `@sharedResponse` or `@pathServer`; the error
-`shared-service-ambiguous`.
-
-**Why:** the emitter finds a document's service by its routes and the service
-name in its file name. Without `{service-name}` in `output-file`, several
-services write one file.
-
-**Fix:** keep the default `output-file` (or put `{service-name}` in it), or
-give the services different routes.
-
 ## `Two shared responses named Failure differ: a component is emitted once. Give each its own name, or make them the same.`
 
 **When:** `tsp compile`; the error `shared-component-conflict`, for two
@@ -419,12 +406,12 @@ The first is the component; the other stays inline in the document.
 @sharedResponse("Refused") @error model B { @statusCode code: 400; b: string; }
 ```
 
-## `listUsers gives the server https://a.example.com to /users with a description or variables that differ from another @pathServer of that path. Give the path one definition of it.`
+## `Two @pathServer of /users give the server https://a.example.com a description or variables that differ. Give the path one definition of it.`
 
-**When:** `tsp compile`; the error `path-server-conflict`. Nothing is emitted.
+**When:** `tsp compile`; the error `path-server-conflict`. The first definition is emitted.
 
 **Why:** operations of one path share its `servers`; the same URL cannot be
-described two ways.
+described two ways. The first definition is the one emitted.
 
 **Fix:** give every `@pathServer` of that URL on the path the same
 description and variables, or put it on one operation.
