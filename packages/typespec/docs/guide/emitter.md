@@ -185,11 +185,16 @@ servers:
 
 What to know:
 
-- **A response header only.** `components.headers` holds response headers; a
-  request `@header` is a parameter, and `@sharedHeader` on one does nothing.
+- **A response header only.** `components.headers` holds response headers.
+  `@sharedHeader` on a request `@header` or on a body property is the error
+  `shared-header-misplaced`; the mark never stays in the document.
 - **A shared response is the whole reply**: description, headers and content.
+  A model with several statuses (`@statusCode code: 400 | 404`) is one
+  component per status, `Name400` and `Name404`, since their descriptions
+  differ.
   Two shared responses, or two shared headers, of one name that differ are the
-  error `shared-component-conflict`; both stay inline. A name is letters,
+  error `shared-component-conflict`: the first is the component, the other
+  stays inline. A name is letters,
   digits, `.`, `_` and `-` (`invalid-component-name` otherwise).
 - **A `@pathServer` is for a path item, not an operation**: `get` and `post`
   of one route share it. The same server on several operations of one path is
@@ -198,7 +203,9 @@ What to know:
 - **Server variables** are `@server`'s third parameter: each property is a
   variable, its default the variable's `default` (`""` without one), its
   `@doc` the `description`, and a literal, enum or union of literals type its
-  `enum`.
+  `enum`. As with `@server`, a variable is a string (a string, a string enum
+  or a union of strings: `path-server-invalid-variable` otherwise), and each
+  `{name}` of the URL needs its property (`path-server-missing-variable`).
 
   ```tsp
   @route("/jmap")
@@ -222,6 +229,10 @@ What to know:
             default: /jmap
             description: Where it is mounted
   ```
+- **Several services** keep their own: the emitter finds a document's service
+  by its routes and, with several, by the service name in the file name
+  (`openapi.{service-name}.yaml`). Services with the same routes that ask for
+  different things are `shared-service-ambiguous`.
 - **Nothing changes without them.** A spec that uses none of the three emits
   byte-identical output, and the hoisting is the same in 3.1 and 3.2.
 - `@nxgt/openapi-codegen` generates a document with `$ref` responses and

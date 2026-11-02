@@ -5,7 +5,7 @@
  * `servers` of one path item, and what the library refuses.
  */
 import { afterAll, expect, it } from 'bun:test';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +26,13 @@ async function emit(
 	file = main,
 	version = '3.1.0',
 	emitter = '@nxgt/typespec',
-): Promise<{ doc: Doc; codes: string[]; messages: string[] }> {
+	outputFile: string | null = 'openapi.yaml',
+): Promise<{
+	doc: Doc;
+	docs: Record<string, Doc>;
+	codes: string[];
+	messages: string[];
+}> {
 	const output = await mkdtemp(join(tmpdir(), 'nxgt-components-'));
 	dirs.push(output);
 	const program = await compile(NodeHost, file, {
@@ -35,16 +41,19 @@ async function emit(
 			[emitter]: {
 				'emitter-output-dir': output,
 				'openapi-versions': [version],
-				'output-file': 'openapi.yaml',
+				...(outputFile === null ? {} : { 'output-file': outputFile }),
 			},
 		},
 	});
-	let doc: Doc = {};
-	try {
-		doc = parse(await readFile(join(output, 'openapi.yaml'), 'utf8'));
-	} catch {}
+	const docs: Record<string, Doc> = {};
+	for (const name of await readdir(output, { recursive: true })) {
+		if (name.endsWith('.yaml')) {
+			docs[name] = parse(await readFile(join(output, name), 'utf8'));
+		}
+	}
 	return {
-		doc,
+		doc: docs['openapi.yaml'] ?? {},
+		docs,
 		codes: program.diagnostics.map(({ code }) => code),
 		messages: program.diagnostics.map(({ message }) => message),
 	};
@@ -120,7 +129,6 @@ using Nxgt;
 @pathServer("{origin}{basePath}", "Mail", {
   @doc("The mail origin") origin: string = "https://mail.example.com",
   @doc("Where it is mounted") basePath: "/jmap" | "/mail" = "/jmap",
-  retries: int32 = 3,
   bare: string,
 })
 @get op session(): string;
@@ -128,7 +136,6 @@ using Nxgt;
 @pathServer("{origin}{basePath}", "Mail", {
   @doc("The mail origin") origin: string = "https://mail.example.com",
   @doc("Where it is mounted") basePath: "/jmap" | "/mail" = "/jmap",
-  retries: int32 = 3,
   bare: string,
 })
 @post op push(): string;
@@ -149,7 +156,6 @@ using Nxgt;
 					description: 'Where it is mounted',
 					enum: ['/jmap', '/mail'],
 				},
-				retries: { default: 3 },
 				bare: { default: '' },
 			},
 		},
@@ -189,16 +195,141 @@ using Nxgt;
 	expect(doc).toEqual({});
 });
 
-it('leaves a request header a parameter, without the mark', async () => {
-	const { doc } = await emit();
-	expect(doc['paths']['/plain'].get.parameters).toEqual([
-		{
-			name: 'x-trace',
-			in: 'header',
-			required: false,
-			schema: { type: 'string' },
-		},
+const HEAD = `
+import "@typespec/http";
+import "@nxgt/typespec";
+using Http;
+using Nxgt;
+`;
+
+it('refuses a @sharedHeader outside a response header, and leaves no mark anywhere', async () => {
+	const file = await variant(`${HEAD}
+@service namespace Marks;
+model Trace { @sharedHeader("Trace") @header("x-trace") trace?: string; }
+model Plain { @sharedHeader("Plain") name: string; }
+@route("/a") @get op a(...Trace): string;
+@route("/b") @post op b(@body body: Plain): string;
+`);
+	const { doc, codes } = await emit(file);
+	expect(codes).toEqual([
+		'@nxgt/typespec/shared-header-misplaced',
+		'@nxgt/typespec/shared-header-misplaced',
 	]);
+	expect(JSON.stringify(doc)).not.toContain('x-nxgt');
+	expect(doc['components'].parameters.Trace).toEqual({
+		name: 'x-trace',
+		in: 'header',
+		required: false,
+		schema: { type: 'string' },
+	});
+});
+
+it('keeps each service its own servers and responses on a path they share', async () => {
+	const file = await variant(`${HEAD}
+@sharedResponse @error model Gone { @statusCode code: 410; message: string; }
+@service namespace A {
+  @route("/p") @pathServer("https://a.example.com") @get op fromA(): string | Gone;
+}
+@service namespace B {
+  @route("/p") @get op fromB(): string | Gone;
+}
+`);
+	const { docs, codes } = await emit(file, '3.1.0', '@nxgt/typespec', null);
+	expect(codes).toEqual([]);
+	const [a, b] = Object.keys(docs)
+		.sort()
+		.map((name) => docs[name] as Doc);
+	expect(a?.['paths']['/p'].servers).toEqual([
+		{ url: 'https://a.example.com' },
+	]);
+	expect(b?.['paths']['/p'].servers).toBeUndefined();
+	// Each document has its own component.
+	expect(a?.['components'].responses.Gone).toBeDefined();
+	expect(b?.['components'].responses.Gone).toBeDefined();
+});
+
+it('refuses a URL variable that has no property, and a variable that is not a string', async () => {
+	const file = await variant(`${HEAD}
+@service namespace Vars;
+@route("/a") @pathServer("https://{tenant}.example.com") @get op a(): string;
+@route("/b") @pathServer("https://{tenant}.example.com", "B", { other: string }) @get op b(): string;
+@route("/c") @pathServer("https://x.example.com:{port}", "C", { port: int32 = 443 }) @get op c(): string;
+@route("/d") @pathServer("https://{r}.example.com", "D", { r: "eu" | "us" = "eu" }) @get op d(): string;
+`);
+	const { codes, messages } = await emit(file);
+	expect(codes).toEqual([
+		'@nxgt/typespec/path-server-missing-variable',
+		'@nxgt/typespec/path-server-missing-variable',
+		'@nxgt/typespec/path-server-invalid-variable',
+	]);
+	expect(messages[0]).toBe(
+		'The server URL https://{tenant}.example.com of a has {tenant}, which is not a property of its parameters. Add the variable, or take the braces out.',
+	);
+	expect(messages[2]).toBe(
+		'The variable port of the @pathServer of c is not a string, a string enum or a union of strings: an OpenAPI server variable is a string.',
+	);
+});
+
+it('compiles a status union and a shared route, one component per status', async () => {
+	const file = await variant(`${HEAD}
+@service namespace Valid;
+@sharedResponse @error model Bad { @statusCode code: 400 | 404; message: string; }
+@route("/a") @get op a(): Bad;
+@route("/b") @sharedRoute @get op b1(): string | Bad;
+@route("/b") @sharedRoute @get op b2(): string | Bad;
+`);
+	const { doc, codes } = await emit(file);
+	expect(codes).toEqual([]);
+	for (const path of ['/a', '/b']) {
+		const replies = doc['paths'][path].get.responses;
+		expect(replies['400']).toEqual({ $ref: '#/components/responses/Bad400' });
+		expect(replies['404']).toEqual({ $ref: '#/components/responses/Bad404' });
+	}
+	expect(Object.keys(doc['components'].responses)).toEqual([
+		'Bad400',
+		'Bad404',
+	]);
+});
+
+it('compiles a shared route whose single status is shared', async () => {
+	const file = await variant(`${HEAD}
+@service namespace Valid;
+@sharedResponse @error model Gone { @statusCode code: 410; message: string; }
+@route("/b") @sharedRoute @get op b1(): string | Gone;
+@route("/b") @sharedRoute @get op b2(): string | Gone;
+`);
+	const { doc, codes } = await emit(file);
+	expect(codes).toEqual([]);
+	expect(doc['paths']['/b'].get.responses['410']).toEqual({
+		$ref: '#/components/responses/Gone',
+	});
+});
+
+const SERVER = (second: string) => `${HEAD}
+@service namespace Clash;
+@route("/q") @pathServer("{o}", "A", { o: string = "x" }) @get op one(): string;
+@route("/q") @pathServer(${second}) @post op two(): string;
+`;
+
+it('refuses a server that differs only in its variables, or only in its description', async () => {
+	for (const second of [
+		'"{o}", "A", { o: string = "y" }',
+		'"{o}", "Other", { o: string = "x" }',
+	]) {
+		const { codes } = await emit(await variant(SERVER(second)));
+		expect(codes).toEqual(['@nxgt/typespec/path-server-conflict']);
+	}
+});
+
+it('accepts the same server with its variables in another order', async () => {
+	const file = await variant(`${HEAD}
+@service namespace Order;
+@route("/q") @pathServer("{a}{b}", "A", { a: string = "1", b: string = "2" }) @get op one(): string;
+@route("/q") @pathServer("{a}{b}", "A", { b: string = "2", a: string = "1" }) @post op two(): string;
+`);
+	const { doc, codes } = await emit(file);
+	expect(codes).toEqual([]);
+	expect(doc['paths']['/q'].servers).toHaveLength(1);
 });
 
 it('refuses two responses of one name that differ, and keeps both inline', async () => {

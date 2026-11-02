@@ -8,6 +8,8 @@
 import {
 	type DecoratorContext,
 	getDoc,
+	getNamespaceFullName,
+	getService,
 	type Model,
 	type ModelProperty,
 	type Operation,
@@ -15,8 +17,9 @@ import {
 	serializeValueAsJson,
 	type Type,
 } from '@typespec/compiler';
+import { $ } from '@typespec/compiler/typekit';
+import { getAllHttpServices } from '@typespec/http';
 import { setExtension } from '@typespec/openapi';
-import { eachHttpOperation } from './http-operations';
 import { $lib } from './lib';
 
 /** The extension a shared header carries, with its component name. */
@@ -45,7 +48,16 @@ export type SharedUse = {
 	status: string;
 };
 
-export type ComponentsPlan = {
+/**
+ * What one service asks of its document. `routes` are its `verb path`
+ * pairs: the emitted document says which service it is by the routes it
+ * holds, since `@typespec/openapi3` writes it through `writeFile` alone.
+ */
+export type ServicePlan = {
+	/** The service namespace's full name, which a multi-service file name carries. */
+	name: string;
+	title: string | undefined;
+	routes: Set<string>;
 	responses: SharedUse[];
 	servers: Map<string, Server[]>;
 };
@@ -88,15 +100,13 @@ export function sharedHeader(
 }
 
 /** The values a variable may take, when its type lists them. */
-function variableEnum(type: Type): unknown[] | undefined {
+function variableEnum(type: Type): string[] | undefined {
 	switch (type.kind) {
 		case 'String':
-		case 'Number':
-		case 'Boolean':
 			return [type.value];
 		case 'Enum':
-			return [...type.members.values()].map(
-				(member) => member.value ?? member.name,
+			return [...type.members.values()].map((member) =>
+				String(member.value ?? member.name),
 			);
 		case 'Union': {
 			const values = [...type.variants.values()].map((variant) =>
@@ -111,25 +121,60 @@ function variableEnum(type: Type): unknown[] | undefined {
 	}
 }
 
+/** Whether a type is a string, as `@server`'s variable must be. */
+function isStringType(program: Program, type: Type): boolean {
+	switch (type.kind) {
+		case 'String':
+			return true;
+		case 'Scalar':
+			return $(program).type.isAssignableTo(
+				type,
+				$(program).builtin.string,
+				type,
+			);
+		case 'Enum':
+			return [...type.members.values()].every(
+				(member) =>
+					member.value === undefined || typeof member.value === 'string',
+			);
+		case 'Union':
+			return [...type.variants.values()].every((variant) =>
+				isStringType(program, variant.type),
+			);
+		default:
+			return false;
+	}
+}
+
 /** `@server`'s parameters: a property's default is the variable's, its doc the description. */
 function serverVariables(
 	program: Program,
+	target: Operation,
 	parameters: Model,
 ): Record<string, ServerVariable> {
 	const variables: Record<string, ServerVariable> = {};
 	for (const [name, property] of parameters.properties) {
-		const value =
-			property.defaultValue === undefined
-				? ''
-				: (serializeValueAsJson(
-						program,
-						property.defaultValue,
-						property.type,
-					) as ServerVariable['default']);
+		if (!isStringType(program, property.type)) {
+			$lib.reportDiagnostic(program, {
+				code: 'path-server-invalid-variable',
+				format: { operation: target.name, variable: name },
+				target: property,
+			});
+			continue;
+		}
 		const description = getDoc(program, property);
 		const values = variableEnum(property.type);
 		variables[name] = {
-			default: value,
+			default:
+				property.defaultValue === undefined
+					? ''
+					: String(
+							serializeValueAsJson(
+								program,
+								property.defaultValue,
+								property.type,
+							),
+						),
 			...(description === undefined ? {} : { description }),
 			...(values === undefined ? {} : { enum: values }),
 		};
@@ -145,10 +190,23 @@ export function pathServer(
 	parameters?: Model,
 ): void {
 	const { program } = context;
+	const variables =
+		parameters === undefined
+			? {}
+			: serverVariables(program, target, parameters);
+	for (const [, variable] of url.matchAll(/\{([^}]+)\}/g)) {
+		if (variable !== undefined && !(variable in variables)) {
+			// A variable refused above is reported once, not again as missing.
+			if (parameters?.properties.has(variable)) continue;
+			$lib.reportDiagnostic(program, {
+				code: 'path-server-missing-variable',
+				format: { operation: target.name, url, variable },
+				target: context.getArgumentTarget(0) ?? target,
+			});
+		}
+	}
 	const map = program.stateMap($lib.stateKeys.pathServers);
 	const servers: Server[] = map.get(target) ?? [];
-	const variables =
-		parameters === undefined ? {} : serverVariables(program, parameters);
 	servers.push({
 		url,
 		...(description === undefined ? {} : { description }),
@@ -196,36 +254,85 @@ function statusKey(
 		: undefined;
 }
 
-/** What the marked decorators ask of the emitted document. */
-export function componentsPlan(program: Program): ComponentsPlan {
+/** Canonical text of a value, whatever the order of its keys. */
+export function canonical(value: unknown): string {
+	return JSON.stringify(value, (_, held: unknown) =>
+		typeof held === 'object' && held !== null && !Array.isArray(held)
+			? Object.fromEntries(
+					Object.entries(held).sort(([left], [right]) =>
+						left < right ? -1 : 1,
+					),
+				)
+			: held,
+	);
+}
+
+/**
+ * What the marked decorators ask of each service's document. A model whose
+ * replies have several statuses (`@statusCode code: 400 | 404`) gets one
+ * component per status, `Name400` and `Name404`: their descriptions differ.
+ */
+export function componentsPlan(program: Program): ServicePlan[] {
 	const names = program.stateMap($lib.stateKeys.sharedResponses);
 	const pathServers = program.stateMap($lib.stateKeys.pathServers);
-	const plan: ComponentsPlan = { responses: [], servers: new Map() };
-	if (names.size === 0 && pathServers.size === 0) return plan;
-	eachHttpOperation(program, ({ operation, path, verb, responses }) => {
-		for (const reply of responses) {
-			const name = names.get(reply.type);
-			const status = statusKey(reply.statusCodes);
-			if (typeof name === 'string' && status !== undefined) {
-				plan.responses.push({ name, path, verb, status });
+	if (names.size === 0 && pathServers.size === 0) return [];
+	const [services] = getAllHttpServices(program);
+	const statuses = new Map<Type, Set<string>>();
+	for (const service of services) {
+		for (const { responses } of service.operations) {
+			for (const reply of responses) {
+				const status = statusKey(reply.statusCodes);
+				if (status === undefined || !names.has(reply.type)) continue;
+				statuses.set(
+					reply.type,
+					(statuses.get(reply.type) ?? new Set()).add(status),
+				);
 			}
 		}
-		const servers: Server[] | undefined = pathServers.get(operation);
-		if (servers === undefined) return;
-		const held = plan.servers.get(path) ?? [];
-		for (const server of servers) {
-			const same = held.find(({ url }) => url === server.url);
-			if (same === undefined) {
-				held.push(server);
-			} else if (JSON.stringify(same) !== JSON.stringify(server)) {
-				$lib.reportDiagnostic(program, {
-					code: 'path-server-conflict',
-					format: { operation: operation.name, url: server.url, path },
-					target: operation,
+	}
+	const reported = new Set<string>();
+	return services.map((service) => {
+		const plan: ServicePlan = {
+			name: getNamespaceFullName(service.namespace),
+			title: getService(program, service.namespace)?.title,
+			routes: new Set(),
+			responses: [],
+			servers: new Map(),
+		};
+		for (const { operation, path, verb, responses } of service.operations) {
+			plan.routes.add(`${verb} ${path}`);
+			for (const reply of responses) {
+				const name = names.get(reply.type);
+				const status = statusKey(reply.statusCodes);
+				if (typeof name !== 'string' || status === undefined) continue;
+				const several = (statuses.get(reply.type)?.size ?? 0) > 1;
+				plan.responses.push({
+					name: several ? `${name}${status}` : name,
+					path,
+					verb,
+					status,
 				});
 			}
+			const servers: Server[] | undefined = pathServers.get(operation);
+			if (servers === undefined) continue;
+			const held = plan.servers.get(path) ?? [];
+			for (const server of servers) {
+				const same = held.find(({ url }) => url === server.url);
+				if (same === undefined) {
+					held.push(server);
+				} else if (canonical(same) !== canonical(server)) {
+					const key = `${operation.name} ${path} ${server.url}`;
+					if (reported.has(key)) continue;
+					reported.add(key);
+					$lib.reportDiagnostic(program, {
+						code: 'path-server-conflict',
+						format: { operation: operation.name, url: server.url, path },
+						target: operation,
+					});
+				}
+			}
+			plan.servers.set(path, held);
 		}
-		plan.servers.set(path, held);
+		return plan;
 	});
-	return plan;
 }

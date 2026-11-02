@@ -14,12 +14,13 @@ import {
 	type Diagnostic,
 	type EmitContext,
 	NoTarget,
+	type Program,
 } from '@typespec/compiler';
 import { componentsPlan } from './components';
 import { $lib } from './lib';
 import { queryMethods } from './query-method';
 import { withQueryOperations } from './query-operations';
-import { type Conflict, withComponents } from './shared-components';
+import { type Problem, withComponents } from './shared-components';
 
 /** `@typespec/openapi3`'s default, when `openapi-versions` is not set. */
 const DEFAULT_VERSIONS = ['3.0.0'];
@@ -83,6 +84,34 @@ function queriesFit(context: EmitContext): boolean {
 	return false;
 }
 
+/** One report per kind and name, whatever the number of versions written. */
+function reportProblems(program: Program, problems: Problem[]): void {
+	const seen = new Set<string>();
+	for (const problem of problems) {
+		const key = JSON.stringify(problem);
+		if (seen.has(key)) continue;
+		seen.add(key);
+		if (problem.kind === 'ambiguous') {
+			$lib.reportDiagnostic(program, {
+				code: 'shared-service-ambiguous',
+				target: NoTarget,
+			});
+		} else if (problem.kind === 'misplaced') {
+			$lib.reportDiagnostic(program, {
+				code: 'shared-header-misplaced',
+				format: { name: problem.name },
+				target: NoTarget,
+			});
+		} else {
+			$lib.reportDiagnostic(program, {
+				code: 'shared-component-conflict',
+				format: { kind: problem.kind, name: problem.name },
+				target: NoTarget,
+			});
+		}
+	}
+}
+
 export async function $onEmit(context: EmitContext): Promise<void> {
 	const openapi3 = await loadOpenAPI3(context);
 	if (openapi3 === undefined) return;
@@ -99,7 +128,7 @@ export async function $onEmit(context: EmitContext): Promise<void> {
 	// stand-in whose every call is the real host's, on the real host.
 	const host = program.host;
 	const plan = componentsPlan(program);
-	const conflicts: Conflict[] = [];
+	const problems: Problem[] = [];
 	const writing = new Proxy(host, {
 		get(target, key) {
 			if (key === 'writeFile') {
@@ -107,7 +136,7 @@ export async function $onEmit(context: EmitContext): Promise<void> {
 					target.writeFile(
 						path,
 						// Components first: the paths still say `post`.
-						withQueryOperations(withComponents(content, plan, conflicts)),
+						withQueryOperations(withComponents(content, plan, problems, path)),
 					);
 			}
 			const value = Reflect.get(target, key, target);
@@ -120,17 +149,5 @@ export async function $onEmit(context: EmitContext): Promise<void> {
 	} finally {
 		program.host = host;
 	}
-	// One report per name, whatever the number of versions written.
-	for (const { kind, name } of new Map(
-		conflicts.map((conflict) => [
-			`${conflict.kind}/${conflict.name}`,
-			conflict,
-		]),
-	).values()) {
-		$lib.reportDiagnostic(program, {
-			code: 'shared-component-conflict',
-			format: { kind, name },
-			target: NoTarget,
-		});
-	}
+	reportProblems(program, problems);
 }

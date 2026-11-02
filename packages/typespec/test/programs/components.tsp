@@ -34,7 +34,4 @@ model Unauthorized {
 @route("/users")
 @post op createUser(@body name: string): { @statusCode code: 201 } | Unauthorized;
 
-@route("/plain")
-@get op plain(
-  @sharedHeader @header("x-trace") trace?: string,
-): { @body names: string[] };
+@route("/plain") @get op plain(): { @body names: string[] };

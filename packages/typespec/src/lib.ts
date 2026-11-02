@@ -53,6 +53,31 @@ export const $lib = createTypeSpecLibrary({
 				default: paramMessage`${'operation'} gives the server ${'url'} to ${'path'} with a description or variables that differ from another @pathServer of that path. Give the path one definition of it.`,
 			},
 		},
+		'path-server-missing-variable': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`The server URL ${'url'} of ${'operation'} has {${'variable'}}, which is not a property of its parameters. Add the variable, or take the braces out.`,
+			},
+		},
+		'path-server-invalid-variable': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`The variable ${'variable'} of the @pathServer of ${'operation'} is not a string, a string enum or a union of strings: an OpenAPI server variable is a string.`,
+			},
+		},
+		'shared-header-misplaced': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`${'name'} is marked @sharedHeader outside a response header: it applies to a @header of a reply only, not to a request header or a body property.`,
+			},
+		},
+		'shared-service-ambiguous': {
+			severity: 'error',
+			messages: {
+				default:
+					'Several services have the routes of one emitted document and ask for different shared responses or path servers on them, so none can be applied. Give the services different routes, or the same definitions.',
+			},
+		},
 		'invalid-component-name': {
 			severity: 'error',
 			messages: {

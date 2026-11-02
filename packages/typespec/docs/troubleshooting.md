@@ -361,6 +361,48 @@ options:
     openapi-versions: ['3.2.0']
 ```
 
+## `The server URL https://{tenant}.example.com of listUsers has {tenant}, which is not a property of its parameters. Add the variable, or take the braces out.`
+
+**When:** `tsp compile`; the error `path-server-missing-variable` on a
+`@pathServer` whose URL has a `{name}` its third parameter lacks.
+
+**Fix:** add the variable, as `@server` asks:
+
+```tsp
+@pathServer("https://{tenant}.example.com", "Tenant", { tenant: string = "main" })
+```
+
+## `The variable port of the @pathServer of listUsers is not a string, a string enum or a union of strings: an OpenAPI server variable is a string.`
+
+**When:** `tsp compile`; the error `path-server-invalid-variable`, for a
+variable typed `int32`, `boolean`… The default of a server variable is a string.
+
+**Fix:** type it as a string: `port: string = "443"`, or `"443" | "8443"`.
+
+## `Trace is marked @sharedHeader outside a response header: it applies to a @header of a reply only, not to a request header or a body property.`
+
+**When:** `tsp compile`; the error `shared-header-misplaced`, for a
+`@sharedHeader` property that ends up in a request (a `@header` parameter) or
+in a body schema.
+
+**Why:** `components.headers` holds response headers; a request header is a
+parameter and a body property is a schema.
+
+**Fix:** take `@sharedHeader` off, or keep it on a `@header` of a reply model.
+
+## `Several services have the routes of one emitted document and ask for different shared responses or path servers on them, so none can be applied. Give the services different routes, or the same definitions.`
+
+**When:** `tsp compile` with several `@service` namespaces that have the same
+routes and, on them, different `@sharedResponse` or `@pathServer`; the error
+`shared-service-ambiguous`.
+
+**Why:** the emitter finds a document's service by its routes and the service
+name in its file name. Without `{service-name}` in `output-file`, several
+services write one file.
+
+**Fix:** keep the default `output-file` (or put `{service-name}` in it), or
+give the services different routes.
+
 ## `Two shared responses named Failure differ: a component is emitted once. Give each its own name, or make them the same.`
 
 **When:** `tsp compile`; the error `shared-component-conflict`, for two
@@ -368,7 +410,7 @@ options:
 take one name and do not emit the same response or header.
 
 **Why:** a component has one definition, and the emitter will not pick one.
-Both stay inline in the document.
+The first is the component; the other stays inline in the document.
 
 **Fix:** give each its own name, or make them one model:
 
