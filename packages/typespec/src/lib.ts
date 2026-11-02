@@ -71,6 +71,12 @@ export const $lib = createTypeSpecLibrary({
 				default: paramMessage`${'name'} is marked @sharedHeader outside a response header: it applies to a @header of a reply only, not to a request header or a body property.`,
 			},
 		},
+		'shared-response-merged': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`Operations sharing the route ${'verb'} ${'path'} reply ${'status'} with different responses, one of them a @sharedResponse: @sharedRoute merges them into one reply, which cannot be a component. Give them the same shared response, or none.`,
+			},
+		},
 		'invalid-component-name': {
 			severity: 'error',
 			messages: {

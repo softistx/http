@@ -390,6 +390,23 @@ parameter and a body property is a schema.
 
 **Fix:** take `@sharedHeader` off, or keep it on a `@header` of a reply model.
 
+## `Operations sharing the route GET /m reply 400 with different responses, one of them a @sharedResponse: @sharedRoute merges them into one reply, which cannot be a component. Give them the same shared response, or none.`
+
+**When:** `tsp compile`; the error `shared-response-merged`, for operations
+with `@sharedRoute` that answer one status with different responses (two shared
+ones of different names, or a shared one and a plain one).
+
+**Why:** the operations are one in the document, with one reply per status,
+which cannot be a component and something else.
+
+**Fix:** answer that status with the same `@sharedResponse` in each, or with
+none:
+
+```tsp
+@route("/m") @sharedRoute @get op one(): string | Gone;
+@route("/m") @sharedRoute @get op two(): string | Gone;
+```
+
 ## `Two shared responses named Failure differ: a component is emitted once. Give each its own name, or make them the same.`
 
 **When:** `tsp compile`; the error `shared-component-conflict`, for two

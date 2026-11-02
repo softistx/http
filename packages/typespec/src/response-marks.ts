@@ -23,6 +23,41 @@ function statusKey(
 		: undefined;
 }
 
+type Services = ReturnType<typeof getAllHttpServices>[0];
+
+/**
+ * The `verb path status` of replies that `@sharedRoute` operations merge into
+ * one although they differ, a shared one among them: a component cannot be
+ * two responses. Each is reported, and none is marked.
+ */
+function mergedStatuses(program: Program, services: Services): Set<string> {
+	const names = program.stateMap($lib.stateKeys.sharedResponses);
+	const groups = new Map<string, Map<Type, string>>();
+	const refused = new Set<string>();
+	for (const service of services) {
+		for (const { operation, path, verb, responses } of service.operations) {
+			for (const reply of responses) {
+				const status = statusKey(reply.statusCodes);
+				if (status === undefined) continue;
+				const key = `${verb} ${path} ${status}`;
+				const held = groups.get(key) ?? new Map<Type, string>();
+				held.set(reply.type, operation.name);
+				groups.set(key, held);
+				const shared = [...held.keys()].some((type) => names.has(type));
+				if (held.size > 1 && shared && !refused.has(key)) {
+					refused.add(key);
+					$lib.reportDiagnostic(program, {
+						code: 'shared-response-merged',
+						format: { status, path, verb: verb.toUpperCase() },
+						target: operation,
+					});
+				}
+			}
+		}
+	}
+	return refused;
+}
+
 export function markSharedResponses(program: Program): void {
 	const names = program.stateMap($lib.stateKeys.sharedResponses);
 	if (names.size === 0) return;
@@ -40,13 +75,15 @@ export function markSharedResponses(program: Program): void {
 			}
 		}
 	}
+	const merged = mergedStatuses(program, services);
 	for (const service of services) {
-		for (const { operation, responses } of service.operations) {
+		for (const { operation, path, verb, responses } of service.operations) {
 			const marked: Record<string, string> = {};
 			for (const reply of responses) {
 				const name = names.get(reply.type);
 				const status = statusKey(reply.statusCodes);
 				if (typeof name !== 'string' || status === undefined) continue;
+				if (merged.has(`${verb} ${path} ${status}`)) continue;
 				const several = (statuses.get(reply.type)?.size ?? 0) > 1;
 				marked[status] = several ? `${name}${status}` : name;
 			}

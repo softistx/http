@@ -599,6 +599,7 @@ overrides verbs, on a namespace or an interface.
 | `query-method-needs-openapi-3.2` | error: the emitter `@nxgt/typespec` is asked for a version below 3.2 (or none, which is 3.0) beside a `@queryMethod`; nothing is emitted |
 | `query-method-needs-nxgt-emitter` | error: `@typespec/openapi3` is in `emit` beside a `@queryMethod` |
 | `shared-component-conflict` | error: two `@sharedResponse` or two `@sharedHeader` of one name differ; the first is the component, the other stays inline |
+| `shared-response-merged` | error: operations sharing a route reply one status with different responses, one a `@sharedResponse` |
 | `path-server-missing-variable` | error: a `{name}` of a `@pathServer` URL has no property in its parameters |
 | `path-server-invalid-variable` | error: a `@pathServer` variable is not a string, a string enum or a union of strings |
 | `shared-header-misplaced` | error: `@sharedHeader` on a request header or a body property |

@@ -238,7 +238,7 @@ What to know:
 - **`@typespec/versioning` is not verified.** A shared response is marked on
   the operation at emit time, and nothing here tests a versioned service,
   whose operations the versioning library clones: shared responses on a
-  versioned service may stay inline, and so may a `@pathServer`'s servers.
+  versioned service may stay inline, and a `@pathServer`'s servers may be missing.
 - **Nothing changes without them.** A spec that uses none of the three emits
   byte-identical output, and the hoisting is the same in 3.1 and 3.2.
 - `@nxgt/openapi-codegen` generates a document with `$ref` responses and

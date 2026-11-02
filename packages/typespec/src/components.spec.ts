@@ -401,6 +401,27 @@ it('merges the marks of operations that share a route', async () => {
 	expect(JSON.stringify(doc)).not.toContain('x-nxgt');
 });
 
+for (const [label, other] of [
+	['another shared response', 'E2'],
+	['a plain response', 'P'],
+] as const) {
+	it(`refuses ${label} at the status of a shared one on a shared route`, async () => {
+		const file = await variant(`${HEAD}
+@service namespace Merged;
+@sharedResponse @error model E { @statusCode code: 400; message: string; }
+@sharedResponse @error model E2 { @statusCode code: 400; other: string; }
+@error model P { @statusCode code: 400; plain: string; }
+@route("/m") @sharedRoute @get op one(): string | E;
+@route("/m") @sharedRoute @get op two(): string | ${other};
+`);
+		const { codes, messages } = await emit(file);
+		expect(codes).toEqual(['@nxgt/typespec/shared-response-merged']);
+		expect(messages[0]).toBe(
+			'Operations sharing the route GET /m reply 400 with different responses, one of them a @sharedResponse: @sharedRoute merges them into one reply, which cannot be a component. Give them the same shared response, or none.',
+		);
+	});
+}
+
 it('refuses one URL described two ways by operations that share a route', async () => {
 	const file = await variant(`${HEAD}
 @service namespace Merged;
