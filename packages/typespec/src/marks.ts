@@ -9,18 +9,25 @@
 /** On a response header: the component name it is emitted under. */
 export const COMPONENT_EXTENSION = 'x-nxgt-component';
 
-/** On an operation: its servers, which belong on its path item. */
-export const SERVERS_EXTENSION = 'x-nxgt-servers';
+/**
+ * On an operation: its servers, which belong on its path item. The key ends
+ * with the operation's name: operations of a `@sharedRoute` merge into one
+ * object, and `@typespec/openapi3` lets the last of two equal keys win.
+ */
+export const SERVERS_EXTENSION = 'x-nxgt-servers-';
 
-/** On an operation: the component name of each shared reply, by status. */
-export const RESPONSES_EXTENSION = 'x-nxgt-responses';
+/** On an operation: the component name of each shared reply, by status. Keyed as the servers are. */
+export const RESPONSES_EXTENSION = 'x-nxgt-responses-';
 
-/** Every mark. */
-export const MARKS = [
-	COMPONENT_EXTENSION,
-	SERVERS_EXTENSION,
-	RESPONSES_EXTENSION,
-];
+/** The keys of an object that carry a mark with this prefix. */
+export const marksOf = (object: Record<string, unknown>, prefix: string) =>
+	Object.keys(object).filter((key) => key.startsWith(prefix));
+
+/** Whether a key is one of the marks. */
+export const isMark = (key: string) =>
+	key === COMPONENT_EXTENSION ||
+	key.startsWith(SERVERS_EXTENSION) ||
+	key.startsWith(RESPONSES_EXTENSION);
 
 export type ServerVariable = {
 	default: string;

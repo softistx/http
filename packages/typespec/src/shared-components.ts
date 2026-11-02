@@ -10,7 +10,8 @@
 import { type Document, rewriteDocument } from './document-text';
 import {
 	COMPONENT_EXTENSION,
-	MARKS,
+	isMark,
+	marksOf,
 	RESPONSES_EXTENSION,
 	SERVERS_EXTENSION,
 	type Server,
@@ -99,17 +100,26 @@ function hoistResponses(
 ): boolean {
 	let changed = false;
 	for (const [, , operation] of operations(paths)) {
-		const marked = operation[RESPONSES_EXTENSION];
 		const replies = operation['responses'];
-		if (!isObj(marked) || !isObj(replies)) continue;
-		for (const [status, name] of Object.entries(marked)) {
-			const reply = replies[status];
-			if (typeof name !== 'string' || !isObj(reply)) continue;
-			if (hoist(components, 'responses', name, reply)) {
-				replies[status] = { $ref: `#/components/responses/${name}` };
-				changed = true;
-			} else {
-				problems.push({ kind: 'responses', name });
+		if (!isObj(replies)) continue;
+		// One mark for each operation merged into this one by @sharedRoute.
+		for (const key of marksOf(operation, RESPONSES_EXTENSION)) {
+			const marked = operation[key];
+			if (!isObj(marked)) continue;
+			for (const [status, name] of Object.entries(marked)) {
+				const reply = replies[status];
+				if (typeof name !== 'string' || !isObj(reply)) continue;
+				const ref = `#/components/responses/${name}`;
+				if (reply['$ref'] === ref) continue;
+				if (reply['$ref'] !== undefined) {
+					// Merged into one reply by another shared response.
+					problems.push({ kind: 'responses', name });
+				} else if (hoist(components, 'responses', name, reply)) {
+					replies[status] = { $ref: ref };
+					changed = true;
+				} else {
+					problems.push({ kind: 'responses', name });
+				}
 			}
 		}
 	}
@@ -120,17 +130,20 @@ function hoistResponses(
 function setServers(paths: Obj, problems: Problem[]): boolean {
 	const found = new Map<string, Server[]>();
 	for (const [path, , operation] of operations(paths)) {
-		const marked = operation[SERVERS_EXTENSION];
-		if (!Array.isArray(marked)) continue;
 		const held = found.get(path) ?? [];
-		for (const server of marked as Server[]) {
-			const same = held.find(({ url }) => url === server.url);
-			if (same === undefined) held.push(server);
-			else if (canonical(same) !== canonical(server)) {
-				problems.push({ kind: 'server', path, url: server.url });
+		// One mark for each operation merged into this one by @sharedRoute.
+		for (const key of marksOf(operation, SERVERS_EXTENSION)) {
+			const marked = operation[key];
+			if (!Array.isArray(marked)) continue;
+			for (const server of marked as Server[]) {
+				const same = held.find(({ url }) => url === server.url);
+				if (same === undefined) held.push(server);
+				else if (canonical(same) !== canonical(server)) {
+					problems.push({ kind: 'server', path, url: server.url });
+				}
 			}
 		}
-		found.set(path, held);
+		if (held.length > 0) found.set(path, held);
 	}
 	for (const [path, servers] of found) {
 		(paths[path] as Obj)['servers'] = servers;
@@ -144,8 +157,7 @@ function takeMarks(value: unknown, left: string[]): boolean {
 	if (Array.isArray(value)) {
 		for (const item of value) taken = takeMarks(item, left) || taken;
 	} else if (isObj(value)) {
-		for (const mark of MARKS) {
-			if (!(mark in value)) continue;
+		for (const mark of Object.keys(value).filter(isMark)) {
 			if (mark === COMPONENT_EXTENSION) left.push(String(value[mark]));
 			delete value[mark];
 			taken = true;

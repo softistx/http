@@ -5,12 +5,13 @@
  * rewrites the emitted document; a response is marked at emit time
  * (`response-marks.ts`).
  */
-import type {
-	DecoratorContext,
-	Model,
-	ModelProperty,
-	Operation,
-	Program,
+import {
+	type DecoratorContext,
+	getTypeName,
+	type Model,
+	type ModelProperty,
+	type Operation,
+	type Program,
 } from '@typespec/compiler';
 import { setExtension } from '@typespec/openapi';
 import { $lib } from './lib';
@@ -88,7 +89,12 @@ export function pathServer(
 		...(Object.keys(variables).length === 0 ? {} : { variables }),
 	});
 	map.set(target, servers);
-	setExtension(program, target, SERVERS_EXTENSION, servers);
+	setExtension(
+		program,
+		target,
+		`${SERVERS_EXTENSION}${getTypeName(target)}`,
+		servers,
+	);
 }
 
 /**

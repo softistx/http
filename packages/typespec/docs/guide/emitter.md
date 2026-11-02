@@ -233,6 +233,12 @@ What to know:
   emitter writes for its own operation or header, and the emitter reads and
   takes off those marks per document, so the same path in two services, a
   dotted service name or a nested service never mixes them.
+- **Operations of a `@sharedRoute`** merge into one in the document; their
+  servers add up, and each one's shared responses are hoisted.
+- **`@typespec/versioning` is not verified.** A shared response is marked on
+  the operation at emit time, and nothing here tests a versioned service,
+  whose operations the versioning library clones: shared responses on a
+  versioned service may stay inline, and so may a `@pathServer`'s servers.
 - **Nothing changes without them.** A spec that uses none of the three emits
   byte-identical output, and the hoisting is the same in 3.1 and 3.2.
 - `@nxgt/openapi-codegen` generates a document with `$ref` responses and

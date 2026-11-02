@@ -5,7 +5,7 @@
  * is one component per status, `Name400` and `Name404`: their descriptions
  * differ.
  */
-import type { Program, Type } from '@typespec/compiler';
+import { getTypeName, type Program, type Type } from '@typespec/compiler';
 import { getAllHttpServices } from '@typespec/http';
 import { setExtension } from '@typespec/openapi';
 import { $lib } from './lib';
@@ -51,7 +51,12 @@ export function markSharedResponses(program: Program): void {
 				marked[status] = several ? `${name}${status}` : name;
 			}
 			if (Object.keys(marked).length > 0) {
-				setExtension(program, operation, RESPONSES_EXTENSION, marked);
+				setExtension(
+					program,
+					operation,
+					`${RESPONSES_EXTENSION}${getTypeName(operation)}`,
+					marked,
+				);
 			}
 		}
 	}

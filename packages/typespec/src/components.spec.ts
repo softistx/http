@@ -381,6 +381,36 @@ it('refuses a server that differs only in its variables, or only in its descript
 	}
 });
 
+it('merges the marks of operations that share a route', async () => {
+	const file = await variant(`${HEAD}
+@service namespace Merged;
+@sharedResponse @error model Gone { @statusCode code: 410; message: string; }
+@sharedResponse @error model Bad { @statusCode code: 400; message: string; }
+@route("/m") @sharedRoute @pathServer("https://a.example.com", "A") @get op one(): string | Gone;
+@route("/m") @sharedRoute @pathServer("https://b.example.com", "B") @get op two(): string | Bad;
+`);
+	const { doc, codes } = await emit(file);
+	expect(codes).toEqual([]);
+	expect(doc['paths']['/m'].servers).toEqual([
+		{ url: 'https://a.example.com', description: 'A' },
+		{ url: 'https://b.example.com', description: 'B' },
+	]);
+	const replies = doc['paths']['/m'].get.responses;
+	expect(replies['410']).toEqual({ $ref: '#/components/responses/Gone' });
+	expect(replies['400']).toEqual({ $ref: '#/components/responses/Bad' });
+	expect(JSON.stringify(doc)).not.toContain('x-nxgt');
+});
+
+it('refuses one URL described two ways by operations that share a route', async () => {
+	const file = await variant(`${HEAD}
+@service namespace Merged;
+@route("/m") @sharedRoute @pathServer("https://a.example.com", "A") @get op one(): string;
+@route("/m") @sharedRoute @pathServer("https://a.example.com", "Other") @get op two(): string;
+`);
+	const { codes } = await emit(file);
+	expect(codes).toEqual(['@nxgt/typespec/path-server-conflict']);
+});
+
 it('accepts the same server with its variables in another order', async () => {
 	const file = await variant(`${HEAD}
 @service namespace Order;
