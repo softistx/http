@@ -41,6 +41,24 @@ export const $lib = createTypeSpecLibrary({
 				default: paramMessage`${'operation'} is marked @queryMethod: emit with @nxgt/typespec, which writes it as a QUERY; @typespec/openapi3 would write a POST.`,
 			},
 		},
+		'shared-component-conflict': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`Two shared ${'kind'} named ${'name'} differ: a component is emitted once. Give each its own name, or make them the same.`,
+			},
+		},
+		'invalid-component-name': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`${'name'} is not a name OpenAPI allows for a component: use letters, digits, '.', '_' and '-'.`,
+			},
+		},
+		'shared-needs-nxgt-emitter': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`${'target'} is marked ${'decorator'}: emit with @nxgt/typespec, which writes it; @typespec/openapi3 would write it inline or drop it.`,
+			},
+		},
 		'openapi3-missing': {
 			severity: 'error',
 			messages: {
@@ -66,6 +84,16 @@ export const $lib = createTypeSpecLibrary({
 	state: {
 		queryMethod: {
 			description: 'The operations marked with @queryMethod',
+		},
+		sharedResponses: {
+			description:
+				'The models marked with @sharedResponse, to their component name',
+		},
+		sharedHeaders: {
+			description: 'The properties marked with @sharedHeader',
+		},
+		pathServers: {
+			description: 'The operations marked with @pathServer, to their servers',
 		},
 		operationIds: {
 			description: 'The interfaces and namespaces marked with @operationIds',

@@ -2,7 +2,9 @@
 
 `@nxgt/typespec` is a TypeSpec emitter as well as a library: it compiles a
 spec to OpenAPI with `@typespec/openapi3`, and writes each `@queryMethod` as a
-real `QUERY` when the document is OpenAPI 3.2.
+real `QUERY` when the document is OpenAPI 3.2. It also emits a shared
+response or header once under `components`, and `servers` on one path
+([below](#shared-responses-shared-headers-and-path-servers)).
 
 ## The smallest setup
 
@@ -97,6 +99,105 @@ where `@typespec/openapi3` wrote `tsp-output/@typespec/openapi3`. Set
 
 `@typespec/openapi3` is loaded only when emitting, so a spec that only
 imports the library, `tsp compile --no-emit`, does not need it installed.
+
+## Shared responses, shared headers and path servers
+
+`@typespec/openapi3` writes every response and header in full at each
+operation, and `@server` only reaches the document's `servers`. Three
+decorators ask the emitter for the rest, with no post-processing of the JSON.
+They need this emitter: with `@typespec/openapi3` in `emit` each is the error
+`shared-needs-nxgt-emitter`, since it would write the copies or drop the
+servers without a word.
+
+```tsp
+import "@typespec/http";
+import "@nxgt/typespec";
+
+using Http;
+using Nxgt;
+
+@service(#{ title: "Example" })
+@server("https://api.example.com", "Main")
+namespace Example;
+
+model NoStore {
+  @sharedHeader("NoStore")
+  @header("cache-control")
+  cacheControl: "no-store";
+}
+
+@sharedResponse
+@error
+model Unauthorized {
+  ...NoStore;
+  @statusCode code: 401;
+  message: string;
+}
+
+@route("/items") @get op listItems(): { @body items: string[] } | Unauthorized;
+
+@route("/users")
+@pathServer("https://users.example.com", "Users")
+@get op listUsers(): { @body users: string[] } | Unauthorized;
+```
+
+```yaml
+# openapi.yaml (extract)
+paths:
+  /items:
+    get:
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /users:
+    servers:
+      - url: https://users.example.com
+        description: Users
+    get:
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  headers:
+    NoStore:
+      required: true
+      schema: { type: string, enum: [no-store] }
+  responses:
+    Unauthorized:
+      description: Access is unauthorized.
+      headers:
+        cache-control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Unauthorized'
+servers:
+  - url: https://api.example.com
+    description: Main
+```
+
+| Decorator | On | Result |
+| --- | --- | --- |
+| `@sharedResponse(name?)` | a response model | each reply of that model, whatever the operation, is one entry of `components.responses` (named after the model unless `name` is given) and a `$ref` at each use |
+| `@sharedHeader(name?)` | a model property that is a `@header` | the header is one entry of `components.headers` (named after the property unless `name` is given) and a `$ref` at each response that carries it |
+| `@pathServer(url, description?)` | an operation | `servers` on the operation's path item; the other paths keep the document's. Repeated on the operations of one path, the servers add up |
+
+What to know:
+
+- **A response header only.** `components.headers` holds response headers; a
+  request `@header` is a parameter, and `@sharedHeader` on one does nothing.
+- **A shared response is the whole reply**: description, headers and content.
+  Two shared responses, or two shared headers, of one name that differ are the
+  error `shared-component-conflict`; both stay inline. A name is letters,
+  digits, `.`, `_` and `-` (`invalid-component-name` otherwise).
+- **A `@pathServer` is for a path item, not an operation**: `get` and `post`
+  of one route share it. It takes a URL and a description; server variables
+  are not supported.
+- **Nothing changes without them.** A spec that uses none of the three emits
+  byte-identical output, and the hoisting is the same in 3.1 and 3.2.
+- `@nxgt/openapi-codegen` generates a document with `$ref` responses and
+  headers as it does the inline copies.
 
 ## What follows downstream
 

@@ -361,6 +361,42 @@ options:
     openapi-versions: ['3.2.0']
 ```
 
+## `Two shared responses named Failure differ: a component is emitted once. Give each its own name, or make them the same.`
+
+**When:** `tsp compile`; the error `shared-component-conflict`, for two
+`@sharedResponse` models (or two `@sharedHeader` properties, as `headers`) that
+take one name and do not emit the same response or header.
+
+**Why:** a component has one definition, and the emitter will not pick one.
+Both stay inline in the document.
+
+**Fix:** give each its own name, or make them one model:
+
+```tsp
+@sharedResponse("BadInput") @error model A { @statusCode code: 400; a: string; }
+@sharedResponse("Refused") @error model B { @statusCode code: 400; b: string; }
+```
+
+## `"not ok" is not a name OpenAPI allows for a component: use letters, digits, '.', '_' and '-'.`
+
+**When:** `tsp compile`; the error `invalid-component-name`, on a name given to
+`@sharedResponse` or `@sharedHeader` (or a model or property name used as one).
+
+**Fix:** pass a name of letters, digits, `.`, `_` and `-`:
+`@sharedResponse("NotOk")`.
+
+## `Unauthorized is marked @sharedResponse: emit with @nxgt/typespec, which writes it; @typespec/openapi3 would write it inline or drop it.`
+
+**When:** `tsp compile` with `@typespec/openapi3` in `emit`; the error
+`shared-needs-nxgt-emitter` for each `@sharedResponse`, `@sharedHeader` and
+`@pathServer`.
+
+**Why:** only the emitter `@nxgt/typespec` reads them: `@typespec/openapi3`
+would write the copies, leak `x-nxgt-component` on a header, or leave out the
+path's `servers`.
+
+**Fix:** emit with `@nxgt/typespec` ([The emitter](guide/emitter.md)).
+
 ## `The emitter @nxgt/typespec runs @typespec/openapi3, which is not installed: add it beside @nxgt/typespec.`
 
 **When:** `tsp compile` with `@nxgt/typespec` in `emit`; the error

@@ -5,7 +5,7 @@
  * `query` operation and keeps the `POST` and the mark. The text is written
  * again as `@typespec/openapi3` writes it, and left alone when nothing moves.
  */
-import { parse, stringify } from 'yaml';
+import { rewriteDocument } from './document-text';
 
 type PathItem = Record<string, unknown>;
 
@@ -34,25 +34,7 @@ function moveQueries(document: Record<string, unknown>): boolean {
 	return moved;
 }
 
-/**
- * The document's text with its queries moved. The format is the text's:
- * `@typespec/openapi3` writes YAML whatever the file is named, unless
- * `file-type` says JSON. Line endings stay as written: `new-line: crlf`
- * reaches here already applied.
- */
+/** The document's text with its queries moved. */
 export function withQueryOperations(content: string): string {
-	const json = content.trimStart().startsWith('{');
-	const document = (json ? JSON.parse(content) : parse(content)) as unknown;
-	if (typeof document !== 'object' || document === null) return content;
-	if (!moveQueries(document as Record<string, unknown>)) return content;
-	const text = json
-		? `${JSON.stringify(document, null, 2)}\n`
-		: // `@typespec/openapi3`'s own options, so the rest of the text is unchanged.
-			stringify(document, {
-				singleQuote: true,
-				aliasDuplicateObjects: false,
-				lineWidth: 0,
-				compat: 'yaml-1.1',
-			});
-	return content.includes('\r\n') ? text.replace(/\n/g, '\r\n') : text;
+	return rewriteDocument(content, moveQueries);
 }

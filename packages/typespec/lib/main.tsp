@@ -11,3 +11,4 @@ import "./headers.tsp";
 import "./sorting.tsp";
 import "./requests.tsp";
 import "./query-method.tsp";
+import "./components.tsp";

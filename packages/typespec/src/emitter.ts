@@ -2,7 +2,9 @@
  * The emitter `@nxgt/typespec`: `@typespec/openapi3`, with its options,
  * checked by its own schema, and its files, and each `POST` marked
  * `@queryMethod` a real `QUERY` in an OpenAPI 3.2 document
- * (`query-operations.ts`). Only 3.2 has a `QUERY`: a marked operation with
+ * (`query-operations.ts`), and what `@sharedResponse`, `@sharedHeader` and
+ * `@pathServer` ask: components emitted once, servers on a path item
+ * (`shared-components.ts`). Only 3.2 has a `QUERY`: a marked operation with
  * an older version asked for is an error, and nothing is emitted.
  * `@typespec/openapi3` is loaded only here, so a spec that only imports the
  * library does not need it.
@@ -13,9 +15,11 @@ import {
 	type EmitContext,
 	NoTarget,
 } from '@typespec/compiler';
+import { componentsPlan } from './components';
 import { $lib } from './lib';
 import { queryMethods } from './query-method';
 import { withQueryOperations } from './query-operations';
+import { type Conflict, withComponents } from './shared-components';
 
 /** `@typespec/openapi3`'s default, when `openapi-versions` is not set. */
 const DEFAULT_VERSIONS = ['3.0.0'];
@@ -94,11 +98,17 @@ export async function $onEmit(context: EmitContext): Promise<void> {
 	// Every file `@typespec/openapi3` writes goes through `program.host`: a
 	// stand-in whose every call is the real host's, on the real host.
 	const host = program.host;
+	const plan = componentsPlan(program);
+	const conflicts: Conflict[] = [];
 	const writing = new Proxy(host, {
 		get(target, key) {
 			if (key === 'writeFile') {
 				return (path: string, content: string) =>
-					target.writeFile(path, withQueryOperations(content));
+					target.writeFile(
+						path,
+						// Components first: the paths still say `post`.
+						withQueryOperations(withComponents(content, plan, conflicts)),
+					);
 			}
 			const value = Reflect.get(target, key, target);
 			return typeof value === 'function' ? value.bind(target) : value;
@@ -109,5 +119,18 @@ export async function $onEmit(context: EmitContext): Promise<void> {
 		await openapi3.$onEmit(context as Parameters<OpenAPI3['$onEmit']>[0]);
 	} finally {
 		program.host = host;
+	}
+	// One report per name, whatever the number of versions written.
+	for (const { kind, name } of new Map(
+		conflicts.map((conflict) => [
+			`${conflict.kind}/${conflict.name}`,
+			conflict,
+		]),
+	).values()) {
+		$lib.reportDiagnostic(program, {
+			code: 'shared-component-conflict',
+			format: { kind, name },
+			target: NoTarget,
+		});
 	}
 }
