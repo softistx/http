@@ -1,5 +1,11 @@
 # @nxgt/typespec
 
+## 0.14.0
+
+### Minor Changes
+
+- [#169](https://github.com/softistx/nxgt-http/pull/169) [`dcf62c5`](https://github.com/softistx/nxgt-http/commit/dcf62c541381499788366f05053f5aa22f886b67) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `@sharedResponse`, `@sharedHeader` and `@pathServer`: the emitter writes a response once under `components.responses`, a response header once under `components.headers`, a `$ref` at each use, and `servers` on one path item, from the spec alone. Output is unchanged for a spec that uses none of them.
+
 ## 0.13.2
 
 ### Patch Changes
