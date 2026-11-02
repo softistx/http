@@ -2,7 +2,9 @@
  * The emitter `@nxgt/typespec`: `@typespec/openapi3`, with its options,
  * checked by its own schema, and its files, and each `POST` marked
  * `@queryMethod` a real `QUERY` in an OpenAPI 3.2 document
- * (`query-operations.ts`). Only 3.2 has a `QUERY`: a marked operation with
+ * (`query-operations.ts`), and what `@sharedResponse`, `@sharedHeader` and
+ * `@pathServer` ask: components emitted once, servers on a path item
+ * (`shared-components.ts`). Only 3.2 has a `QUERY`: a marked operation with
  * an older version asked for is an error, and nothing is emitted.
  * `@typespec/openapi3` is loaded only here, so a spec that only imports the
  * library does not need it.
@@ -12,10 +14,13 @@ import {
 	type Diagnostic,
 	type EmitContext,
 	NoTarget,
+	type Program,
 } from '@typespec/compiler';
 import { $lib } from './lib';
 import { queryMethods } from './query-method';
 import { withQueryOperations } from './query-operations';
+import { markSharedResponses } from './response-marks';
+import { type Problem, withComponents } from './shared-components';
 
 /** `@typespec/openapi3`'s default, when `openapi-versions` is not set. */
 const DEFAULT_VERSIONS = ['3.0.0'];
@@ -79,6 +84,35 @@ function queriesFit(context: EmitContext): boolean {
 	return false;
 }
 
+/** One report per kind and name, whatever the number of versions written. */
+function reportProblems(program: Program, problems: Problem[]): void {
+	const seen = new Set<string>();
+	for (const problem of problems) {
+		const key = JSON.stringify(problem);
+		if (seen.has(key)) continue;
+		seen.add(key);
+		if (problem.kind === 'server') {
+			$lib.reportDiagnostic(program, {
+				code: 'path-server-conflict',
+				format: { path: problem.path, url: problem.url },
+				target: NoTarget,
+			});
+		} else if (problem.kind === 'misplaced') {
+			$lib.reportDiagnostic(program, {
+				code: 'shared-header-misplaced',
+				format: { name: problem.name },
+				target: NoTarget,
+			});
+		} else {
+			$lib.reportDiagnostic(program, {
+				code: 'shared-component-conflict',
+				format: { kind: problem.kind, name: problem.name },
+				target: NoTarget,
+			});
+		}
+	}
+}
+
 export async function $onEmit(context: EmitContext): Promise<void> {
 	const openapi3 = await loadOpenAPI3(context);
 	if (openapi3 === undefined) return;
@@ -94,11 +128,17 @@ export async function $onEmit(context: EmitContext): Promise<void> {
 	// Every file `@typespec/openapi3` writes goes through `program.host`: a
 	// stand-in whose every call is the real host's, on the real host.
 	const host = program.host;
+	markSharedResponses(program);
+	const problems: Problem[] = [];
 	const writing = new Proxy(host, {
 		get(target, key) {
 			if (key === 'writeFile') {
 				return (path: string, content: string) =>
-					target.writeFile(path, withQueryOperations(content));
+					target.writeFile(
+						path,
+						// Components first: the paths still say `post`.
+						withQueryOperations(withComponents(content, problems)),
+					);
 			}
 			const value = Reflect.get(target, key, target);
 			return typeof value === 'function' ? value.bind(target) : value;
@@ -110,4 +150,5 @@ export async function $onEmit(context: EmitContext): Promise<void> {
 	} finally {
 		program.host = host;
 	}
+	reportProblems(program, problems);
 }

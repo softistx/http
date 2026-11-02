@@ -540,6 +540,28 @@ with a reason, or for one operation with
 `#suppress "@nxgt/typespec/<rule>" "<reason>"`. More, with a failing and a
 passing example of each rule, in [Linter](docs/guide/linter.md).
 
+### Shared responses, headers and path servers
+
+Three decorators, written by the emitter `@nxgt/typespec` (with
+`@typespec/openapi3` in `emit` each is `shared-needs-nxgt-emitter`):
+
+```tsp
+@sharedResponse @error
+model Unauthorized {
+  @sharedHeader("NoStore") @header("cache-control") cacheControl: "no-store";
+  @statusCode code: 401;
+  message: string;
+}
+
+@route("/users")
+@pathServer("https://users.example.com", "Users")
+@get op listUsers(): { @body users: string[] } | Unauthorized;
+```
+
+`Unauthorized` is emitted once under `components.responses`, its header once
+under `components.headers`, a `$ref` at each use, and `/users` alone gets
+`servers`. More, in [The emitter](docs/guide/emitter.md#shared-responses-shared-headers-and-path-servers).
+
 ## API
 
 ### Decorators
@@ -547,6 +569,9 @@ passing example of each rule, in [Linter](docs/guide/linter.md).
 | Decorator | On | What it does |
 | --- | --- | --- |
 | `@queryMethod` | an operation | marks a `@post` as a `QUERY`: needs the emitter `@nxgt/typespec` and OpenAPI 3.2, where the document gets a `query` operation, and is an error otherwise; `@operationIds` checks its verb as a `QUERY`'s |
+| `@sharedResponse(name?)` | a response model | emits the response once under `components.responses`, a `$ref` at each use; needs the emitter `@nxgt/typespec` |
+| `@sharedHeader(name?)` | a `@header` property of a response | emits the header once under `components.headers`, a `$ref` at each use; needs the emitter `@nxgt/typespec` |
+| `@pathServer(url, description?, parameters?)` | an operation | `servers` on its path item, with `@server`'s variables; the other paths keep the document's; needs the emitter `@nxgt/typespec` |
 | `@operationIds(options?: OperationIdsOptions)` | a namespace or an interface | makes each operation's id its name, as written, or a known verb with the interface's resource (`list` in `Users` is `listUsers`), in the namespace however deep or in the interface, unless it has an `@operationId` |
 
 `OperationIdsOptions` is `#{ singular?: string, plural?: string, verbs?: Record<"singular" | "plural"> }`:
@@ -573,6 +598,14 @@ overrides verbs, on a namespace or an interface.
 | `query-method-not-post` | error: an operation marked `@queryMethod` is not a `@post` |
 | `query-method-needs-openapi-3.2` | error: the emitter `@nxgt/typespec` is asked for a version below 3.2 (or none, which is 3.0) beside a `@queryMethod`; nothing is emitted |
 | `query-method-needs-nxgt-emitter` | error: `@typespec/openapi3` is in `emit` beside a `@queryMethod` |
+| `shared-component-conflict` | error: two `@sharedResponse` or two `@sharedHeader` of one name differ; the first is the component, the other stays inline |
+| `shared-response-merged` | error: operations sharing a route reply one status with different responses, one a `@sharedResponse` |
+| `path-server-missing-variable` | error: a `{name}` of a `@pathServer` URL has no property in its parameters |
+| `path-server-invalid-variable` | error: a `@pathServer` variable is not a string, a string enum or a union of strings |
+| `shared-header-misplaced` | error: `@sharedHeader` on a request header or a body property |
+| `invalid-component-name` | error: the name given to `@sharedResponse` or `@sharedHeader` has a character OpenAPI does not allow in a component name |
+| `path-server-conflict` | error: two `@pathServer` of one path give one URL a different description or variables |
+| `shared-needs-nxgt-emitter` | error: `@typespec/openapi3` is in `emit` beside a `@sharedResponse`, `@sharedHeader` or `@pathServer` |
 | `openapi3-missing` | error: the emitter `@nxgt/typespec` runs `@typespec/openapi3`, which is not installed |
 
 ### Linter rules
@@ -734,6 +767,7 @@ envelope and the rate limit's headers.
   template, the files it writes, and the steps from the spec to a Hono route;
 - [The emitter](docs/guide/emitter.md): `@nxgt/typespec` in `tspconfig.yaml`,
   a `@queryMethod` as a real `QUERY` in OpenAPI 3.2, and what that needs;
+  shared responses and headers under `components`, and `servers` on a path;
 - [Error replies](docs/guide/errors.md): the envelope, each response, the
   aliases by verb, and what the generator makes of them;
 - [Pagination](docs/guide/pagination.md): offset and cursor pages, and

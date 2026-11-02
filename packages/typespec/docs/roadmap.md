@@ -25,6 +25,14 @@ Nothing planned beyond what is under Later.
 
 ## Shipped
 
+### 0.14.0
+
+- **Shared responses, shared headers and path servers.** `@sharedResponse`
+  and `@sharedHeader` emit a response and a header once under
+  `components.responses` and `components.headers`, a `$ref` at each use, and
+  `@pathServer` puts `servers` on one path item, from the spec alone with no
+  post-processing, with `@server`'s variables.
+
 ### 0.13.2
 
 - **Exact scalar rules in the generated code.** `@nxgt/openapi-codegen`

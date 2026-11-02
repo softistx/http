@@ -2,7 +2,9 @@
 
 `@nxgt/typespec` is a TypeSpec emitter as well as a library: it compiles a
 spec to OpenAPI with `@typespec/openapi3`, and writes each `@queryMethod` as a
-real `QUERY` when the document is OpenAPI 3.2.
+real `QUERY` when the document is OpenAPI 3.2. It also emits a shared
+response or header once under `components`, and `servers` on one path
+([below](#shared-responses-shared-headers-and-path-servers)).
 
 ## The smallest setup
 
@@ -97,6 +99,150 @@ where `@typespec/openapi3` wrote `tsp-output/@typespec/openapi3`. Set
 
 `@typespec/openapi3` is loaded only when emitting, so a spec that only
 imports the library, `tsp compile --no-emit`, does not need it installed.
+
+## Shared responses, shared headers and path servers
+
+`@typespec/openapi3` writes every response and header in full at each
+operation, and `@server` only reaches the document's `servers`. Three
+decorators ask the emitter for the rest, with no post-processing of the JSON.
+They need this emitter: with `@typespec/openapi3` in `emit` each is the error
+`shared-needs-nxgt-emitter`, since it would write the copies or drop the
+servers without a word.
+
+```tsp
+import "@typespec/http";
+import "@nxgt/typespec";
+
+using Http;
+using Nxgt;
+
+@service(#{ title: "Example" })
+@server("https://api.example.com", "Main")
+namespace Example;
+
+model NoStore {
+  @sharedHeader("NoStore")
+  @header("cache-control")
+  cacheControl: "no-store";
+}
+
+@sharedResponse
+@error
+model Unauthorized {
+  ...NoStore;
+  @statusCode code: 401;
+  message: string;
+}
+
+@route("/items") @get op listItems(): { @body items: string[] } | Unauthorized;
+
+@route("/users")
+@pathServer("https://users.example.com", "Users")
+@get op listUsers(): { @body users: string[] } | Unauthorized;
+```
+
+```yaml
+# openapi.yaml (extract)
+paths:
+  /items:
+    get:
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /users:
+    servers:
+      - url: https://users.example.com
+        description: Users
+    get:
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  headers:
+    NoStore:
+      required: true
+      schema: { type: string, enum: [no-store] }
+  responses:
+    Unauthorized:
+      description: Access is unauthorized.
+      headers:
+        cache-control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Unauthorized'
+servers:
+  - url: https://api.example.com
+    description: Main
+```
+
+| Decorator | On | Result |
+| --- | --- | --- |
+| `@sharedResponse(name?)` | a response model | each reply of that model, whatever the operation, is one entry of `components.responses` (named after the model unless `name` is given) and a `$ref` at each use |
+| `@sharedHeader(name?)` | a model property that is a `@header` | the header is one entry of `components.headers` (named after the property unless `name` is given) and a `$ref` at each response that carries it |
+| `@pathServer(url, description?, parameters?)` | an operation | `servers` on the operation's path item; the other paths keep the document's. Repeated on the operations of one path, the servers add up |
+
+What to know:
+
+- **A response header only.** `components.headers` holds response headers.
+  `@sharedHeader` on a request `@header` or on a body property is the error
+  `shared-header-misplaced`; the mark never stays in the document.
+- **A shared response is the whole reply**: description, headers and content.
+  A model with several statuses (`@statusCode code: 400 | 404`) is one
+  component per status, `Name400` and `Name404`, since their descriptions
+  differ.
+  Two shared responses, or two shared headers, of one name that differ are the
+  error `shared-component-conflict`: the first is the component, the other
+  stays inline. A name is letters,
+  digits, `.`, `_` and `-` (`invalid-component-name` otherwise).
+- **A `@pathServer` is for a path item, not an operation**: `get` and `post`
+  of one route share it. The same server on several operations of one path is
+  written once; one URL with a different description or variables on another
+  is the error `path-server-conflict`, and the first is the one emitted.
+- **Server variables** are `@server`'s third parameter: each property is a
+  variable, its default the variable's `default` (`""` without one), its
+  `@doc` the `description`, and a literal, enum or union of literals type its
+  `enum`. As with `@server`, a variable is a string (a string, a string enum
+  or a union of strings: `path-server-invalid-variable` otherwise), and each
+  `{name}` of the URL needs its property (`path-server-missing-variable`).
+
+  ```tsp
+  @route("/jmap")
+  @pathServer("{origin}{basePath}", "Mail", {
+    @doc("The mail origin") origin: string = "https://mail.example.com",
+    @doc("Where it is mounted") basePath: string = "/jmap",
+  })
+  @get op session(): string;
+  ```
+
+  ```yaml
+  /jmap:
+    servers:
+      - url: '{origin}{basePath}'
+        description: Mail
+        variables:
+          origin:
+            default: https://mail.example.com
+            description: The mail origin
+          basePath:
+            default: /jmap
+            description: Where it is mounted
+  ```
+- **Several services** keep their own: each decorator marks the object the
+  emitter writes for its own operation or header, and the emitter reads and
+  takes off those marks per document, so the same path in two services, a
+  dotted service name or a nested service never mixes them.
+- **Operations of a `@sharedRoute`** merge into one in the document; their
+  servers add up, and each one's shared responses are hoisted.
+- **`@typespec/versioning` is not verified.** A shared response is marked on
+  the operation at emit time, and nothing here tests a versioned service,
+  whose operations the versioning library clones: shared responses on a
+  versioned service may stay inline, and a `@pathServer`'s servers may be missing.
+- **Nothing changes without them.** A spec that uses none of the three emits
+  byte-identical output, and the hoisting is the same in 3.1 and 3.2.
+- `@nxgt/openapi-codegen` generates a document with `$ref` responses and
+  headers as it does the inline copies.
 
 ## What follows downstream
 

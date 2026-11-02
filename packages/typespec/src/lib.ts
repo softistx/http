@@ -41,6 +41,54 @@ export const $lib = createTypeSpecLibrary({
 				default: paramMessage`${'operation'} is marked @queryMethod: emit with @nxgt/typespec, which writes it as a QUERY; @typespec/openapi3 would write a POST.`,
 			},
 		},
+		'shared-component-conflict': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`Two shared ${'kind'} named ${'name'} differ: a component is emitted once. Give each its own name, or make them the same.`,
+			},
+		},
+		'path-server-conflict': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`Two @pathServer of ${'path'} give the server ${'url'} a description or variables that differ. Give the path one definition of it.`,
+			},
+		},
+		'path-server-missing-variable': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`The server URL ${'url'} of ${'operation'} has {${'variable'}}, which is not a property of its parameters. Add the variable, or take the braces out.`,
+			},
+		},
+		'path-server-invalid-variable': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`The variable ${'variable'} of the @pathServer of ${'operation'} is not a string, a string enum or a union of strings: an OpenAPI server variable is a string.`,
+			},
+		},
+		'shared-header-misplaced': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`${'name'} is marked @sharedHeader outside a response header: it applies to a @header of a reply only, not to a request header or a body property.`,
+			},
+		},
+		'shared-response-merged': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`Operations sharing the route ${'verb'} ${'path'} reply ${'status'} with different responses, one of them a @sharedResponse: @sharedRoute merges them into one reply, which cannot be a component. Give them the same shared response, or none.`,
+			},
+		},
+		'invalid-component-name': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`${'name'} is not a name OpenAPI allows for a component: use letters, digits, '.', '_' and '-'.`,
+			},
+		},
+		'shared-needs-nxgt-emitter': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`${'target'} is marked ${'decorator'}: emit with @nxgt/typespec, which writes it; @typespec/openapi3 would write it inline or drop it.`,
+			},
+		},
 		'openapi3-missing': {
 			severity: 'error',
 			messages: {
@@ -66,6 +114,16 @@ export const $lib = createTypeSpecLibrary({
 	state: {
 		queryMethod: {
 			description: 'The operations marked with @queryMethod',
+		},
+		sharedResponses: {
+			description:
+				'The models marked with @sharedResponse, to their component name',
+		},
+		sharedHeaders: {
+			description: 'The properties marked with @sharedHeader',
+		},
+		pathServers: {
+			description: 'The operations marked with @pathServer, to their servers',
 		},
 		operationIds: {
 			description: 'The interfaces and namespaces marked with @operationIds',

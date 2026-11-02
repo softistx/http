@@ -361,6 +361,98 @@ options:
     openapi-versions: ['3.2.0']
 ```
 
+## `The server URL https://{tenant}.example.com of listUsers has {tenant}, which is not a property of its parameters. Add the variable, or take the braces out.`
+
+**When:** `tsp compile`; the error `path-server-missing-variable` on a
+`@pathServer` whose URL has a `{name}` its third parameter lacks.
+
+**Fix:** add the variable, as `@server` asks:
+
+```tsp
+@pathServer("https://{tenant}.example.com", "Tenant", { tenant: string = "main" })
+```
+
+## `The variable port of the @pathServer of listUsers is not a string, a string enum or a union of strings: an OpenAPI server variable is a string.`
+
+**When:** `tsp compile`; the error `path-server-invalid-variable`, for a
+variable typed `int32`, `boolean`… The default of a server variable is a string.
+
+**Fix:** type it as a string: `port: string = "443"`, or `"443" | "8443"`.
+
+## `Trace is marked @sharedHeader outside a response header: it applies to a @header of a reply only, not to a request header or a body property.`
+
+**When:** `tsp compile`; the error `shared-header-misplaced`, for a
+`@sharedHeader` property that ends up in a request (a `@header` parameter) or
+in a body schema.
+
+**Why:** `components.headers` holds response headers; a request header is a
+parameter and a body property is a schema.
+
+**Fix:** take `@sharedHeader` off, or keep it on a `@header` of a reply model.
+
+## `Operations sharing the route GET /m reply 400 with different responses, one of them a @sharedResponse: @sharedRoute merges them into one reply, which cannot be a component. Give them the same shared response, or none.`
+
+**When:** `tsp compile`; the error `shared-response-merged`, for operations
+with `@sharedRoute` that answer one status with different responses (two shared
+ones of different names, or a shared one and a plain one).
+
+**Why:** the operations are one in the document, with one reply per status,
+which cannot be a component and something else.
+
+**Fix:** answer that status with the same `@sharedResponse` in each, or with
+none:
+
+```tsp
+@route("/m") @sharedRoute @get op one(): string | Gone;
+@route("/m") @sharedRoute @get op two(): string | Gone;
+```
+
+## `Two shared responses named Failure differ: a component is emitted once. Give each its own name, or make them the same.`
+
+**When:** `tsp compile`; the error `shared-component-conflict`, for two
+`@sharedResponse` models (or two `@sharedHeader` properties, as `headers`) that
+take one name and do not emit the same response or header.
+
+**Why:** a component has one definition, and the emitter will not pick one.
+The first is the component; the other stays inline in the document.
+
+**Fix:** give each its own name, or make them one model:
+
+```tsp
+@sharedResponse("BadInput") @error model A { @statusCode code: 400; a: string; }
+@sharedResponse("Refused") @error model B { @statusCode code: 400; b: string; }
+```
+
+## `Two @pathServer of /users give the server https://a.example.com a description or variables that differ. Give the path one definition of it.`
+
+**When:** `tsp compile`; the error `path-server-conflict`. The first definition is emitted.
+
+**Why:** operations of one path share its `servers`; the same URL cannot be
+described two ways. The first definition is the one emitted.
+
+**Fix:** give every `@pathServer` of that URL on the path the same
+description and variables, or put it on one operation.
+
+## `"not ok" is not a name OpenAPI allows for a component: use letters, digits, '.', '_' and '-'.`
+
+**When:** `tsp compile`; the error `invalid-component-name`, on a name given to
+`@sharedResponse` or `@sharedHeader` (or a model or property name used as one).
+
+**Fix:** pass a name of letters, digits, `.`, `_` and `-`:
+`@sharedResponse("NotOk")`.
+
+## `Unauthorized is marked @sharedResponse: emit with @nxgt/typespec, which writes it; @typespec/openapi3 would write it inline or drop it.`
+
+**When:** `tsp compile` with `@typespec/openapi3` in `emit`; the error
+`shared-needs-nxgt-emitter` for each `@sharedResponse`, `@sharedHeader` and
+`@pathServer`.
+
+**Why:** only the emitter `@nxgt/typespec` reads them: `@typespec/openapi3`
+would write the copies, leak `x-nxgt-component` on a header, or leave out the
+path's `servers`.
+
+**Fix:** emit with `@nxgt/typespec` ([The emitter](guide/emitter.md)).
+
 ## `The emitter @nxgt/typespec runs @typespec/openapi3, which is not installed: add it beside @nxgt/typespec.`
 
 **When:** `tsp compile` with `@nxgt/typespec` in `emit`; the error

@@ -7,6 +7,12 @@
  * export would declare it a second time, in the global namespace.
  */
 import type { Program } from '@typespec/compiler';
+import {
+	pathServer,
+	sharedHeader,
+	sharedResponse,
+	validateComponents,
+} from './components';
 import { validateOneReplyPerStatus } from './one-reply-per-status';
 import { operationIds, validateOperationIds } from './operation-ids';
 import { queryMethod, validateQueryMethods } from './query-method';
@@ -18,6 +24,7 @@ export { $linter } from './linter';
 
 export function $onValidate(program: Program): void {
 	validateQueryMethods(program);
+	validateComponents(program);
 	// Before the ids are set: only an `@operationId` written in the spec is
 	// one then, and the operation it names is not checked.
 	validateVerbMethods(program);
@@ -26,5 +33,11 @@ export function $onValidate(program: Program): void {
 }
 
 export const $decorators = {
-	Nxgt: { operationIds, queryMethod },
+	Nxgt: {
+		operationIds,
+		pathServer,
+		queryMethod,
+		sharedHeader,
+		sharedResponse,
+	},
 };
