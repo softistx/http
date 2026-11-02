@@ -181,7 +181,7 @@ servers:
 | --- | --- | --- |
 | `@sharedResponse(name?)` | a response model | each reply of that model, whatever the operation, is one entry of `components.responses` (named after the model unless `name` is given) and a `$ref` at each use |
 | `@sharedHeader(name?)` | a model property that is a `@header` | the header is one entry of `components.headers` (named after the property unless `name` is given) and a `$ref` at each response that carries it |
-| `@pathServer(url, description?)` | an operation | `servers` on the operation's path item; the other paths keep the document's. Repeated on the operations of one path, the servers add up |
+| `@pathServer(url, description?, parameters?)` | an operation | `servers` on the operation's path item; the other paths keep the document's. Repeated on the operations of one path, the servers add up |
 
 What to know:
 
@@ -192,8 +192,36 @@ What to know:
   error `shared-component-conflict`; both stay inline. A name is letters,
   digits, `.`, `_` and `-` (`invalid-component-name` otherwise).
 - **A `@pathServer` is for a path item, not an operation**: `get` and `post`
-  of one route share it. It takes a URL and a description; server variables
-  are not supported.
+  of one route share it. The same server on several operations of one path is
+  written once; one URL with a different description or variables on another
+  is the error `path-server-conflict`, and nothing is emitted.
+- **Server variables** are `@server`'s third parameter: each property is a
+  variable, its default the variable's `default` (`""` without one), its
+  `@doc` the `description`, and a literal, enum or union of literals type its
+  `enum`.
+
+  ```tsp
+  @route("/jmap")
+  @pathServer("{origin}{basePath}", "Mail", {
+    @doc("The mail origin") origin: string = "https://mail.example.com",
+    @doc("Where it is mounted") basePath: string = "/jmap",
+  })
+  @get op session(): string;
+  ```
+
+  ```yaml
+  /jmap:
+    servers:
+      - url: '{origin}{basePath}'
+        description: Mail
+        variables:
+          origin:
+            default: https://mail.example.com
+            description: The mail origin
+          basePath:
+            default: /jmap
+            description: Where it is mounted
+  ```
 - **Nothing changes without them.** A spec that uses none of the three emits
   byte-identical output, and the hoisting is the same in 3.1 and 3.2.
 - `@nxgt/openapi-codegen` generates a document with `$ref` responses and

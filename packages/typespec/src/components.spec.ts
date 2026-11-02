@@ -109,6 +109,86 @@ it('leaves a response that is not shared inline', async () => {
 	);
 });
 
+it('writes the variables of a path server, as @server does', async () => {
+	const file = await variant(`
+import "@typespec/http";
+import "@nxgt/typespec";
+using Http;
+using Nxgt;
+@service namespace Vars;
+@route("/jmap")
+@pathServer("{origin}{basePath}", "Mail", {
+  @doc("The mail origin") origin: string = "https://mail.example.com",
+  @doc("Where it is mounted") basePath: "/jmap" | "/mail" = "/jmap",
+  retries: int32 = 3,
+  bare: string,
+})
+@get op session(): string;
+@route("/jmap")
+@pathServer("{origin}{basePath}", "Mail", {
+  @doc("The mail origin") origin: string = "https://mail.example.com",
+  @doc("Where it is mounted") basePath: "/jmap" | "/mail" = "/jmap",
+  retries: int32 = 3,
+  bare: string,
+})
+@post op push(): string;
+`);
+	const { doc, codes } = await emit(file);
+	expect(codes).toEqual([]);
+	expect(doc['paths']['/jmap'].servers).toEqual([
+		{
+			url: '{origin}{basePath}',
+			description: 'Mail',
+			variables: {
+				origin: {
+					default: 'https://mail.example.com',
+					description: 'The mail origin',
+				},
+				basePath: {
+					default: '/jmap',
+					description: 'Where it is mounted',
+					enum: ['/jmap', '/mail'],
+				},
+				retries: { default: 3 },
+				bare: { default: '' },
+			},
+		},
+	]);
+});
+
+it('adds the servers of operations sharing a path, once each', async () => {
+	const file = await variant(`
+import "@typespec/http";
+import "@nxgt/typespec";
+using Http;
+using Nxgt;
+@service namespace Shared;
+@route("/p") @pathServer("https://a.example.com", "A") @get op one(): string;
+@route("/p") @pathServer("https://a.example.com", "A") @pathServer("https://b.example.com") @post op two(): string;
+`);
+	const { doc, codes } = await emit(file);
+	expect(codes).toEqual([]);
+	expect(doc['paths']['/p'].servers).toEqual([
+		{ url: 'https://a.example.com', description: 'A' },
+		{ url: 'https://b.example.com' },
+	]);
+});
+
+it('refuses one server URL defined twice on a path, and emits nothing', async () => {
+	const file = await variant(`
+import "@typespec/http";
+import "@nxgt/typespec";
+using Http;
+using Nxgt;
+@service namespace Clash;
+@route("/q") @pathServer("https://a.example.com", "A") @get op three(): string;
+@route("/q") @pathServer("https://a.example.com", "Other") @post op four(): string;
+`);
+	const { doc, codes } = await emit(file);
+	expect(codes).toEqual(['@nxgt/typespec/path-server-conflict']);
+	expect(doc).toEqual({});
+});
+
 it('leaves a request header a parameter, without the mark', async () => {
 	const { doc } = await emit();
 	expect(doc['paths']['/plain'].get.parameters).toEqual([

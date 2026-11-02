@@ -5,12 +5,15 @@
  * `componentsPlan`. A response header carries `x-nxgt-component` until then,
  * the one place `@typespec/openapi3` lets a spec reach the header object.
  */
-import type {
-	DecoratorContext,
-	Model,
-	ModelProperty,
-	Operation,
-	Program,
+import {
+	type DecoratorContext,
+	getDoc,
+	type Model,
+	type ModelProperty,
+	type Operation,
+	type Program,
+	serializeValueAsJson,
+	type Type,
 } from '@typespec/compiler';
 import { setExtension } from '@typespec/openapi';
 import { eachHttpOperation } from './http-operations';
@@ -22,7 +25,17 @@ export const COMPONENT_EXTENSION = 'x-nxgt-component';
 /** What OpenAPI allows a component to be named. */
 const COMPONENT_NAME = /^[a-zA-Z0-9._-]+$/;
 
-export type Server = { url: string; description?: string };
+export type ServerVariable = {
+	default: string | number | boolean;
+	description?: string;
+	enum?: unknown[];
+};
+
+export type Server = {
+	url: string;
+	description?: string;
+	variables?: Record<string, ServerVariable>;
+};
 
 /** One reply of one operation that is a shared response. */
 export type SharedUse = {
@@ -74,16 +87,73 @@ export function sharedHeader(
 	setExtension(program, target, COMPONENT_EXTENSION, checked);
 }
 
+/** The values a variable may take, when its type lists them. */
+function variableEnum(type: Type): unknown[] | undefined {
+	switch (type.kind) {
+		case 'String':
+		case 'Number':
+		case 'Boolean':
+			return [type.value];
+		case 'Enum':
+			return [...type.members.values()].map(
+				(member) => member.value ?? member.name,
+			);
+		case 'Union': {
+			const values = [...type.variants.values()].map((variant) =>
+				variableEnum(variant.type),
+			);
+			return values.every((value) => value !== undefined)
+				? values.flat()
+				: undefined;
+		}
+		default:
+			return undefined;
+	}
+}
+
+/** `@server`'s parameters: a property's default is the variable's, its doc the description. */
+function serverVariables(
+	program: Program,
+	parameters: Model,
+): Record<string, ServerVariable> {
+	const variables: Record<string, ServerVariable> = {};
+	for (const [name, property] of parameters.properties) {
+		const value =
+			property.defaultValue === undefined
+				? ''
+				: (serializeValueAsJson(
+						program,
+						property.defaultValue,
+						property.type,
+					) as ServerVariable['default']);
+		const description = getDoc(program, property);
+		const values = variableEnum(property.type);
+		variables[name] = {
+			default: value,
+			...(description === undefined ? {} : { description }),
+			...(values === undefined ? {} : { enum: values }),
+		};
+	}
+	return variables;
+}
+
 export function pathServer(
 	context: DecoratorContext,
 	target: Operation,
 	url: string,
 	description?: string,
+	parameters?: Model,
 ): void {
 	const { program } = context;
 	const map = program.stateMap($lib.stateKeys.pathServers);
 	const servers: Server[] = map.get(target) ?? [];
-	servers.push(description === undefined ? { url } : { url, description });
+	const variables =
+		parameters === undefined ? {} : serverVariables(program, parameters);
+	servers.push({
+		url,
+		...(description === undefined ? {} : { description }),
+		...(Object.keys(variables).length === 0 ? {} : { variables }),
+	});
 	map.set(target, servers);
 }
 
@@ -141,9 +211,21 @@ export function componentsPlan(program: Program): ComponentsPlan {
 			}
 		}
 		const servers: Server[] | undefined = pathServers.get(operation);
-		if (servers !== undefined) {
-			plan.servers.set(path, [...(plan.servers.get(path) ?? []), ...servers]);
+		if (servers === undefined) return;
+		const held = plan.servers.get(path) ?? [];
+		for (const server of servers) {
+			const same = held.find(({ url }) => url === server.url);
+			if (same === undefined) {
+				held.push(server);
+			} else if (JSON.stringify(same) !== JSON.stringify(server)) {
+				$lib.reportDiagnostic(program, {
+					code: 'path-server-conflict',
+					format: { operation: operation.name, url: server.url, path },
+					target: operation,
+				});
+			}
 		}
+		plan.servers.set(path, held);
 	});
 	return plan;
 }

@@ -35,19 +35,31 @@ extern dec sharedHeader(target: ModelProperty, name?: valueof string);
 
 /**
  * Puts `servers` on the path item of the operation: the other paths keep the
- * document's. Repeated on the operations of one path, the servers add up.
+ * document's. Repeated on the operations of one path, the servers add up; the
+ * same server twice is one, and one URL with two different definitions is the
+ * error `path-server-conflict`. The third parameter is `@server`'s: each
+ * property is a variable of the URL, its default the variable's `default`
+ * and its doc comment the `description`.
  *
- * @param url The server's URL.
+ * @param url The server's URL, with `{variable}` placeholders if any.
  * @param description What the server is.
+ * @param parameters The URL's variables.
  *
  * @example
  * ```typespec
- * @route("/files") @pathServer("https://files.example.com", "Files")
+ * @route("/files")
+ * @pathServer("{origin}{basePath}", "Files", {
+ *   @doc("The server's origin")
+ *   origin: string = "https://files.example.com",
+ *   @doc("Where the API is mounted")
+ *   basePath: string = "/files",
+ * })
  * @get op listFiles(): string[];
  * ```
  */
 extern dec pathServer(
   target: Operation,
   url: valueof string,
-  description?: valueof string
+  description?: valueof string,
+  parameters?: Record<unknown>
 );

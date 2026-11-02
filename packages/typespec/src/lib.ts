@@ -47,6 +47,12 @@ export const $lib = createTypeSpecLibrary({
 				default: paramMessage`Two shared ${'kind'} named ${'name'} differ: a component is emitted once. Give each its own name, or make them the same.`,
 			},
 		},
+		'path-server-conflict': {
+			severity: 'error',
+			messages: {
+				default: paramMessage`${'operation'} gives the server ${'url'} to ${'path'} with a description or variables that differ from another @pathServer of that path. Give the path one definition of it.`,
+			},
+		},
 		'invalid-component-name': {
 			severity: 'error',
 			messages: {

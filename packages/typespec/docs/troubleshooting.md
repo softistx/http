@@ -377,6 +377,16 @@ Both stay inline in the document.
 @sharedResponse("Refused") @error model B { @statusCode code: 400; b: string; }
 ```
 
+## `listUsers gives the server https://a.example.com to /users with a description or variables that differ from another @pathServer of that path. Give the path one definition of it.`
+
+**When:** `tsp compile`; the error `path-server-conflict`. Nothing is emitted.
+
+**Why:** operations of one path share its `servers`; the same URL cannot be
+described two ways.
+
+**Fix:** give every `@pathServer` of that URL on the path the same
+description and variables, or put it on one operation.
+
 ## `"not ok" is not a name OpenAPI allows for a component: use letters, digits, '.', '_' and '-'.`
 
 **When:** `tsp compile`; the error `invalid-component-name`, on a name given to
