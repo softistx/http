@@ -34,6 +34,17 @@ interface Tagged {
   @get read(): Article | UnauthorizedProblem<TaggedProblem> | UnavailableProblem<TaggedProblem>;
 }
 
+/** A problem model of the spec's own, named apart from the library's `Problem`. */
+model ApiProblem extends Problem {
+  hint?: string;
+}
+
+/** The 401 with its challenge fixed to a scheme, `Fixed` emitting a `const`. */
+@route("/bearer")
+interface Bearer {
+  @get read(): Article | UnauthorizedProblem<ApiProblem, Fixed<"Bearer">>;
+}
+
 /** The old envelope still works beside problems. */
 @route("/legacy/{id}")
 interface Legacy {

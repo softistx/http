@@ -64,9 +64,9 @@ alias BadRequestProblem = ProblemResponse<400>;
  * authenticate in `WWW-Authenticate`.
  */
 @error
-model UnauthorizedProblem<Body extends {} = Problem> {
+model UnauthorizedProblem<Body extends {} = Problem, Challenge extends string = string> {
   @statusCode _: 401;
-  @header("WWW-Authenticate") wwwAuthenticate: string;
+  @header("WWW-Authenticate") wwwAuthenticate: Challenge;
   @header contentType: "application/problem+json";
   @body body: Body;
 }

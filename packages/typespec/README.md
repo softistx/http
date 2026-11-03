@@ -754,7 +754,8 @@ envelope and the rate limit's headers.
 
 RFC 9457 problems, served as `application/problem+json`: `Problem` (open to
 extension members), `ProblemResponse<Status, Body = Problem>`,
-`BadRequestProblem`, `UnauthorizedProblem` (with `WWW-Authenticate`),
+`BadRequestProblem`, `UnauthorizedProblem<Body, Challenge>` (with `WWW-Authenticate`, fixed to a
+scheme with `Fixed<"Bearer">`),
 `ForbiddenProblem`, `NotFoundProblem`, `ConflictProblem`,
 `UnprocessableProblem`, `UnavailableProblem` (503, with `Retry-After`) and
 `AuthProblems` (401 and 403).

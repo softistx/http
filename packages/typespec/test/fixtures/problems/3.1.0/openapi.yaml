@@ -96,6 +96,31 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Article'
+  /bearer:
+    get:
+      operationId: Bearer_read
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+        '401':
+          description: |-
+            No credentials, or invalid ones, as a problem. The reply names how to
+            authenticate in `WWW-Authenticate`.
+          headers:
+            WWW-Authenticate:
+              required: true
+              schema:
+                type: string
+                const: Bearer
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
   /legacy/{id}:
     get:
       operationId: Legacy_read
@@ -156,6 +181,14 @@ paths:
                 $ref: '#/components/schemas/TaggedProblem'
 components:
   schemas:
+    ApiProblem:
+      type: object
+      properties:
+        hint:
+          type: string
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+      description: A problem model of the spec's own, named apart from the library's `Problem`.
     Article:
       type: object
       required:

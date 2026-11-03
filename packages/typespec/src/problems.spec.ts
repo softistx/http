@@ -95,6 +95,22 @@ describe.each([...VERSIONS])('OpenAPI %s', (version) => {
 		expect(reply['503'].headers['Retry-After']).toBeDefined();
 	});
 
+	it('fixes the WWW-Authenticate challenge when it is Fixed', async () => {
+		const doc = await load();
+		const fixed = doc.paths['/bearer'].get.responses['401'];
+		expect(fixed.headers['WWW-Authenticate'].schema).toMatchObject({
+			type: 'string',
+			const: 'Bearer',
+		});
+		expect(fixed.content['application/problem+json'].schema).toEqual({
+			$ref: '#/components/schemas/ApiProblem',
+		});
+		const plain = doc.paths['/tagged'].get.responses['401'];
+		expect(plain.headers['WWW-Authenticate'].schema).toEqual({
+			type: 'string',
+		});
+	});
+
 	it('leaves the nxgt envelope as it was', async () => {
 		const legacy = (await load()).paths['/legacy/{id}'].get.responses;
 		expect(Object.keys(legacy['404'].content)).toEqual(['application/json']);
