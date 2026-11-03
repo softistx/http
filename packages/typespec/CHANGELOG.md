@@ -1,5 +1,13 @@
 # @nxgt/typespec
 
+## 0.15.0
+
+### Minor Changes
+
+- [#179](https://github.com/softistx/nxgt-http/pull/179) [`dadb2ed`](https://github.com/softistx/nxgt-http/commit/dadb2ed9f120676d8a789c222597202251b83d11) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Add `Fixed<V>` and `WithExample<V>` (string helpers inlined where they are used), `NoStoreHeader` (`Cache-Control: no-store`) and `NoStoreProblem<Status, Body>` (a problem reply that carries it). Document how a spec split by tag keeps a headers group in its tag file without a schema: an `alias` of a model literal. [#175](https://github.com/softistx/nxgt-http/issues/175)
+
+- [#177](https://github.com/softistx/nxgt-http/pull/177) [`9f7dc34`](https://github.com/softistx/nxgt-http/commit/9f7dc349708326da3ee32aed330f14c863b9931d) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Support RFC 9457 problem replies: `Problem` (open to extension members), `ProblemResponse<Status, Body>` served as `application/problem+json`, and `BadRequestProblem`, `UnauthorizedProblem` (with `WWW-Authenticate`), `ForbiddenProblem`, `NotFoundProblem`, `ConflictProblem`, `UnprocessableProblem`, `UnavailableProblem` (with `Retry-After`) and `AuthProblems`. The `error-body-shape` rule accepts a reply served as `application/problem+json`, so no suppression is needed; its message now names them. The nxgt envelope stays the default. [#174](https://github.com/softistx/nxgt-http/issues/174)
+
 ## 0.14.1
 
 ### Patch Changes
