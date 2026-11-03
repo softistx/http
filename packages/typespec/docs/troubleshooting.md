@@ -643,7 +643,7 @@ interface Users {
 ```
 
 ```text
-warning @nxgt/typespec/error-body-shape: create answers 418 with a body that is not the nxgt envelope: declare BadRequest, NotFound or another of the library's errors, or a body that spreads or extends ErrorBody<Status>.
+warning @nxgt/typespec/error-body-shape: create answers 418 with a body that is not the nxgt envelope: declare BadRequest, NotFound or another of the library's errors, a body that spreads or extends ErrorBody<Status>, or a problem served as application/problem+json (ProblemResponse<Status>).
 ```
 
 A range is named `500-599`, and `default` `*`.
@@ -668,8 +668,10 @@ model Teapot {
 }
 ```
 
-A reply without a body, such as `AuthenticationRequired`, passes. For a
-spec whose errors have another shape on purpose, turn the rule off in
+A reply without a body, such as `AuthenticationRequired`, passes. So does a
+problem served as `application/problem+json`: for RFC 9457 errors, declare
+`ProblemResponse<Status>` or `NotFoundProblem` ([Error replies](guide/errors.md#problem-replies-rfc-9457))
+instead of suppressing the rule. For a spec whose errors have another shape on purpose, turn the rule off in
 `tspconfig.yaml` ([Linter](guide/linter.md#turn-a-rule-off)):
 
 ```yaml

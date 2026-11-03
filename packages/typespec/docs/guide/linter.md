@@ -130,7 +130,10 @@ namespace.
 or above (`5XX`), or of no status (`default`, an `@error` model without
 `@statusCode`), that has a body. The body must be a model with a `status`, a
 `message` and a `timestamp` property. A reply without a body passes, such as
-`AuthenticationRequired`, `AccessDenied` or `ErrorWithoutBody<404>`.
+`AuthenticationRequired`, `AccessDenied` or `ErrorWithoutBody<404>`. So does a
+reply served as `application/problem+json` (an RFC 9457 problem, such as
+`ProblemResponse<Status>` or `NotFoundProblem`): the rule looks at the
+content type, not at the body's properties.
 
 **Why:** `@nxgt/openapi-hono` answers its own 400 and 500 with that envelope,
 and a client written against it reads `message` from every error. A body of
@@ -151,7 +154,7 @@ interface Users {
 ```
 
 ```text
-warning @nxgt/typespec/error-body-shape: create answers 418 with a body that is not the nxgt envelope: declare BadRequest, NotFound or another of the library's errors, or a body that spreads or extends ErrorBody<Status>.
+warning @nxgt/typespec/error-body-shape: create answers 418 with a body that is not the nxgt envelope: declare BadRequest, NotFound or another of the library's errors, a body that spreads or extends ErrorBody<Status>, or a problem served as application/problem+json (ProblemResponse<Status>).
 ```
 
 A range is named by its bounds, `500-599`, and a reply without a status as
@@ -182,6 +185,19 @@ interface Users {
 
 The rule checks the property names, not their types. Each error is in
 [Error replies](errors.md).
+
+An RFC 9457 problem passes without a suppression
+([Problem replies](errors.md#problem-replies-rfc-9457)):
+
+```tsp
+@route("/users")
+interface Users {
+  @get @route("/{id}") get(@path id: uuid): User | NotFoundProblem | UnauthorizedProblem;
+}
+```
+
+A body of your own passes the same way when its reply sets
+`@header contentType: "application/problem+json"`.
 
 ## Turn a rule off
 
