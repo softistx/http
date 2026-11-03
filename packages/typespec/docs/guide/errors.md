@@ -275,6 +275,7 @@ changes for a spec that does not name them, and the two mix in one spec.
 | `UnprocessableProblem` | 422 | alias of `ProblemResponse<422>` |
 | `UnavailableProblem` | 503 | with the optional `Retry-After` header |
 | `AuthProblems` | 401, 403 | `UnauthorizedProblem \| ForbiddenProblem` |
+| `NoStoreProblem<Status, Body = Problem>` | any | a problem reply with `Cache-Control: no-store` ([Headers](headers.md#no-store)) |
 
 `status` is required and every other member optional. RFC 9457 makes all of
 them optional, and a problem such as a JMAP one (RFC 8620, section 3.6.1)
