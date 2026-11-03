@@ -38,7 +38,7 @@ describe.each([...VERSIONS])('OpenAPI %s', (version) => {
 
 	it('declares Problem open to extension members', async () => {
 		const { schemas } = (await load()).components;
-		expect(schemas.Problem.required).toEqual(['title', 'status']);
+		expect(schemas.Problem.required).toEqual(['status']);
 		expect(Object.keys(schemas.Problem.properties)).toEqual([
 			'type',
 			'title',

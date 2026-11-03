@@ -25,10 +25,18 @@ namespace Shop {
     @body body: { title: string; status: int32 };
   }
 
+  /** A content type with a parameter is still problem+json. */
+  @error
+  model Charset {
+    @statusCode _: 451;
+    @header contentType: "application/problem+json; charset=utf-8";
+    @body body: { reason: string };
+  }
+
   @route("/users")
   interface Users {
     @get get(@path id: uuid): User | NotFoundProblem | AuthProblems | UnavailableProblem;
-    @post create(@body user: User): User | BadRequestProblem | ConflictProblem | ProblemResponse<422, CodedProblem> | Teapot;
+    @post create(@body user: User): User | BadRequestProblem | ConflictProblem | ProblemResponse<422, CodedProblem> | Teapot | Charset;
     @delete remove(@path id: uuid): NoContentResponse | ProblemResponse<500> | NotFound;
   }
 }

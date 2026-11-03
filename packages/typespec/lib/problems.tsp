@@ -21,7 +21,7 @@ model Problem {
   type?: url;
 
   /** A short, human-readable summary of the kind of problem. */
-  title: string;
+  title?: string;
 
   /** The reply's status, repeated in the body. */
   status: int32;

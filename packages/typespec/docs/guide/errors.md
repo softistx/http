@@ -265,7 +265,7 @@ changes for a spec that does not name them, and the two mix in one spec.
 
 | Model | Status | Notes |
 | --- | --- | --- |
-| `Problem` | | the body: `type?`, `title`, `status`, `detail?`, `instance?`, and open to extension members (`additionalProperties`) |
+| `Problem` | | the body: `type?`, `title?`, `status`, `detail?`, `instance?`, and open to extension members (`additionalProperties`) |
 | `ProblemResponse<Status, Body = Problem>` | any | an `@error` reply served as `application/problem+json`; the second argument is a body of your own |
 | `BadRequestProblem` | 400 | alias of `ProblemResponse<400>` |
 | `UnauthorizedProblem` | 401 | with the `WWW-Authenticate` header (required) |
@@ -276,9 +276,12 @@ changes for a spec that does not name them, and the two mix in one spec.
 | `UnavailableProblem` | 503 | with the optional `Retry-After` header |
 | `AuthProblems` | 401, 403 | `UnauthorizedProblem \| ForbiddenProblem` |
 
-`title` and `status` are required, the other members optional; RFC 9457
-makes all of them optional, but a client that reads a problem needs a title
-and the status. An extension member goes in a model that extends `Problem`:
+`status` is required and every other member optional. RFC 9457 makes all of
+them optional, and a problem such as a JMAP one (RFC 8620, section 3.6.1)
+does not always carry a `title`; `status` stays required because the servers
+that send problems always repeat it, and a client reads it from the body.
+
+An extension member goes in a model that extends `Problem`:
 
 ```tsp
 import "@typespec/http";

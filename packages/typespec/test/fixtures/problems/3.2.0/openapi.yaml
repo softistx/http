@@ -173,7 +173,6 @@ components:
     Problem:
       type: object
       required:
-        - title
         - status
       properties:
         type:
