@@ -73,25 +73,35 @@ routes and renaming the resource, are in
 
 ### A spec split across files
 
-A spec that grows is split by role: one file per resource's models, one per
-resource's routes, and a `main.tsp` that only assembles them. Each file opens
-the service's namespace again:
+A spec that grows is split by tag: one file per tag, holding that tag's
+models, its interface (routes and errors) and its examples, and a `main.tsp`
+that only imports them and declares the service. Each file opens the
+service's namespace again:
 
 ```text
 api/
-  main.tsp            imports every file below, and declares the service
+  main.tsp            imports every file below; declares the service (@service, namespace, @tagMetadata)
   tspconfig.yaml
-  models/
-    author.tsp  post.tsp  comment.tsp
-  routes/
-    authors.tsp  posts.tsp  comments.tsp
+  shared.tsp          what several tags use: problem and error models, common headers, aliases
+  authors.tsp  posts.tsp  comments.tsp
 ```
+
+A type that one tag uses lives in that tag's file; a type that several tags
+use goes to `shared.tsp`, which becomes a `shared/` folder when it grows past
+about 250 lines. Create `shared.tsp` (and import it from `main.tsp`) when a
+second tag needs a type; the example below has one tag, so it has no
+`shared.tsp` yet.
+
+A tag file past about 250 lines becomes a folder named after the tag
+(`posts/routes.tsp`, `posts/examples.tsp`, ...), and `shared/` replaces
+`shared.tsp` the same way. A file has one namespace, so a model that must stay
+out of `components.schemas` (a headers-only model) cannot sit in a tag file
+today: keep it under `shared/`, in its own namespace (tracked upstream).
 
 ```tsp
 // api/main.tsp
 import "@typespec/http";
-import "./models/post.tsp";
-import "./routes/posts.tsp";
+import "./posts.tsp";
 
 using Http;
 
@@ -100,7 +110,13 @@ namespace Blog;
 ```
 
 ```tsp
-// api/models/post.tsp
+// api/posts.tsp
+import "@typespec/http";
+import "@nxgt/typespec";
+
+using Http;
+using Nxgt;
+
 namespace Blog;
 
 model Post {
@@ -108,7 +124,19 @@ model Post {
   @minLength(1) title: string;
   body: string;
 }
+
+@route("/posts")
+@tag("Posts")
+interface Posts {
+  @get getPost(@path postId: string): Post | NotFound;
+}
 ```
+
+A gap met in `@nxgt/typespec` (a missing decorator, scalar, lint rule or
+emitter option) is filed as an issue on
+[nxgt-http](https://github.com/softistx/nxgt-http/issues) and fixed here, not
+worked around in the application. So is a part an application wrote that
+others could reuse.
 
 ### Error replies
 
@@ -116,7 +144,7 @@ Import the library where the routes are, and name the errors each operation
 can answer:
 
 ```tsp
-// api/routes/posts.tsp
+// api/posts.tsp
 import "@typespec/http";
 import "@nxgt/typespec";
 

@@ -284,7 +284,7 @@ does not know takes `@operationIds(#{ singular: "…" })` on the interface
 ([Operation ids](operation-ids.md)).
 
 A second resource is a second model and interface, in the same namespace or
-in files of their own ([README](../README.md#a-spec-split-across-files)).
+in a file per tag ([README](../README.md#a-spec-split-across-files)).
 
 Next: what each error alias holds, in [Error replies](errors.md), and the
 rules the linter checks, in [Linter](linter.md).
