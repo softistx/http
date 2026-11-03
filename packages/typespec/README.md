@@ -92,6 +92,12 @@ about 250 lines. Create `shared.tsp` (and import it from `main.tsp`) when a
 second tag needs a type; the example below has one tag, so it has no
 `shared.tsp` yet.
 
+A tag file past about 250 lines becomes a folder named after the tag
+(`posts/routes.tsp`, `posts/examples.tsp`, ...), and `shared/` replaces
+`shared.tsp` the same way. A file has one namespace, so a model that must stay
+out of `components.schemas` (a headers-only model) cannot sit in a tag file
+today: keep it under `shared/`, in its own namespace (tracked upstream).
+
 ```tsp
 // api/main.tsp
 import "@typespec/http";

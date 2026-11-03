@@ -18,7 +18,11 @@ options:
 
 The spec is split by tag, as it grows: `main.tsp` imports the files and
 declares the service, `shared.tsp` holds what several tags use, and each tag
-has one file with its models and its interface, errors included.
+has one file with its models and its interface, errors included. A tag file past about 250 lines becomes a folder named after
+the tag (`posts/routes.tsp`, `posts/examples.tsp`), and `shared/` replaces
+`shared.tsp` the same way. A model that must stay out of `components.schemas`
+(a headers-only model) cannot sit in a tag file today, since a file has one
+namespace: keep it under `shared/`, in its own namespace (tracked upstream).
 
 ```tsp
 // api/main.tsp
