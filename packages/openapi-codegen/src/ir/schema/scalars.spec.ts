@@ -89,6 +89,14 @@ describe('stringNode', () => {
 		}
 	});
 
+	it('checks uri-reference as a plain string, without a diagnostic: Zod has no validator for a relative reference', () => {
+		const s = state();
+		expect(stringNode(s, { format: 'uri-reference' }, at)).toEqual({
+			kind: 'string',
+		});
+		expect(s.diagnostics.list).toEqual([]);
+	});
+
 	it('warns once per unknown format, at its pointer, and checks a plain string', () => {
 		const s = state();
 		expect(stringNode(s, { format: 'hostname' }, at)).toEqual({

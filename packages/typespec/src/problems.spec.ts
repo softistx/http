@@ -7,6 +7,10 @@ import { describe, expect, it } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import { parse } from 'yaml';
 import { spec, VERSIONS } from '../test/generate';
+import { zProblem as zProblem31 } from '../test/generated/problems/3.1.0/zod';
+import { zProblem as zProblem32 } from '../test/generated/problems/3.2.0/zod';
+
+const zProblems = { '3.1.0': zProblem31, '3.2.0': zProblem32 };
 
 describe.each([...VERSIONS])('OpenAPI %s', (version) => {
 	const load = async () =>
@@ -48,6 +52,47 @@ describe.each([...VERSIONS])('OpenAPI %s', (version) => {
 		]);
 		expect(schemas.Problem.additionalProperties).toEqual({});
 		expect(JSON.stringify(schemas.CodedProblem)).toContain('code');
+	});
+
+	it('declares type and instance as URI references', async () => {
+		const { properties } = (await load()).components.schemas.Problem;
+		for (const member of ['type', 'instance']) {
+			expect(properties[member].type).toBe('string');
+			expect(properties[member].format).toBe('uri-reference');
+		}
+	});
+
+	it('accepts a relative instance in the generated schema', () => {
+		const zProblem = zProblems[version];
+		expect(
+			zProblem.safeParse({
+				status: 404,
+				instance: '/items/1',
+				type: 'not-found',
+			}).success,
+		).toBe(true);
+	});
+
+	it('does not leak the template doc into the replies', async () => {
+		const doc = await load();
+		const replies = [
+			...Object.values<any>(doc.paths['/articles/{id}'].get.responses),
+			...Object.values<any>(doc.paths['/articles/{id}'].put.responses),
+		];
+		for (const reply of replies) {
+			expect(reply.description).not.toContain('second argument');
+		}
+	});
+
+	it('takes a body on the 401 and 503 aliases', async () => {
+		const reply = (await load()).paths['/tagged'].get.responses;
+		for (const status of ['401', '503']) {
+			expect(reply[status].content['application/problem+json'].schema).toEqual({
+				$ref: '#/components/schemas/TaggedProblem',
+			});
+		}
+		expect(reply['401'].headers['WWW-Authenticate']).toBeDefined();
+		expect(reply['503'].headers['Retry-After']).toBeDefined();
 	});
 
 	it('leaves the nxgt envelope as it was', async () => {

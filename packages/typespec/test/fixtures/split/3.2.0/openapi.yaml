@@ -25,9 +25,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Item'
         '401':
-          description: |-
-            A problem reply no cache may keep: `Cache-Control: no-store` and an
-            `application/problem+json` body, `Problem` unless given.
+          description: Access is unauthorized.
           headers:
             Cache-Control:
               $ref: '#/components/headers/NoStore'
@@ -61,8 +59,11 @@ components:
       properties:
         type:
           type: string
-          format: uri
-          description: A URI reference naming the kind of problem; `about:blank` when absent.
+          format: uri-reference
+          description: |-
+            A URI reference naming the kind of problem; `about:blank` when absent.
+            Absolute or relative (RFC 3986, section 4.1), so `format: uri-reference`,
+            not `uri`.
         title:
           type: string
           description: A short, human-readable summary of the kind of problem.
@@ -75,8 +76,10 @@ components:
           description: A human-readable explanation of this occurrence.
         instance:
           type: string
-          format: uri
-          description: A URI reference naming this occurrence.
+          format: uri-reference
+          description: |-
+            A URI reference naming this occurrence, such as `/items/1`: absolute or
+            relative, so `format: uri-reference`, not `uri`.
       additionalProperties: {}
       description: |-
         An RFC 9457 problem: the body of an error reply served as
