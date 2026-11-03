@@ -88,12 +88,13 @@ api/
 
 A type that one tag uses lives in that tag's file; a type that several tags
 use goes to `shared.tsp`, which becomes a `shared/` folder when it grows past
-about 250 lines.
+about 250 lines. Create `shared.tsp` (and import it from `main.tsp`) when a
+second tag needs a type; the example below has one tag, so it has no
+`shared.tsp` yet.
 
 ```tsp
 // api/main.tsp
 import "@typespec/http";
-import "./shared.tsp";
 import "./posts.tsp";
 
 using Http;
