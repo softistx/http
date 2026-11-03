@@ -16,14 +16,14 @@ options:
     output-file: openapi.yaml
 ```
 
-The spec is split by role, as it grows: `main.tsp` assembles, `models/`
-holds the shapes and `routes/` the operations and their errors.
+The spec is split by tag, as it grows: `main.tsp` imports the files and
+declares the service, `shared.tsp` holds what several tags use, and each tag
+has one file with its models and its interface, errors included.
 
 ```tsp
 // api/main.tsp
 import "@typespec/http";
-import "./models/post.tsp";
-import "./routes/posts.tsp";
+import "./posts.tsp";
 
 using Http;
 
@@ -32,18 +32,7 @@ namespace Blog;
 ```
 
 ```tsp
-// api/models/post.tsp
-namespace Blog;
-
-model Post {
-  @visibility(Lifecycle.Read) id: string;
-  @minLength(1) title: string;
-  body: string;
-}
-```
-
-```tsp
-// api/routes/posts.tsp
+// api/posts.tsp
 import "@typespec/http";
 import "@nxgt/typespec";
 
@@ -52,7 +41,14 @@ using Nxgt;
 
 namespace Blog;
 
+model Post {
+  @visibility(Lifecycle.Read) id: string;
+  @minLength(1) title: string;
+  body: string;
+}
+
 @route("/posts")
+@tag("Posts")
 interface Posts {
   @get getPost(@path postId: string): Post | NotFound;
 }
