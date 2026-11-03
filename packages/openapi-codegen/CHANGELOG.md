@@ -1,5 +1,11 @@
 # @nxgt/openapi-codegen
 
+## 0.11.1
+
+### Patch Changes
+
+- [#181](https://github.com/softistx/nxgt-http/pull/181) [`f3d74f9`](https://github.com/softistx/nxgt-http/commit/f3d74f95cd15c62b66d8f3d6eca415af371f03d5) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Fix the RFC 9457 problems: `Problem.type` and `Problem.instance` are URI references, emitted as `format: uri-reference` instead of `uri`, so a relative `instance` such as `/items/1` validates in a generated Zod client; `ProblemResponse` and `NoStoreProblem` no longer copy their doc comment into the description of every reply that uses them; `UnauthorizedProblem` and `UnavailableProblem` take a body, `UnauthorizedProblem<Body = Problem>`. The code generator checks `format: uri-reference` as a plain string, with no `unknown_format` warning. [#180](https://github.com/softistx/nxgt-http/issues/180)
+
 ## 0.11.0
 
 ### Minor Changes
