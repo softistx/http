@@ -1,5 +1,11 @@
 # @nxgt/typespec
 
+## 0.14.1
+
+### Patch Changes
+
+- [#173](https://github.com/softistx/nxgt-http/pull/173) [`30c56c4`](https://github.com/softistx/nxgt-http/commit/30c56c4659777abd1cdaa018ba151064d83ddea6) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Docs: describe the split by tag for a growing spec (one file per tag, a `shared.tsp`, a `main.tsp` that only imports and declares the service), and where a gap in the package is filed.
+
 ## 0.14.0
 
 ### Minor Changes

@@ -181,7 +181,7 @@
     },
     "packages/typespec": {
       "name": "@nxgt/typespec",
-      "version": "0.14.0",
+      "version": "0.14.1",
       "dependencies": {
         "yaml": "^2.9.0",
       },
