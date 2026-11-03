@@ -1,0 +1,206 @@
+openapi: 3.2.0
+info:
+  title: Problems
+  version: 0.0.0
+tags: []
+paths:
+  /articles/{id}:
+    get:
+      operationId: Articles_read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+        '401':
+          description: |-
+            No credentials, or invalid ones, as a problem. The reply names how to
+            authenticate in `WWW-Authenticate`.
+          headers:
+            WWW-Authenticate:
+              required: true
+              schema:
+                type: string
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: |-
+            Any error reply served as a problem, `application/problem+json`, with the
+            body `Problem`. Pass another body with the second argument.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: |-
+            Any error reply served as a problem, `application/problem+json`, with the
+            body `Problem`. Pass another body with the second argument.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      operationId: Articles_update
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+        '400':
+          description: |-
+            Any error reply served as a problem, `application/problem+json`, with the
+            body `Problem`. Pass another body with the second argument.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: |-
+            Any error reply served as a problem, `application/problem+json`, with the
+            body `Problem`. Pass another body with the second argument.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: |-
+            Any error reply served as a problem, `application/problem+json`, with the
+            body `Problem`. Pass another body with the second argument.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/CodedProblem'
+        '503':
+          description: The server is not ready, as a problem. Retry after `Retry-After`.
+          headers:
+            Retry-After:
+              required: false
+              description: 'Seconds to wait before trying again, rounded up: a delay, never a date.'
+              schema:
+                type: integer
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Article'
+  /legacy/{id}:
+    get:
+      operationId: Legacy_read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+        '404':
+          description: Nothing is there.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundBody'
+components:
+  schemas:
+    Article:
+      type: object
+      required:
+        - id
+        - title
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+    CodedProblem:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          type: string
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+      description: A problem with an extension member.
+    NotFoundBody:
+      type: object
+      required:
+        - status
+        - message
+        - timestamp
+      properties:
+        status:
+          type: number
+          enum:
+            - 404
+          description: The reply's status, repeated in the body.
+        message:
+          type: string
+          description: An i18n key, such as `errors.not-found`, not a sentence.
+        timestamp:
+          type: string
+          format: date-time
+          description: When the error was answered.
+      description: The body of an error reply, as `@nxgt/openapi-hono` sends it.
+    Problem:
+      type: object
+      required:
+        - status
+      properties:
+        type:
+          type: string
+          format: uri
+          description: A URI reference naming the kind of problem; `about:blank` when absent.
+        title:
+          type: string
+          description: A short, human-readable summary of the kind of problem.
+        status:
+          type: integer
+          format: int32
+          description: The reply's status, repeated in the body.
+        detail:
+          type: string
+          description: A human-readable explanation of this occurrence.
+        instance:
+          type: string
+          format: uri
+          description: A URI reference naming this occurrence.
+      additionalProperties: {}
+      description: |-
+        An RFC 9457 problem: the body of an error reply served as
+        `application/problem+json`. It is open: a problem may carry extension
+        members, such as a `code`, which a model extending it declares.
+
+        ```tsp
+        model ValidationProblem extends Problem {
+          code: string;
+        }
+        ```

@@ -23,7 +23,7 @@ const list = (operation: string) => ({
 const body = (operation: string, status: string) => ({
 	code: '@nxgt/typespec/error-body-shape',
 	severity: 'warning' as const,
-	message: `${operation} answers ${status} with a body that is not the nxgt envelope: declare BadRequest, NotFound or another of the library's errors, or a body that spreads or extends ErrorBody<Status>.`,
+	message: `${operation} answers ${status} with a body that is not the nxgt envelope: declare BadRequest, NotFound or another of the library's errors, a body that spreads or extends ErrorBody<Status>, or a problem served as application/problem+json (ProblemResponse<Status>).`,
 });
 
 it('warns of each rule the recommended set enables', async () => {
@@ -60,5 +60,10 @@ it('runs nothing unless the spec extends the set', async () => {
 		new URL('../test/programs/linter.tsp', import.meta.url),
 	);
 	const program = await compile(NodeHost, main, { noEmit: true });
+	expect(program.diagnostics).toEqual([]);
+});
+
+it('accepts RFC 9457 problem replies, served as problem+json', async () => {
+	const program = await linted('../test/programs/problems.tsp');
 	expect(program.diagnostics).toEqual([]);
 });

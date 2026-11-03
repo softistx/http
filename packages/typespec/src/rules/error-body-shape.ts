@@ -1,7 +1,9 @@
 /**
  * An error reply's body is the envelope `@nxgt/openapi-hono` sends: a
  * `status`, a `message` and a `timestamp`, as `ErrorBody<Status>` declares
- * them. A reply without a body passes: `AuthenticationRequired` has none.
+ * them. A reply without a body passes: `AuthenticationRequired` has none. So
+ * does a reply served as `application/problem+json`: an RFC 9457 problem
+ * (`Problem`, `ProblemResponse<Status>`) is its own standard shape.
  */
 import {
 	createRule,
@@ -14,6 +16,12 @@ import { getHttpOperation } from '@typespec/http';
 import { isWritten } from './written';
 
 const ENVELOPE = ['status', 'message', 'timestamp'];
+const PROBLEM_JSON = 'application/problem+json';
+
+/** A content type such as `application/problem+json; charset=utf-8`. */
+function isProblemJson(contentType: string): boolean {
+	return contentType.split(';')[0]?.trim().toLowerCase() === PROBLEM_JSON;
+}
 
 /** Its own properties and those of the models it extends. */
 function isEnvelope(body: Model): boolean {
@@ -31,9 +39,9 @@ export const errorBodyShape = createRule({
 	name: 'error-body-shape',
 	severity: 'warning',
 	description:
-		'An error reply has the nxgt envelope: status, message and timestamp.',
+		'An error reply has the nxgt envelope (status, message and timestamp) or is an RFC 9457 problem.',
 	messages: {
-		default: paramMessage`${'operation'} answers ${'status'} with a body that is not the nxgt envelope: declare BadRequest, NotFound or another of the library's errors, or a body that spreads or extends ErrorBody<Status>.`,
+		default: paramMessage`${'operation'} answers ${'status'} with a body that is not the nxgt envelope: declare BadRequest, NotFound or another of the library's errors, a body that spreads or extends ErrorBody<Status>, or a problem served as application/problem+json (ProblemResponse<Status>).`,
 	},
 	create: (context) => ({
 		operation(operation) {
@@ -48,6 +56,7 @@ export const errorBodyShape = createRule({
 				if (!error) continue;
 				const wrong = responses.some(({ body }) => {
 					if (body === undefined || isVoidType(body.type)) return false;
+					if (body.contentTypes.some(isProblemJson)) return false;
 					return body.type.kind !== 'Model' || !isEnvelope(body.type);
 				});
 				if (!wrong) continue;

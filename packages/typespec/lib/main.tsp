@@ -2,6 +2,7 @@
 // src/ into dist/.
 import "../dist/index.js";
 import "./errors.tsp";
+import "./problems.tsp";
 import "./operation-ids.tsp";
 import "./pagination.tsp";
 import "./auth.tsp";

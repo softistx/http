@@ -216,6 +216,16 @@ interface Users {
 An alias is exactly its union, so the OpenAPI it emits is the same as
 writing the responses out.
 
+An API whose errors are RFC 9457 problems declares them with `Problem` and
+`ProblemResponse<Status>`, served as `application/problem+json`; the
+`error-body-shape` rule accepts them, and the nxgt envelope stays the default
+([Error replies](docs/guide/errors.md#problem-replies-rfc-9457)):
+
+```tsp
+@get get(@path id: uuid): User | NotFoundProblem | AuthProblems;
+@put update(@path id: uuid, @body user: User): User | BadRequestProblem | ProblemResponse<422> | UnavailableProblem;
+```
+
 ### Request bodies
 
 `CreateRequest<T>`, `UpdateRequest<T>` and `PatchRequest<T>` are TypeSpec's own
@@ -556,14 +566,14 @@ linter:
 | --- | --- | --- |
 | `list-returns-page` | an operation named `list`, `search` or `query`, alone or before a capital letter (`listUsers`, not `listing`), answers an array | return `Page<Item>` or `CursorPage<Item>` |
 | `service-operation-ids` | a `@service` namespace has no `@operationIds`, on itself or on a namespace around it | mark the namespace with `@operationIds` |
-| `error-body-shape` | a reply of status 400 or above, or `default`, has a body without `status`, `message` and `timestamp` | declare one of the library's errors, or a body that spreads or extends `ErrorBody<Status>` |
+| `error-body-shape` | a reply of status 400 or above, or `default`, has a body without `status`, `message` and `timestamp`, and is not served as `application/problem+json` | declare one of the library's errors, or a body that spreads or extends `ErrorBody<Status>` |
 
 ```text
 warning @nxgt/typespec/list-returns-page: listAll returns an array: return Page<Item> or CursorPage<Item>, which can carry a total or a next cursor.
 ```
 
 A reply without a body, such as `AuthenticationRequired`, passes
-`error-body-shape`. Turn a rule off for the spec under `linter: disable:`
+`error-body-shape`, and so does a reply served as `application/problem+json`. Turn a rule off for the spec under `linter: disable:`
 with a reason, or for one operation with
 `#suppress "@nxgt/typespec/<rule>" "<reason>"`. More, with a failing and a
 passing example of each rule, in [Linter](docs/guide/linter.md).
@@ -645,7 +655,7 @@ In the ruleset `@nxgt/typespec/recommended`; each is a warning, and named
 | --- | --- |
 | `list-returns-page` | an operation named `list`, `search` or `query`, alone or before a capital letter, has a success reply whose body is an array |
 | `service-operation-ids` | a `@service` namespace is not marked with `@operationIds`, itself or by a namespace around it |
-| `error-body-shape` | a reply of status 400 or above, of a range from 400 up, or `default`, has a body that is not a model with `status`, `message` and `timestamp` |
+| `error-body-shape` | a reply of status 400 or above, of a range from 400 up, or `default`, has a body that is not a model with `status`, `message` and `timestamp`, unless it is served as `application/problem+json` |
 
 ### Models
 
@@ -728,6 +738,13 @@ envelope and the rate limit's headers.
 | `UpdateErrors` | `BadRequest \| NotFound \| Conflict` |
 | `DeleteErrors` | `NotFound` |
 | `AuthErrors` | `Unauthorized \| Forbidden`, with the envelope; a route that answers without a body declares `AuthenticationRequired \| AccessDenied` instead |
+
+RFC 9457 problems, served as `application/problem+json`: `Problem` (open to
+extension members), `ProblemResponse<Status, Body = Problem>`,
+`BadRequestProblem`, `UnauthorizedProblem` (with `WWW-Authenticate`),
+`ForbiddenProblem`, `NotFoundProblem`, `ConflictProblem`,
+`UnprocessableProblem`, `UnavailableProblem` (503, with `Retry-After`) and
+`AuthProblems` (401 and 403).
 
 ## Traps
 

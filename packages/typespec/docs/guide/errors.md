@@ -255,3 +255,65 @@ model ServiceUnavailable {
   @body body: ServiceUnavailableBody;
 }
 ```
+
+## Problem replies (RFC 9457)
+
+An API whose errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)
+problems, served as `application/problem+json`, declares them with the
+library's problem models. The nxgt envelope stays the default: nothing
+changes for a spec that does not name them, and the two mix in one spec.
+
+| Model | Status | Notes |
+| --- | --- | --- |
+| `Problem` | | the body: `type?`, `title?`, `status`, `detail?`, `instance?`, and open to extension members (`additionalProperties`) |
+| `ProblemResponse<Status, Body = Problem>` | any | an `@error` reply served as `application/problem+json`; the second argument is a body of your own |
+| `BadRequestProblem` | 400 | alias of `ProblemResponse<400>` |
+| `UnauthorizedProblem` | 401 | with the `WWW-Authenticate` header (required) |
+| `ForbiddenProblem` | 403 | alias of `ProblemResponse<403>` |
+| `NotFoundProblem` | 404 | alias of `ProblemResponse<404>` |
+| `ConflictProblem` | 409 | alias of `ProblemResponse<409>` |
+| `UnprocessableProblem` | 422 | alias of `ProblemResponse<422>` |
+| `UnavailableProblem` | 503 | with the optional `Retry-After` header |
+| `AuthProblems` | 401, 403 | `UnauthorizedProblem \| ForbiddenProblem` |
+
+`status` is required and every other member optional. RFC 9457 makes all of
+them optional, and a problem such as a JMAP one (RFC 8620, section 3.6.1)
+does not always carry a `title`; `status` stays required because the servers
+that send problems always repeat it, and a client reads it from the body.
+
+An extension member goes in a model that extends `Problem`:
+
+```tsp
+import "@typespec/http";
+import "@nxgt/typespec";
+
+using Http;
+using Nxgt;
+
+@service(#{ title: "Shop" })
+@operationIds
+namespace Shop;
+
+model Item {
+  id: string;
+  name: string;
+}
+
+/** A problem with an extension member, for the client to branch on. */
+model ShopProblem extends Problem {
+  code: string;
+}
+
+@route("/items")
+interface Items {
+  @get @route("/{id}") get(@path id: string): Item | NotFoundProblem | AuthProblems;
+  @put @route("/{id}") update(@path id: string, @body item: Item):
+    Item | BadRequestProblem | ConflictProblem | ProblemResponse<422, ShopProblem> | UnavailableProblem;
+}
+```
+
+The 401 and 503 carry their headers, so the generated client reads
+`WWW-Authenticate` and `Retry-After`. The `error-body-shape` rule accepts a
+reply served as `application/problem+json`, whatever its body, so no
+`#suppress` is needed; a problem of your own is a model declared with
+`@header contentType: "application/problem+json"` ([Linter](linter.md#error-body-shape)).
