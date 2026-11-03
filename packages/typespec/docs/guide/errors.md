@@ -265,15 +265,15 @@ changes for a spec that does not name them, and the two mix in one spec.
 
 | Model | Status | Notes |
 | --- | --- | --- |
-| `Problem` | | the body: `type?`, `title?`, `status`, `detail?`, `instance?`, and open to extension members (`additionalProperties`) |
+| `Problem` | | the body: `type?` and `instance?` (URI references, `format: uri-reference`, so `/items/1` is valid), `title?`, `status`, `detail?`, and open to extension members (`additionalProperties`) |
 | `ProblemResponse<Status, Body = Problem>` | any | an `@error` reply served as `application/problem+json`; the second argument is a body of your own |
 | `BadRequestProblem` | 400 | alias of `ProblemResponse<400>` |
-| `UnauthorizedProblem` | 401 | with the `WWW-Authenticate` header (required) |
+| `UnauthorizedProblem<Body = Problem>` | 401 | with the `WWW-Authenticate` header (required); the argument is a body of your own |
 | `ForbiddenProblem` | 403 | alias of `ProblemResponse<403>` |
 | `NotFoundProblem` | 404 | alias of `ProblemResponse<404>` |
 | `ConflictProblem` | 409 | alias of `ProblemResponse<409>` |
 | `UnprocessableProblem` | 422 | alias of `ProblemResponse<422>` |
-| `UnavailableProblem` | 503 | with the optional `Retry-After` header |
+| `UnavailableProblem<Body = Problem>` | 503 | with the optional `Retry-After` header; the argument is a body of your own |
 | `AuthProblems` | 401, 403 | `UnauthorizedProblem \| ForbiddenProblem` |
 | `NoStoreProblem<Status, Body = Problem>` | any | a problem reply with `Cache-Control: no-store` ([Headers](headers.md#no-store)) |
 
@@ -312,6 +312,16 @@ interface Items {
     Item | BadRequestProblem | ConflictProblem | ProblemResponse<422, ShopProblem> | UnavailableProblem;
 }
 ```
+
+`type` and `instance` are URI references (RFC 9457, sections 3.1.1 and 3.1.5):
+`format: uri-reference`, absolute or relative, so a generated Zod client accepts
+`"instance": "/items/1"`. The generator checks them as plain strings.
+
+The 401 and 503 take a body like `ProblemResponse`:
+`UnauthorizedProblem<ShopProblem>`, `UnavailableProblem<ShopProblem>`.
+
+Each reply's description is the status's own (the templates carry no doc
+comment that would copy into it).
 
 The 401 and 503 carry their headers, so the generated client reads
 `WWW-Authenticate` and `Retry-After`. The `error-body-shape` rule accepts a

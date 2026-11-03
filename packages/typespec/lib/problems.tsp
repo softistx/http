@@ -1,6 +1,8 @@
 import "@typespec/http";
+import "@typespec/openapi";
 
 using Http;
+using TypeSpec.OpenAPI;
 
 namespace Nxgt;
 
@@ -17,8 +19,13 @@ namespace Nxgt;
  */
 @friendlyName("Problem")
 model Problem {
-  /** A URI reference naming the kind of problem; `about:blank` when absent. */
-  type?: url;
+  /**
+   * A URI reference naming the kind of problem; `about:blank` when absent.
+   * Absolute or relative (RFC 3986, section 4.1), so `format: uri-reference`,
+   * not `uri`.
+   */
+  @format("uri-reference")
+  type?: string;
 
   /** A short, human-readable summary of the kind of problem. */
   title?: string;
@@ -29,16 +36,19 @@ model Problem {
   /** A human-readable explanation of this occurrence. */
   detail?: string;
 
-  /** A URI reference naming this occurrence. */
-  instance?: url;
+  /**
+   * A URI reference naming this occurrence, such as `/items/1`: absolute or
+   * relative, so `format: uri-reference`, not `uri`.
+   */
+  @format("uri-reference")
+  instance?: string;
 
   ...Record<unknown>;
 }
 
-/**
- * Any error reply served as a problem, `application/problem+json`, with the
- * body `Problem`. Pass another body with the second argument.
- */
+// Any error reply served as a problem, `application/problem+json`, with the
+// body `Problem`; pass another body with the second argument. A `//` comment,
+// as a doc comment would become the description of every reply that uses it.
 @error
 model ProblemResponse<Status extends int32, Body extends {} = Problem> {
   @statusCode _: Status;
@@ -54,11 +64,11 @@ alias BadRequestProblem = ProblemResponse<400>;
  * authenticate in `WWW-Authenticate`.
  */
 @error
-model UnauthorizedProblem {
+model UnauthorizedProblem<Body extends {} = Problem> {
   @statusCode _: 401;
   @header("WWW-Authenticate") wwwAuthenticate: string;
   @header contentType: "application/problem+json";
-  @body body: Problem;
+  @body body: Body;
 }
 
 /** Authenticated, but not allowed, as a problem. */
@@ -75,11 +85,11 @@ alias UnprocessableProblem = ProblemResponse<422>;
 
 /** The server is not ready, as a problem. Retry after `Retry-After`. */
 @error
-model UnavailableProblem {
+model UnavailableProblem<Body extends {} = Problem> {
   @statusCode _: 503;
   ...RetryAfterHeader;
   @header contentType: "application/problem+json";
-  @body body: Problem;
+  @body body: Body;
 }
 
 /** The errors of an operation behind authentication, as problems. */
@@ -90,10 +100,9 @@ alias AuthProblems = UnauthorizedProblem | ForbiddenProblem;
 // To add a header (`WWW-Authenticate`, `Retry-After`), spread `NoStoreHeader`
 // into your own model instead.
 
-/**
- * A problem reply no cache may keep: `Cache-Control: no-store` and an
- * `application/problem+json` body, `Problem` unless given.
- */
+// A problem reply no cache may keep: `Cache-Control: no-store` and an
+// `application/problem+json` body, `Problem` unless given. A `//` comment, so
+// it is not the description of every reply that uses it.
 @error
 model NoStoreProblem<Status extends int32, Body extends {} = Problem> {
   @statusCode _: Status;

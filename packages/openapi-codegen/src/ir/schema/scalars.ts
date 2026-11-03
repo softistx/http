@@ -24,6 +24,13 @@ const STRING_FORMATS = new Set([
 	'ipv6',
 ]);
 
+/**
+ * Formats checked as a plain string on purpose, with no warning: Zod has no
+ * validator for them, and the nearest (`z.url()`) refuses what they accept.
+ * `uri-reference` is RFC 3986's, absolute or relative.
+ */
+const PLAIN_STRING_FORMATS = new Set(['uri-reference']);
+
 const NUMBER_FORMATS = new Set(['int32', 'int64', 'float', 'double']);
 
 /** Whether `pattern` compiles, as Unicode or, failing that, in the legacy syntax. */
@@ -86,7 +93,9 @@ export function stringNode(
 		node.format = 'byte';
 	else if (format !== undefined) {
 		if (STRING_FORMATS.has(format)) node.format = format as StringFormat;
-		else if (!state.warnedFormats.has(format)) {
+		else if (PLAIN_STRING_FORMATS.has(format)) {
+			// Nothing to validate beyond `string`.
+		} else if (!state.warnedFormats.has(format)) {
 			state.warnedFormats.add(format);
 			state.diagnostics.warning(
 				'unknown_format',
