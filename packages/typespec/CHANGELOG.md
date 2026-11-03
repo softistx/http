@@ -1,5 +1,11 @@
 # @nxgt/typespec
 
+## 0.16.0
+
+### Minor Changes
+
+- [#184](https://github.com/softistx/nxgt-http/pull/184) [`9ff1fa9`](https://github.com/softistx/nxgt-http/commit/9ff1fa923636b71a72dabe1b022be78e238080b0) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `UnauthorizedProblem` takes a second argument, `Challenge`, which fixes the `WWW-Authenticate` header when it is `Fixed<"...">` (`UnauthorizedProblem<ApiProblem, Fixed<"Bearer">>` emits `const: Bearer`). Without it the header stays a plain string. The errors guide also says to name an extended problem model differently from `Problem`.
+
 ## 0.15.1
 
 ### Patch Changes
