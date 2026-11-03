@@ -1,0 +1,113 @@
+openapi: 3.2.0
+info:
+  title: Split
+  version: 0.0.0
+tags: []
+paths:
+  /items:
+    get:
+      operationId: Items_get
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          headers:
+            ETag:
+              required: true
+              description: The version of the item.
+              schema:
+                type: string
+                example: '"v1"'
+            X-Content-Type-Options:
+              $ref: '#/components/headers/NosniffGuard'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        '401':
+          description: |-
+            A problem reply no cache may keep: `Cache-Control: no-store` and an
+            `application/problem+json` body, `Problem` unless given.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    delete:
+      operationId: Items_remove
+      parameters: []
+      responses:
+        '204':
+          description: There is no content to send for this request, but the headers may be useful.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  schemas:
+    Item:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+    Problem:
+      type: object
+      required:
+        - status
+      properties:
+        type:
+          type: string
+          format: uri
+          description: A URI reference naming the kind of problem; `about:blank` when absent.
+        title:
+          type: string
+          description: A short, human-readable summary of the kind of problem.
+        status:
+          type: integer
+          format: int32
+          description: The reply's status, repeated in the body.
+        detail:
+          type: string
+          description: A human-readable explanation of this occurrence.
+        instance:
+          type: string
+          format: uri
+          description: A URI reference naming this occurrence.
+      additionalProperties: {}
+      description: |-
+        An RFC 9457 problem: the body of an error reply served as
+        `application/problem+json`. It is open: a problem may carry extension
+        members, such as a `code`, which a model extending it declares.
+
+        ```tsp
+        model ValidationProblem extends Problem {
+          code: string;
+        }
+        ```
+  headers:
+    NosniffGuard:
+      required: false
+      description: Never `private`.
+      schema:
+        type: string
+        const: nosniff
+    NoStore:
+      required: false
+      description: '`no-store`.'
+      schema:
+        type: string
+        const: no-store
+  responses:
+    Forbidden:
+      description: The same refusal, shared as one component.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'

@@ -84,3 +84,20 @@ model UnavailableProblem {
 
 /** The errors of an operation behind authentication, as problems. */
 alias AuthProblems = UnauthorizedProblem | ForbiddenProblem;
+
+// To name and share the reply, extend it (`model ... is` keeps `@error` and the
+// headers): `@sharedResponse("Forbidden") model ForbiddenNoStore is NoStoreProblem<403>;`
+// To add a header (`WWW-Authenticate`, `Retry-After`), spread `NoStoreHeader`
+// into your own model instead.
+
+/**
+ * A problem reply no cache may keep: `Cache-Control: no-store` and an
+ * `application/problem+json` body, `Problem` unless given.
+ */
+@error
+model NoStoreProblem<Status extends int32, Body extends {} = Problem> {
+  @statusCode _: Status;
+  ...NoStoreHeader;
+  @header contentType: "application/problem+json";
+  @body body: Body;
+}
