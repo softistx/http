@@ -268,7 +268,7 @@ changes for a spec that does not name them, and the two mix in one spec.
 | `Problem` | | the body: `type?` and `instance?` (URI references, `format: uri-reference`, so `/items/1` is valid), `title?`, `status`, `detail?`, and open to extension members (`additionalProperties`) |
 | `ProblemResponse<Status, Body = Problem>` | any | an `@error` reply served as `application/problem+json`; the second argument is a body of your own |
 | `BadRequestProblem` | 400 | alias of `ProblemResponse<400>` |
-| `UnauthorizedProblem<Body = Problem>` | 401 | with the `WWW-Authenticate` header (required); the argument is a body of your own |
+| `UnauthorizedProblem<Body = Problem, Challenge = string>` | 401 | with the `WWW-Authenticate` header (required); the first argument is a body of your own, the second fixes the challenge when it is `Fixed<"...">` (`UnauthorizedProblem<ShopProblem, Fixed<"Bearer">>` emits `const: Bearer`), a plain string by default |
 | `ForbiddenProblem` | 403 | alias of `ProblemResponse<403>` |
 | `NotFoundProblem` | 404 | alias of `ProblemResponse<404>` |
 | `ConflictProblem` | 409 | alias of `ProblemResponse<409>` |
@@ -319,6 +319,10 @@ interface Items {
 
 The 401 and 503 take a body like `ProblemResponse`:
 `UnauthorizedProblem<ShopProblem>`, `UnavailableProblem<ShopProblem>`.
+
+A spec that extends `Problem` names its own model differently (`ApiProblem`,
+`ShopProblem`): `Problem` is the library's, and reusing the name is a
+`duplicate-type-name` error.
 
 Each reply's description is the status's own (the templates carry no doc
 comment that would copy into it).
