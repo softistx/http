@@ -12,7 +12,7 @@ The [package README](../README.md) is the short version.
 | [Authentication](guide/auth.md) | protecting an operation with a `@nxgt/janus` session |
 | [Scalars](guide/scalars.md) | typing a latitude, a currency, an IP address or a port, and knowing what each pattern leaves out |
 | [Scalars and columns](guide/columns.md) | typing ids and addresses, and the columns a row carries |
-| [Headers](guide/headers.md) | making a write idempotent, or declaring a rate limit |
+| [Headers](guide/headers.md) | making a write idempotent, declaring a rate limit or `no-store`, keeping a headers group in a tag file |
 | [Sorting](guide/sorting.md) | letting a client filter and sort a list |
 | [Operation ids](guide/operation-ids.md) | naming each operation, and so the generated client's method: `list` in `Users` as `listUsers`, any other name as written |
 | [Linter](guide/linter.md) | checking a spec against these conventions in `tsp compile`, or turning one rule off |

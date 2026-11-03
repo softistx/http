@@ -51,3 +51,19 @@ model RetryAfterHeader {
   @header("Retry-After")
   retryAfter?: integer;
 }
+
+/**
+ * `Cache-Control: no-store`, on a reply no cache may keep: a session, a
+ * token, a refusal. Spread it into a reply.
+ *
+ * ```tsp
+ * @header contentType: "application/problem+json";
+ * ...NoStoreHeader;
+ * ```
+ */
+model NoStoreHeader {
+  /** `no-store`. */
+  @sharedHeader("NoStore")
+  @header("Cache-Control")
+  cacheControl?: Fixed<"no-store">;
+}

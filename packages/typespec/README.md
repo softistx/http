@@ -94,9 +94,10 @@ second tag needs a type; the example below has one tag, so it has no
 
 A tag file past about 250 lines becomes a folder named after the tag
 (`posts/routes.tsp`, `posts/examples.tsp`, ...), and `shared/` replaces
-`shared.tsp` the same way. A file has one namespace, so a model that must stay
-out of `components.schemas` (a headers-only model) cannot sit in a tag file
-today: keep it under `shared/`, in its own namespace (tracked upstream).
+`shared.tsp` the same way. A model in the service namespace is emitted into
+`components.schemas`, so a group of headers that only one tag uses is an
+`alias` of a model literal in that tag's file: it spreads like a model and
+emits no schema ([Headers](docs/guide/headers.md#a-headers-group-in-a-tag-file)).
 
 ```tsp
 // api/main.tsp
@@ -711,6 +712,18 @@ In the ruleset `@nxgt/typespec/recommended`; each is a warning, and named
 | `IdempotentReplayedHeader` | `Idempotent-Replayed: "true"`, optional: to spread into a reply |
 | `RateLimitHeaders` | `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`, integers, optional |
 | `RetryAfterHeader` | `Retry-After`, seconds, optional |
+| `NoStoreHeader` | `Cache-Control: no-store` (`Fixed<"no-store">`, a shared header `NoStore`), optional |
+
+### Helpers
+
+| Name | What it is |
+| --- | --- |
+| `Fixed<V>` | a string that is always `V`: `const: V`, inlined where used |
+| `WithExample<V>` | a string with the example `V`, inlined where used |
+| `NoStoreProblem<Status, Body = Problem>` | an `@error` problem reply with `Cache-Control: no-store`; `model X is NoStoreProblem<403>` names and shares it |
+
+A headers group private to one tag is an `alias` of a model literal in the
+tag's file, which emits no schema ([Headers](docs/guide/headers.md#a-headers-group-in-a-tag-file)).
 
 ### Sorting
 
@@ -823,8 +836,9 @@ extension members), `ProblemResponse<Status, Body = Problem>`,
   by category, with what each takes and what its pattern leaves out;
 - [Scalars and columns](docs/guide/columns.md): `uuid`, `email`, and the
   columns `@nxgt/drizzle` stamps;
-- [Headers](docs/guide/headers.md): `Idempotency-Key`, the rate limit and
-  `Retry-After`;
+- [Headers](docs/guide/headers.md): `Idempotency-Key`, the rate limit,
+  `Retry-After`, `no-store`, a headers group in a tag file, `Fixed` and
+  `WithExample`;
 - [Sorting](docs/guide/sorting.md): `orderBy` and `direction` beside a
   list's filters, and the `@nxgt/drizzle` call they map to;
 - [Request bodies](docs/guide/requests.md): `CreateRequest`, `UpdateRequest`

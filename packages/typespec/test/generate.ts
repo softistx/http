@@ -23,6 +23,7 @@ export const CASES = [
 	'scalars',
 	'queries',
 	'problems',
+	'split',
 ] as const;
 
 /** Every fixture's `tspconfig.yaml` emits both, each in its own folder... */

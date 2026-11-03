@@ -66,6 +66,69 @@ lock, gets one 409 with the description of the first, and the library warns,
 carry the three `RateLimit-*` headers already. `...RateLimitHeaders` adds
 them to a reply the spec declares inline, such as the 201 above.
 
+## A headers group in a tag file
+
+A spec split by tag has one file per tag, each reopening the service's
+namespace. Every model of that namespace is emitted into
+`components.schemas`, so a `model ItemHeaders { @header ... }` would appear
+there as a schema nobody uses. Declare the group as an `alias` of a model
+literal instead: it spreads like a model, and TypeSpec emits no schema for an
+alias. The group then sits in the file of the tag that owns it.
+
+```tsp
+// items.tsp
+import "@typespec/http";
+import "@nxgt/typespec";
+
+using Http;
+using Nxgt;
+
+namespace Example;
+
+alias ItemHeaders = {
+  /** The version of the item. */
+  @header("ETag") etag: WithExample<"\"v1\"">;
+
+  @sharedHeader("NoSniff")
+  @header("X-Content-Type-Options")
+  contentTypeOptions?: Fixed<"nosniff">;
+};
+
+@route("/items")
+interface Items {
+  @get get(): { ...ItemHeaders; @body body: Item };
+}
+```
+
+A model used by several tags keeps going in `shared.tsp`.
+
+## `Fixed` and `WithExample`
+
+Two string helpers, inlined where they are used (a template instance is),
+so no component is written for them:
+
+- `Fixed<"no-store">` is a string that is always that value (`const` in the
+  OpenAPI schema), for a header whose value never changes;
+- `WithExample<"120">` is a string with that `example`.
+
+## No store
+
+`NoStoreHeader` is `Cache-Control: no-store` (`Fixed<"no-store">`, written
+once as the shared header `NoStore`): spread it into a reply no cache may
+keep. `NoStoreProblem<Status, Body = Problem>` is a problem reply
+([Error replies](errors.md#problem-replies-rfc-9457)) that carries it. Extend
+it to name and share a reply (`model ... is` keeps `@error` and the headers):
+
+```tsp
+@sharedResponse("Forbidden")
+model ForbiddenNoStore is NoStoreProblem<403>;
+
+@get get(): Item | NoStoreProblem<401> | ForbiddenNoStore;
+```
+
+A reply that adds a header of its own (`WWW-Authenticate`, `Retry-After`)
+spreads `...NoStoreHeader` into its own `@error` model.
+
 ## What is checked
 
 The generator checks a request's headers, as it checks its query: the
