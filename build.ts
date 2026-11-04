@@ -146,7 +146,6 @@ for (const file of emitted) {
 }
 
 // Copy hand-written declarations, preserving their path under src/.
-
 let copied = 0;
 for await (const file of walk('src')) {
 	if (!file.endsWith('.d.ts')) continue;
