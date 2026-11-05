@@ -73,9 +73,13 @@ jobs:
         run: |
           bun run typecheck:scripts
           bun scripts/affected.ts --since="origin/$BASE" --run typecheck
-          bun run typecheck:generated
         env:
           BASE: ${{ github.base_ref }}
+      # The generated fixtures exist only once a package is selected: with
+      # none, tsc finds no input (TS18003).
+      - name: Type checking of the generated fixtures
+        if: steps.affected.outputs.packages != '0'
+        run: bun run typecheck:generated
       # Per package, not one `bun test` for the whole workspace: each package's
       # `test` script writes the generated fixtures its specs import first.
       # Then the scripts' own specs. No spec starts a server.
