@@ -1,5 +1,11 @@
 # @softistx/openapi-codegen
 
+## 0.12.0
+
+### Minor Changes
+
+- [#188](https://github.com/softistx/nxgt-http/pull/188) [`4ff65e7`](https://github.com/softistx/nxgt-http/commit/4ff65e73fa074a439cc9b920e910dc1605d65f7d) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The package moved from `@nxgt/openapi-codegen` (npm) to `@softistx/openapi-codegen` on GitHub Packages, private. Nothing in the API changed: replace `@nxgt/openapi-codegen` with `@softistx/openapi-codegen` in your imports and `package.json`, and add the `@softistx` scope to `bunfig.toml` with a token that has `read:packages`. `@nxgt/openapi-codegen` gets no new version.
+
 ## 0.11.1
 
 ### Patch Changes

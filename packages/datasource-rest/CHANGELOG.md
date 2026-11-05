@@ -1,5 +1,17 @@
 # @softistx/datasource-rest
 
+## 3.1.0
+
+### Minor Changes
+
+- [#188](https://github.com/softistx/nxgt-http/pull/188) [`4ff65e7`](https://github.com/softistx/nxgt-http/commit/4ff65e73fa074a439cc9b920e910dc1605d65f7d) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The package moved from `@nxgt/datasource-rest` (npm) to `@softistx/datasource-rest` on GitHub Packages, private. Nothing in the API changed: replace `@nxgt/datasource-rest` with `@softistx/datasource-rest` in your imports and `package.json`, and add the `@softistx` scope to `bunfig.toml` with a token that has `read:packages`. `@nxgt/datasource-rest` gets no new version.
+
+### Patch Changes
+
+- Updated dependencies [[`4ff65e7`](https://github.com/softistx/nxgt-http/commit/4ff65e73fa074a439cc9b920e910dc1605d65f7d), [`4ff65e7`](https://github.com/softistx/nxgt-http/commit/4ff65e73fa074a439cc9b920e910dc1605d65f7d)]:
+  - @softistx/httpyz@0.6.0
+  - @softistx/openapi-httpyz@0.4.0
+
 ## 3.0.5
 
 ### Patch Changes

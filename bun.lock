@@ -14,7 +14,7 @@
     },
     "packages/datasource-rest": {
       "name": "@softistx/datasource-rest",
-      "version": "3.0.5",
+      "version": "3.1.0",
       "devDependencies": {
         "@softistx/httpyz": "workspace:^",
         "@softistx/openapi-codegen": "workspace:^",
@@ -30,7 +30,7 @@
     },
     "packages/httpyz": {
       "name": "@softistx/httpyz",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "devDependencies": {
         "@types/bun": "^1.4.0",
         "hono": "^4.13.4",
@@ -42,7 +42,7 @@
     },
     "packages/httpyz-query": {
       "name": "@softistx/httpyz-query",
-      "version": "0.2.6",
+      "version": "0.3.0",
       "devDependencies": {
         "@softistx/httpyz": "workspace:^",
         "@softistx/openapi-codegen": "workspace:^",
@@ -63,7 +63,7 @@
     },
     "packages/openapi-codegen": {
       "name": "@softistx/openapi-codegen",
-      "version": "0.11.1",
+      "version": "0.12.0",
       "bin": {
         "nxgt-openapi": "./dist/cli.js",
       },
@@ -92,7 +92,7 @@
     },
     "packages/openapi-hono": {
       "name": "@softistx/openapi-hono",
-      "version": "0.3.3",
+      "version": "0.4.0",
       "devDependencies": {
         "@softistx/httpyz": "workspace:^",
         "@softistx/openapi-codegen": "workspace:^",
@@ -108,7 +108,7 @@
     },
     "packages/openapi-httpyz": {
       "name": "@softistx/openapi-httpyz",
-      "version": "0.3.3",
+      "version": "0.4.0",
       "devDependencies": {
         "@softistx/httpyz": "workspace:^",
         "@softistx/openapi-codegen": "workspace:^",
@@ -124,7 +124,7 @@
     },
     "packages/openapi-msw": {
       "name": "@softistx/openapi-msw",
-      "version": "0.2.4",
+      "version": "0.3.0",
       "devDependencies": {
         "@softistx/httpyz": "workspace:^",
         "@softistx/openapi-codegen": "workspace:^",
@@ -143,7 +143,7 @@
     },
     "packages/openapi-nuxt": {
       "name": "@softistx/openapi-nuxt",
-      "version": "0.3.4",
+      "version": "0.4.0",
       "dependencies": {
         "@nuxt/kit": "^4.0.0",
         "@nuxt/schema": "^4.0.0",
@@ -181,7 +181,7 @@
     },
     "packages/typespec": {
       "name": "@softistx/typespec",
-      "version": "0.16.0",
+      "version": "0.17.0",
       "dependencies": {
         "yaml": "^2.9.0",
       },

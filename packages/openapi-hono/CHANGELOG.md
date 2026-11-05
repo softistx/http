@@ -1,5 +1,11 @@
 # @softistx/openapi-hono
 
+## 0.4.0
+
+### Minor Changes
+
+- [#188](https://github.com/softistx/nxgt-http/pull/188) [`4ff65e7`](https://github.com/softistx/nxgt-http/commit/4ff65e73fa074a439cc9b920e910dc1605d65f7d) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The package moved from `@nxgt/openapi-hono` (npm) to `@softistx/openapi-hono` on GitHub Packages, private. Nothing in the API changed: replace `@nxgt/openapi-hono` with `@softistx/openapi-hono` in your imports and `package.json`, and add the `@softistx` scope to `bunfig.toml` with a token that has `read:packages`. `@nxgt/openapi-hono` gets no new version.
+
 ## 0.3.3
 
 ### Patch Changes
