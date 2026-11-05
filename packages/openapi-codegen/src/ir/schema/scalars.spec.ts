@@ -122,7 +122,7 @@ describe('stringNode', () => {
 		]);
 	});
 
-	it('does not warn of the format of an @nxgt/typespec scalar, and keeps its pattern', () => {
+	it('does not warn of the format of an @softistx/typespec scalar, and keeps its pattern', () => {
 		const s = state();
 		expect(
 			stringNode(
@@ -145,7 +145,7 @@ describe('stringNode', () => {
 		expect(s.diagnostics.list).toEqual([]);
 	});
 
-	it('warns once of a scalar @nxgt/typespec does not declare, and still carries it', () => {
+	it('warns once of a scalar @softistx/typespec does not declare, and still carries it', () => {
 		const s = state();
 		const node = stringNode(s, { 'x-nxgt-scalar': 'Iban' }, at);
 		stringNode(s, { 'x-nxgt-scalar': 'Iban' }, at);
@@ -155,7 +155,7 @@ describe('stringNode', () => {
 				severity: 'warning',
 				code: 'unknown_scalar',
 				message:
-					'`x-nxgt-scalar: Iban` is not a scalar of @nxgt/typespec; it is checked by its `pattern` alone',
+					'`x-nxgt-scalar: Iban` is not a scalar of @softistx/typespec; it is checked by its `pattern` alone',
 				pointer: '/s/x-nxgt-scalar',
 			},
 		]);
@@ -179,7 +179,7 @@ describe('stringNode', () => {
 		);
 	});
 
-	it('leaves the standard format of an @nxgt/typespec scalar to its pattern, except date-time', () => {
+	it('leaves the standard format of an @softistx/typespec scalar to its pattern, except date-time', () => {
 		const s = state();
 		const scalar = { 'x-nxgt-scalar': 'IBAN', pattern: '^a$' };
 		for (const format of ['email', 'uri', 'uuid', 'ipv4', 'byte', 'date']) {
@@ -254,7 +254,7 @@ describe('numberNode', () => {
 		expect(s.diagnostics.list).toEqual([]);
 	});
 
-	it('warns once of a scalar @nxgt/typespec does not declare, and still carries it', () => {
+	it('warns once of a scalar @softistx/typespec does not declare, and still carries it', () => {
 		const s = state();
 		const node = numberNode(s, false, { 'x-nxgt-scalar': 'Weight' }, at);
 		numberNode(s, false, { 'x-nxgt-scalar': 'Weight' }, at);
@@ -264,7 +264,7 @@ describe('numberNode', () => {
 				severity: 'warning',
 				code: 'unknown_scalar',
 				message:
-					'`x-nxgt-scalar: Weight` is not a scalar of @nxgt/typespec; it is checked by its `bounds` alone',
+					'`x-nxgt-scalar: Weight` is not a scalar of @softistx/typespec; it is checked by its `bounds` alone',
 				pointer: '/s/x-nxgt-scalar',
 			},
 		]);

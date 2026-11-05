@@ -1,6 +1,6 @@
 /**
  * A spec authored in TypeSpec, served by a real Hono app: the `typespec`
- * fixture of `@nxgt/openapi-codegen`, compiled from its `main.tsp` to
+ * fixture of `@softistx/openapi-codegen`, compiled from its `main.tsp` to
  * OpenAPI 3.1, then generated. What TypeSpec emits — a discriminated union,
  * a `Record<int32>`, a nullable `utcDateTime`, a `Create<Pet>` body, a query
  * default, a merge-patch body — is read and checked as it says.

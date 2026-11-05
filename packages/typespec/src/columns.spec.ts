@@ -1,6 +1,6 @@
 /**
  * The scalars of `lib/scalars.tsp` and the columns of `lib/columns.tsp`, on
- * the blog fixture, served by `@nxgt/openapi-hono`: a `uuid` or an `email`
+ * the blog fixture, served by `@softistx/openapi-hono`: a `uuid` or an `email`
  * is checked, the server's columns are read-only, and `version` goes back in
  * an update. `test/programs/actors.tsp` is compiled without emitting.
  */

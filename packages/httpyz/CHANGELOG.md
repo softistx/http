@@ -1,4 +1,4 @@
-# @nxgt/httpyz
+# @softistx/httpyz
 
 ## 0.5.0
 

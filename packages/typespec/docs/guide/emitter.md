@@ -1,6 +1,6 @@
 # The emitter
 
-`@nxgt/typespec` is a TypeSpec emitter as well as a library: it compiles a
+`@softistx/typespec` is a TypeSpec emitter as well as a library: it compiles a
 spec to OpenAPI with `@typespec/openapi3`, and writes each `@queryMethod` as a
 real `QUERY` when the document is OpenAPI 3.2. It also emits a shared
 response or header once under `components`, and `servers` on one path
@@ -12,15 +12,15 @@ Install the optional peer the emitter runs, then emit with this package in
 place of `@typespec/openapi3`:
 
 ```sh
-bun add -d @nxgt/typespec @typespec/openapi3
+bun add -d @softistx/typespec @typespec/openapi3
 ```
 
 ```yaml
 # api/tspconfig.yaml
 emit:
-  - '@nxgt/typespec'
+  - '@softistx/typespec'
 options:
-  '@nxgt/typespec':
+  '@softistx/typespec':
     openapi-versions: ['3.2.0']
     emitter-output-dir: '{project-root}/../openapi'
     output-file: openapi.yaml
@@ -29,7 +29,7 @@ options:
 ```tsp
 // api/main.tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;
@@ -93,7 +93,7 @@ works, `new-line: crlf` is kept, and the document's format (YAML or JSON) is
 read from its text, not from the file name.
 
 **The default output folder changes with the emitter.** With
-`emitter-output-dir` unset, the files go to `tsp-output/@nxgt/typespec`,
+`emitter-output-dir` unset, the files go to `tsp-output/@softistx/typespec`,
 where `@typespec/openapi3` wrote `tsp-output/@typespec/openapi3`. Set
 `emitter-output-dir` (the template does) to keep a path.
 
@@ -111,7 +111,7 @@ servers without a word.
 
 ```tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;
@@ -241,16 +241,16 @@ What to know:
   versioned service may stay inline, and a `@pathServer`'s servers may be missing.
 - **Nothing changes without them.** A spec that uses none of the three emits
   byte-identical output, and the hoisting is the same in 3.1 and 3.2.
-- `@nxgt/openapi-codegen` generates a document with `$ref` responses and
+- `@softistx/openapi-codegen` generates a document with `$ref` responses and
   headers as it does the inline copies.
 
 ## What follows downstream
 
 | Step | What it does with the `query` operation |
 | --- | --- |
-| `@nxgt/openapi-codegen` | generates `method: 'query'` in the `operations` table |
-| `@nxgt/openapi-hono` | serves it with `.query(path, handler)` |
-| `@nxgt/httpyz` client | sends `QUERY`; its `cache()` and retries treat it like a `GET`, keyed by its body |
+| `@softistx/openapi-codegen` | generates `method: 'query'` in the `operations` table |
+| `@softistx/openapi-hono` | serves it with `.query(path, handler)` |
+| `@softistx/httpyz` client | sends `QUERY`; its `cache()` and retries treat it like a `GET`, keyed by its body |
 
 A hand-written OpenAPI document may still carry a `post` with
 `x-nxgt-method: query`, which the generator marks `queryMethod: true`; a

@@ -1,7 +1,16 @@
-# @nxgt/datasource-rest
+# @softistx/datasource-rest
+
+> `@softistx/datasource-rest` is a private package on GitHub Packages; it moved from `@nxgt/datasource-rest` on npm,
+> which gets no new version. Map the scope in `bunfig.toml` and give Bun a token with
+> `read:packages` (`export GITHUB_TOKEN=$(gh auth token)`):
+>
+> ```toml
+> [install.scopes]
+> "@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
+> ```
 
 A REST service, called from a GraphQL resolver or any server code, through
-the client [`@nxgt/openapi-httpyz`](https://www.npmjs.com/package/@nxgt/openapi-httpyz)
+the client [`@softistx/openapi-httpyz`](../openapi-httpyz/README.md)
 binds to its spec. On top of that client it adds three things:
 
 - it forwards the caller's token;
@@ -12,13 +21,13 @@ binds to its spec. On top of that client it adds three things:
 ## Install
 
 ```bash
-bun add @nxgt/datasource-rest @nxgt/httpyz @nxgt/openapi-httpyz zod
-bun add -d @nxgt/openapi-codegen typescript
+bun add @softistx/datasource-rest @softistx/httpyz @softistx/openapi-httpyz zod
+bun add -d @softistx/openapi-codegen typescript
 ```
 
-`@nxgt/httpyz` and `@nxgt/openapi-httpyz` are required peers. The generated
+`@softistx/httpyz` and `@softistx/openapi-httpyz` are required peers. The generated
 `operations.ts` imports `zod`, so the app needs it too. TypeScript is a peer,
-`^6.0.3 || ^7.0.0`, as in every `@nxgt/*` package. `@nxgt/openapi-codegen` generates
+`^6.0.3 || ^7.0.0`, as in every `@nxgt/*` package. `@softistx/openapi-codegen` generates
 the spec's files, with `nxgt-openapi generate`.
 
 ## Usage
@@ -27,7 +36,7 @@ Extend the datasource with the calls your resolvers make, and make one per
 request:
 
 ```ts
-import { RESTDataSource } from '@nxgt/datasource-rest';
+import { RESTDataSource } from '@softistx/datasource-rest';
 import { operations } from './generated/bookmarks/operations';
 
 export class Bookmarks extends RESTDataSource.for(operations) {
@@ -68,7 +77,7 @@ Every option is in [the API](#restdatasource).
 ## Cache
 
 `defaultCache` is one store for every datasource, since a server makes them
-per request. It is `cache()` from `@nxgt/httpyz`, with its defaults: it
+per request. It is `cache()` from `@softistx/httpyz`, with its defaults: it
 keeps the `ok` replies of the reads, `GET`, `HEAD` and `QUERY`, for five
 minutes. A search is a `QUERY`; a `POST` is never cached.
 
@@ -81,7 +90,7 @@ first.
 takes `cache()`'s options; `cache: false` turns it off:
 
 ```ts
-import { cache } from '@nxgt/httpyz';
+import { cache } from '@softistx/httpyz';
 
 const bookmarksCache = cache({ ttl: 30_000 });
 new Bookmarks({ baseUrl, operations, cache: bookmarksCache });
@@ -110,7 +119,7 @@ whatever the client threw. To map it onto your app's exceptions, catch it
 where you throw yours:
 
 ```ts
-import { DataSourceError } from '@nxgt/datasource-rest';
+import { DataSourceError } from '@softistx/datasource-rest';
 
 try {
 	return await bookmarks.bookmark(id);
@@ -128,7 +137,7 @@ try {
 `{ edges, pageInfo }` connection, using `item.id` as the cursor:
 
 ```ts
-import { RESTDataSource, relayPaginate } from '@nxgt/datasource-rest';
+import { RESTDataSource, relayPaginate } from '@softistx/datasource-rest';
 
 export class Bookmarks extends RESTDataSource<ClientOperations> {
 	async bookmarks(first: number) {
@@ -171,7 +180,7 @@ spec's path methods. With `Decoded` set to `false`, the options require
 | `baseUrl` | `string` | required | The service's base URL. |
 | `operations` | `OperationTable<Ops>` | required | The `operations` table generated from the service's spec. |
 | `token` | `string \| null \| undefined \| (() => … \| Promise<…>)` | none | Sent as `Authorization: Bearer <token>`. A function is read, and awaited, before each request. None, or a nullish result, sends no header. |
-| `cache` | `Cache \| false` | `defaultCache` | The replies cache: your own `cache()` from `@nxgt/httpyz`, or `false` for none. See [Cache](#cache). |
+| `cache` | `Cache \| false` | `defaultCache` | The replies cache: your own `cache()` from `@softistx/httpyz`, or `false` for none. See [Cache](#cache). |
 | `http` | `Omit<HttpClientOptions, 'baseUrl' \| 'auth'>` | `{}` | What else the core client takes: `headers`, `timeout`, `retry`, `use`, `fetch`… Its `use` runs inside the cache. |
 | `validate` | `boolean \| { request?: boolean; response?: boolean }` | both | Checks the request and the reply with the spec's schemas, as `createOpenApiClient` does. `false`: neither. |
 | `decode` | `Decoded` | `true` | Returns each reply as its schema outputs it. `false` returns it as JSON carries it. |
@@ -225,7 +234,7 @@ passes `cause`, and any other `ErrorOptions`, on to `Error`.
 | `code` | `DataSourceErrorCode` | What failed, from the reply's status or the lack of one. |
 | `status` | `number \| undefined` | The status of the service's reply; none when no reply came back. |
 | `data` | `unknown` | The reply's body, as the service sent it; none when no reply was read. |
-| `issues` | `readonly ValidationIssue[] \| undefined` | What a `validate` or `decode` check refused, in the request or the reply, as `@nxgt/httpyz` has them; none otherwise. |
+| `issues` | `readonly ValidationIssue[] \| undefined` | What a `validate` or `decode` check refused, in the request or the reply, as `@softistx/httpyz` has them; none otherwise. |
 | `extensions` | `{ code, status }` | What a GraphQL server reports with the error: graphql-js reads `extensions` off the error a resolver throws. |
 | `cause` | `unknown` | What was thrown, when `toDataSourceError` made the error: the client's own error, or anything else. |
 
@@ -274,7 +283,7 @@ without `metadata` gets the `pageInfo` of an empty last page,
 const defaultCache: Cache; // Middleware & { clear(): void }
 ```
 
-`cache()` from `@nxgt/httpyz` with its defaults, shared by every datasource
+`cache()` from `@softistx/httpyz` with its defaults, shared by every datasource
 not given its own `cache`. `defaultCache.clear()` empties it. See
 [Cache](#cache).
 
@@ -380,7 +389,7 @@ A `Paginated`'s `metadata`, and a `Connection`'s `pageInfo`, as it is.
   from memory: call `defaultCache.clear()` after the write.
 - **An aborted call throws its abort**, not a `DataSourceError`: it was not
   the service failing. Tell it apart with `isAbortError(error)` from
-  `@nxgt/httpyz`.
+  `@softistx/httpyz`.
 - **`this.data` reads the body of an undeclared status** to find its message.
   A reply the spec declares is already read; declare the error statuses the
   service replies with.

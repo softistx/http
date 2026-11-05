@@ -10,7 +10,7 @@ import { type Pkg, ROOT } from './packages';
  * reports an expectation with nothing to expect as TS2578.
  */
 const NOT_ANY: Record<string, string> = {
-	'@nxgt/httpyz': `import { createHttpClient } from '@nxgt/httpyz';
+	'@softistx/httpyz': `import { createHttpClient } from '@softistx/httpyz';
 // @ts-expect-error an unknown option is an error, so HttpClientOptions is not \`any\`
 createHttpClient({ baseUrl: 'https://api.example.com', notAnOption: true });
 `,
@@ -42,7 +42,7 @@ export function fixtureSource(pkg: Pick<Pkg, 'name' | 'subpaths'>): string {
 
 /**
  * The lines of a tsc run that concern this repository's packages: an error in
- * a package's own declarations (`node_modules/@nxgt/…`) or in the fixture. A
+ * a package's own declarations (`node_modules/@softistx/…`) or in the fixture. A
  * dependency's own declarations (hono, msw, nuxt) are not ours to judge under
  * `skipLibCheck: false`.
  */
@@ -52,7 +52,7 @@ export function ownErrors(output: string): string[] {
 		.filter(
 			(line) =>
 				/(^|\s)error TS\d+:/.test(line) &&
-				(line.includes('node_modules/@nxgt/') ||
+				(line.includes('node_modules/@softistx/') ||
 					!line.includes('node_modules/')),
 		);
 }

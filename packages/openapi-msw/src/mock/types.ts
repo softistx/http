@@ -2,7 +2,7 @@
  * The types of the mock: each handler typed by its operation, read from the
  * generated `ClientOperations` that the `operations` table carries.
  */
-import type { ValidationFailure } from '@nxgt/httpyz';
+import type { ValidationFailure } from '@softistx/httpyz';
 import type {
 	IdOf,
 	MethodsOf,
@@ -10,7 +10,7 @@ import type {
 	OperationTable,
 	PathsOf,
 	RoutesOf,
-} from '@nxgt/openapi-httpyz';
+} from '@softistx/openapi-httpyz';
 import type { HttpHandler, RequestHandlerOptions } from 'msw';
 import type { Presets } from '../response/presets';
 
@@ -29,7 +29,7 @@ export interface OpenApiMswOptions {
 	validate?: boolean | { readonly request?: boolean; readonly reply?: boolean };
 	/**
 	 * Answers a request the spec refuses. Return a `Response` to send it, or
-	 * nothing for the default: the 400 `@nxgt/openapi-hono` answers.
+	 * nothing for the default: the 400 `@softistx/openapi-hono` answers.
 	 */
 	onValidationError?: (
 		failure: ValidationFailure,

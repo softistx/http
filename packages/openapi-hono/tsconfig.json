@@ -7,7 +7,7 @@
 		// own source, for tsc and for Bun alike, so the specs run the engine
 		// they import, not a build of it. Siblings are workspace dependencies.
 		"paths": {
-			"@nxgt/openapi-hono": ["./src/index.ts"]
+			"@softistx/openapi-hono": ["./src/index.ts"]
 		}
 	}
 }

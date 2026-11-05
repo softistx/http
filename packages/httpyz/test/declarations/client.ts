@@ -1,7 +1,7 @@
 // Every part of the client an app exports, behind exported functions whose
 // return types are inferred: a declaration build must be able to name each
-// one through `@nxgt/httpyz` alone (TS2883 otherwise).
-import { cache, createHttpClient, ok, unwrap } from '@nxgt/httpyz';
+// one through `@softistx/httpyz` alone (TS2883 otherwise).
+import { cache, createHttpClient, ok, unwrap } from '@softistx/httpyz';
 
 const Employee = {
 	'~standard': {

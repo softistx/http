@@ -25,7 +25,7 @@ it('warns of a verb sent with a method it does not name', async () => {
 			['replace', 'POST', 'replace', 'PUT'],
 			['patch', 'PUT', 'patch', 'PATCH'],
 		].map(([operation, method, verb, expected]) => ({
-			code: '@nxgt/typespec/verb-method-mismatch',
+			code: '@softistx/typespec/verb-method-mismatch',
 			severity: 'warning' as const,
 			message: `${operation} is sent with ${method}, where its verb ${verb} is sent with ${expected}. Give it that method, or a name that is not a verb.`,
 		})),

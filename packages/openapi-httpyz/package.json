@@ -1,5 +1,5 @@
 {
-	"name": "@nxgt/openapi-httpyz",
+	"name": "@softistx/openapi-httpyz",
 	"version": "0.3.3",
 	"license": "MIT",
 	"type": "module",
@@ -25,8 +25,8 @@
 		"directory": "packages/openapi-httpyz"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",
@@ -35,15 +35,15 @@
 		"typecheck": "bun run fixtures && tsc --noEmit"
 	},
 	"devDependencies": {
-		"@nxgt/httpyz": "workspace:^",
-		"@nxgt/openapi-codegen": "workspace:^",
-		"@nxgt/openapi-hono": "workspace:^",
+		"@softistx/httpyz": "workspace:^",
+		"@softistx/openapi-codegen": "workspace:^",
+		"@softistx/openapi-hono": "workspace:^",
 		"@types/bun": "^1.4.0",
 		"hono": "^4.13.4",
 		"zod": "^4.5.4"
 	},
 	"peerDependencies": {
-		"@nxgt/httpyz": "workspace:^",
+		"@softistx/httpyz": "workspace:^",
 		"typescript": "^6.0.3 || ^7.0.0"
 	}
 }

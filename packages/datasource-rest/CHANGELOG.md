@@ -1,4 +1,4 @@
-# @nxgt/datasource-rest
+# @softistx/datasource-rest
 
 ## 3.0.5
 

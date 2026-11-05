@@ -1,7 +1,7 @@
 // No @operationIds: importing the library leaves every id to the emitter and
 // its operation-id-strategy.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

@@ -4,9 +4,9 @@
 # are not what this file and main.tsp emit (src/fixtures.spec.ts). To accept a change:
 # bun run fixtures:typespec
 emit:
-  - '@nxgt/typespec'
+  - '@softistx/typespec'
 options:
-  '@nxgt/typespec':
+  '@softistx/typespec':
     openapi-versions: ['3.2.0']
     emitter-output-dir: '{project-root}'
     # One version: @typespec/openapi3 adds no version folder of its own.

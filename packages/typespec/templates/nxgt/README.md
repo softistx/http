@@ -1,7 +1,7 @@
 # {{name}}
 
 The API is written in TypeSpec, in `main.tsp`, with the
-[`@nxgt/typespec`](https://www.npmjs.com/package/@nxgt/typespec) conventions.
+[`@softistx/typespec`](../../README.md) conventions.
 
 Compile it to `openapi/openapi.yaml`, then generate the types, validators
 and routes into `src/generated`. The generator, `nxgt-openapi`, runs on

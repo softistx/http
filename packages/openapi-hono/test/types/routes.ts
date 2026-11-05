@@ -3,7 +3,7 @@
  * below must be an error, and every other line must compile.
  */
 
-import type { HttpMethod } from '@nxgt/openapi-codegen';
+import type { HttpMethod } from '@softistx/openapi-codegen';
 import { type Context, Hono, type MiddlewareHandler } from 'hono';
 import type { Method } from '../../src/types';
 import { createRoutes as dateRoutes } from '../generated/dates/hono';

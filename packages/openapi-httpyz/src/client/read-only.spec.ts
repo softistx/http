@@ -4,7 +4,7 @@
  * the server generated from the same spec.
  */
 import { describe, expect, it } from 'bun:test';
-import { createHttpClient, unwrap, ValidationError } from '@nxgt/httpyz';
+import { createHttpClient, unwrap, ValidationError } from '@softistx/httpyz';
 import { Hono } from 'hono';
 import { createRoutes } from '../../test/generated/read-only/hono';
 import { operations } from '../../test/generated/read-only/operations';

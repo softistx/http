@@ -1,5 +1,5 @@
 /**
- * The emitter `@nxgt/typespec` on the queries fixture: a `POST` marked
+ * The emitter `@softistx/typespec` on the queries fixture: a `POST` marked
  * `@queryMethod` is a real `QUERY` in OpenAPI 3.2, generated and served as
  * one. An older version is refused (`emitter.spec.ts`).
  */

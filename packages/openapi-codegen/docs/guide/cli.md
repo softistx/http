@@ -14,7 +14,7 @@ bunx nxgt-openapi generate --check                # in CI
 
 ```ts
 // openapi-codegen.config.ts
-import { defineConfig } from '@nxgt/openapi-codegen';
+import { defineConfig } from '@softistx/openapi-codegen';
 
 export default defineConfig({
 	input: 'openapi/openapi.yaml',

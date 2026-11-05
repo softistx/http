@@ -1,4 +1,4 @@
-# @nxgt/openapi-nuxt
+# @softistx/openapi-nuxt
 
 ## 0.3.4
 

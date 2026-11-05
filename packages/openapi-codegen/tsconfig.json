@@ -9,8 +9,8 @@
 			"@alxia/core": ["./test/alxia/core.ts"]
 		}
 	},
-	// A generated hono.ts imports `@nxgt/openapi-hono`, which depends on this
-	// package, never the reverse. `@nxgt/openapi-hono` type-checks the same
+	// A generated hono.ts imports `@softistx/openapi-hono`, which depends on this
+	// package, never the reverse. `@softistx/openapi-hono` type-checks the same
 	// fixtures' hono.ts, against itself.
 	"exclude": ["node_modules", "dist", "test/generated/**/hono.ts"]
 }

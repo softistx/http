@@ -79,7 +79,7 @@ components:
             $ref: '#/components/schemas/ValidationIssue'
           description: Every value the validators refused, from every target at once.
       description: |-
-        The 400. `@nxgt/openapi-hono` sends it with the `issues` when its
+        The 400. `@softistx/openapi-hono` sends it with the `issues` when its
         validators refuse a request; a handler sends it without them.
     Book:
       type: object
@@ -170,7 +170,7 @@ components:
             `repeated_parameter`, `undeclared_status`.
         message:
           type: string
-      description: One value `@nxgt/openapi-hono` refused, and why.
+      description: One value `@softistx/openapi-hono` refused, and why.
     ValidationTarget:
       type: string
       enum:
@@ -182,5 +182,5 @@ components:
         - body
         - response
       description: |-
-        Where `@nxgt/openapi-hono` found a request value wrong: a request location,
+        Where `@softistx/openapi-hono` found a request value wrong: a request location,
         or `response` for a reply the spec does not declare.

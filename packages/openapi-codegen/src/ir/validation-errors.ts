@@ -1,6 +1,6 @@
 /**
  * The 400 the server answers a request with when its validators refuse it:
- * `@nxgt/openapi-hono`'s `{ status, message, timestamp, issues }`, or
+ * `@softistx/openapi-hono`'s `{ status, message, timestamp, issues }`, or
  * alxia's `{ error: 'validation', issues }`. The spec rarely says so, and a
  * client that checks its replies would refuse a reply the spec does not
  * describe. So it is declared on every operation the server checks a
@@ -22,7 +22,7 @@ import type {
 export const VALIDATION_ERROR_BODY = 'ValidationErrorBody';
 
 /**
- * Which server answers a refused request: `@nxgt/openapi-hono`, alxia, or
+ * Which server answers a refused request: `@softistx/openapi-hono`, alxia, or
  * either, when both `hono.ts` and `alxia.ts` are generated from one spec.
  */
 export type ValidationServer = 'hono' | 'alxia' | 'both';
@@ -62,7 +62,7 @@ const issue = (targets: string[]): ObjectNode =>
 		required('message', text),
 	]);
 
-/** `@nxgt/openapi-hono`'s 400: `{ status, message, timestamp, issues }`, its `ValidationIssue` targets. */
+/** `@softistx/openapi-hono`'s 400: `{ status, message, timestamp, issues }`, its `ValidationIssue` targets. */
 const HONO_BODY: ObjectNode = object(
 	[
 		required('status', { kind: 'literal', values: [400] }),
@@ -81,7 +81,7 @@ const HONO_BODY: ObjectNode = object(
 			]),
 		}),
 	],
-	'The 400 `@nxgt/openapi-hono` answers a request with when its validators refuse it.',
+	'The 400 `@softistx/openapi-hono` answers a request with when its validators refuse it.',
 );
 
 /**
@@ -106,7 +106,7 @@ function bodyOf(server: ValidationServer): SchemaNode {
 	return {
 		kind: 'union',
 		description:
-			'The 400 `@nxgt/openapi-hono` or alxia answers a request with when its validators refuse it: the spec is served by either.',
+			'The 400 `@softistx/openapi-hono` or alxia answers a request with when its validators refuse it: the spec is served by either.',
 		variants: [HONO_BODY, ALXIA_BODY],
 		exclusive: false,
 	};
@@ -114,7 +114,7 @@ function bodyOf(server: ValidationServer): SchemaNode {
 
 /**
  * Whether the server may refuse a request: it checks parameters and a
- * body, and nothing else. alxia checks cookies too; `@nxgt/openapi-hono`
+ * body, and nothing else. alxia checks cookies too; `@softistx/openapi-hono`
  * does not read them.
  */
 const checked = (operation: OperationIR, server: ValidationServer): boolean =>
@@ -124,7 +124,7 @@ const checked = (operation: OperationIR, server: ValidationServer): boolean =>
 
 /**
  * The media type of a declared 400 that a client reads the engine's
- * `application/json` reply as, as `@nxgt/httpyz` picks it: itself, then
+ * `application/json` reply as, as `@softistx/httpyz` picks it: itself, then
  * `application/*`, then `*\/*`, then the first JSON one, such as the
  * `application/problem+json` a handler's `c.json()` stands for too.
  */

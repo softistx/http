@@ -2,7 +2,7 @@
 // named after its scalar, echoed by POST /<category>: src/scalars.spec.ts
 // sends the registry's samples through the code generated from it.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 import "./color.tsp";
 import "./date-time.tsp";
 import "./encoding.tsp";

@@ -1,7 +1,7 @@
 // One tag's file: it reopens the service namespace and holds its own headers
 // group, which an alias keeps out of `components.schemas`.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

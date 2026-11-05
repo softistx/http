@@ -72,7 +72,7 @@ const OPTIONS: { [name: string]: Options } = {
 	scalars: { scalars: 'exact' },
 	// Dated, so a stream's items are typed both decoded and as JSON carries them.
 	streams: { dates: 'date' },
-	// The client files then declare alxia's 400, not @nxgt/openapi-hono's.
+	// The client files then declare alxia's 400, not @softistx/openapi-hono's.
 	alxia: { hono: false },
 };
 

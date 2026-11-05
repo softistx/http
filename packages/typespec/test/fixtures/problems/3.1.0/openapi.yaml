@@ -228,7 +228,7 @@ components:
           type: string
           format: date-time
           description: When the error was answered.
-      description: The body of an error reply, as `@nxgt/openapi-hono` sends it.
+      description: The body of an error reply, as `@softistx/openapi-hono` sends it.
     Problem:
       type: object
       required:

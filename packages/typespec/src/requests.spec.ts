@@ -2,7 +2,7 @@
  * The request aliases of `lib/requests.tsp`, on the blog fixture: each body
  * is the component `Create<T>Request`, `Update<T>Request` or
  * `Patch<T>Request`, and the generated routes, served by
- * `@nxgt/openapi-hono`, hold a `PUT` to the full body and a `PATCH` to a
+ * `@softistx/openapi-hono`, hold a `PUT` to the full body and a `PATCH` to a
  * merge patch.
  */
 import { describe, expect, it } from 'bun:test';

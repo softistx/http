@@ -7,7 +7,7 @@ import {
 	createHttpClient,
 	type ServerEvent,
 	ValidationError,
-} from '@nxgt/httpyz';
+} from '@softistx/httpyz';
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import { operations as dated } from '../../test/generated/dates/operations';

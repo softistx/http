@@ -6,7 +6,7 @@ import {
 	TimeoutError,
 	UndeclaredStatusError,
 	ValidationError,
-} from '@nxgt/httpyz';
+} from '@softistx/httpyz';
 import { codeOf, DataSourceError, toDataSourceError } from '../index';
 
 const call = { method: 'GET', path: '/bookmarks/{id}' };

@@ -4,8 +4,8 @@
  * needs no `id`, a reply needs no `password`.
  */
 import { describe, expect, it } from 'bun:test';
-import { createHttpClient, unwrap, ValidationError } from '@nxgt/httpyz';
-import { createOpenApiClient } from '@nxgt/openapi-httpyz';
+import { createHttpClient, unwrap, ValidationError } from '@softistx/httpyz';
+import { createOpenApiClient } from '@softistx/openapi-httpyz';
 import { getResponse, type RequestHandler } from 'msw';
 import { operations } from '../../test/generated/read-only/operations';
 import { createOpenApiMsw } from './create-openapi-msw';

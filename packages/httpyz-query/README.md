@@ -1,7 +1,16 @@
-# @nxgt/httpyz-query
+# @softistx/httpyz-query
+
+> `@softistx/httpyz-query` is a private package on GitHub Packages; it moved from `@nxgt/httpyz-query` on npm,
+> which gets no new version. Map the scope in `bunfig.toml` and give Bun a token with
+> `read:packages` (`export GITHUB_TOKEN=$(gh auth token)`):
+>
+> ```toml
+> [install.scopes]
+> "@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
+> ```
 
 [TanStack Query](https://tanstack.com/query) options for the calls of an
-[`@nxgt/httpyz`](https://www.npmjs.com/package/@nxgt/httpyz) client. Each
+[`@softistx/httpyz`](../httpyz/README.md) client. Each
 function returns a plain options object, with a key that tells calls apart by
 what they send, and a `queryFn` that sends the call with the query's
 `signal`: a query TanStack cancels aborts its request.
@@ -15,21 +24,21 @@ in Angular.
 ## Install
 
 ```sh
-bun add @nxgt/httpyz @nxgt/httpyz-query @tanstack/react-query
+bun add @softistx/httpyz @softistx/httpyz-query @tanstack/react-query
 ```
 
 | Peer | | |
 | --- | --- | --- |
-| `@nxgt/httpyz` | required | the client whose calls the queries send |
+| `@softistx/httpyz` | required | the client whose calls the queries send |
 | `@tanstack/query-core` | required | TanStack's types. Every adapter depends on it, so installing yours is enough |
 | `typescript` | required | `^6.0.3 \|\| ^7.0.0` |
-| `@nxgt/openapi-httpyz` | optional | only for [`@nxgt/httpyz-query/openapi`](#with-an-openapi-spec) |
+| `@softistx/openapi-httpyz` | optional | only for [`@softistx/httpyz-query/openapi`](#with-an-openapi-spec) |
 
 ## Setup
 
 ```ts
-import { createHttpClient } from '@nxgt/httpyz';
-import { createQueries } from '@nxgt/httpyz-query';
+import { createHttpClient } from '@softistx/httpyz';
+import { createQueries } from '@softistx/httpyz-query';
 
 export const http = createHttpClient({ baseUrl: 'https://api.example.com' });
 export const queries = createQueries(http);
@@ -43,8 +52,8 @@ export const queries = createQueries(http);
 
 | Import | What it has |
 | --- | --- |
-| `@nxgt/httpyz-query` | `createQueries`, for a client of `createHttpClient`, and the types |
-| `@nxgt/httpyz-query/openapi` | `createOpenApiQueries`, for a client bound to a spec by `@nxgt/openapi-httpyz` |
+| `@softistx/httpyz-query` | `createQueries`, for a client of `createHttpClient`, and the types |
+| `@softistx/httpyz-query/openapi` | `createOpenApiQueries`, for a client bound to a spec by `@softistx/openapi-httpyz` |
 
 ## Queries
 
@@ -148,14 +157,14 @@ queryClient.removeQueries({ queryKey: queries.queryKey('get') }); // every GET
 
 ## With an OpenAPI spec
 
-`@nxgt/httpyz-query/openapi` does the same for a client bound to a
+`@softistx/httpyz-query/openapi` does the same for a client bound to a
 generated spec by
-[`@nxgt/openapi-httpyz`](https://www.npmjs.com/package/@nxgt/openapi-httpyz),
+[`@softistx/openapi-httpyz`](../openapi-httpyz/README.md),
 an optional peer. It takes the bound client, and reads the spec from the
 `operations` the client was bound to, as the client does:
 
 ```ts
-import { createOpenApiQueries } from '@nxgt/httpyz-query/openapi';
+import { createOpenApiQueries } from '@softistx/httpyz-query/openapi';
 import { api } from './api'; // createOpenApiClient(http, operations)
 
 export const queries = createOpenApiQueries(api);
@@ -198,7 +207,7 @@ query, json })`, and `$api.useQuery(...)` becomes
 
 ## API
 
-### `@nxgt/httpyz-query`
+### `@softistx/httpyz-query`
 
 #### Functions
 
@@ -429,7 +438,7 @@ and its `CallOptions`.
 type Variables = MutationVariables<'/employees/{id}'>; // { param: { id }, query?, json?… } & CallOptions
 ```
 
-### `@nxgt/httpyz-query/openapi`
+### `@softistx/httpyz-query/openapi`
 
 #### Functions
 
@@ -569,7 +578,7 @@ by the spec.
 
 `QueriesOptions`, `HttpQueryKey`, `HttpQueryOptions`,
 `HttpInfiniteQueryOptions`, `Paging` and `KeyInput`, documented above, are
-exported from `@nxgt/httpyz-query/openapi` too: one import is enough.
+exported from `@softistx/httpyz-query/openapi` too: one import is enough.
 
 ##### `OpenApiQueries`
 

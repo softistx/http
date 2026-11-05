@@ -1,4 +1,4 @@
-# @nxgt/openapi-hono
+# @softistx/openapi-hono
 
 ## 0.3.3
 

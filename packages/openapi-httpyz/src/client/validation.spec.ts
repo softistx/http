@@ -9,7 +9,7 @@ import {
 	unwrap,
 	ValidationError,
 	type ValidationIssue,
-} from '@nxgt/httpyz';
+} from '@softistx/httpyz';
 import { Hono } from 'hono';
 import { operations as dated } from '../../test/generated/dates/operations';
 import type {

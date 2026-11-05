@@ -4,7 +4,7 @@
 // operation into an interface that extends its own, a template's instance,
 // and an `op is`.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

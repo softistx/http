@@ -1,9 +1,9 @@
 /**
  * The replies of `lib/auth.tsp`, on the blog fixture's protected routes,
- * served by `@nxgt/openapi-hono` with its reply checks on. The handlers stand
- * in for the `@nxgt/janus` guards: a refusal without a body is what the spec
+ * served by `@softistx/openapi-hono` with its reply checks on. The handlers stand
+ * in for the `@softistx/janus` guards: a refusal without a body is what the spec
  * declares. A body where it declares none is refused by the generated types,
- * not at run time: `@nxgt/openapi-hono` checks a reply's body only where the
+ * not at run time: `@softistx/openapi-hono` checks a reply's body only where the
  * spec declares one.
  */
 import { describe, expect, it } from 'bun:test';

@@ -1,7 +1,7 @@
 # Options
 
 ```ts
-import { generate } from '@nxgt/openapi-codegen';
+import { generate } from '@softistx/openapi-codegen';
 
 await generate({
 	input: 'openapi/openapi.yaml',
@@ -32,13 +32,13 @@ await generate({
 | [`hono`](#hono) | `false` | also write `hono.ts`: typed routes for a Hono app |
 | [`alxia`](#alxia) | `false` | also write `alxia.ts`: each operation as the data an alxia app's `app.route(operation, ...middlewares, handler)` takes |
 | [`dates`](#dates) | `'string'` | a `date-time` as its string, or decoded to a `Date` |
-| [`scalars`](#scalars) | `'pattern'` | a string or numeric scalar of `@nxgt/typespec` checked by its `pattern` or bounds, or by its schema from `@nxgt/zod` |
+| [`scalars`](#scalars) | `'pattern'` | a string or numeric scalar of `@softistx/typespec` checked by its `pattern` or bounds, or by its schema from `@softistx/zod` |
 | [`readOnly`](#readonly) | `'omit'` | request bodies leave out `readOnly` properties, or keep every schema as written |
 | [`writeOnly`](#writeonly) | `'omit'` | responses leave out `writeOnly` properties, or keep every schema as written |
 | [`lint`](#lint) | `false` | lint the spec with Redocly before generating |
 | [`names`](#names) | `{}` | renames schemas |
 | [`legacyNullable`](#legacynullable) | `'warn'` | tolerate or refuse 3.0's `nullable: true` |
-| [`validationErrors`](#validationerrors) | `true` | declare the 400 the server answers a refused request with: `@nxgt/openapi-hono`'s, or alxia's with `alxia` alone |
+| [`validationErrors`](#validationerrors) | `true` | declare the 400 the server answers a refused request with: `@softistx/openapi-hono`'s, or alxia's with `alxia` alone |
 | `check` | `false` | write nothing, report in `drifted` what would change, a file no longer generated included |
 
 A [config file](cli.md#config-file) takes the same options, `check` aside,
@@ -102,7 +102,7 @@ per enum, `Status.Active`, which `zod.ts` imports.
 - `Replies`, what each operation may send, as Hono types a reply;
 - `createRoutes` and `createApi`, bound to the spec.
 
-The file imports `hono` and `@nxgt/openapi-hono`, so both become runtime
+The file imports `hono` and `@softistx/openapi-hono`, so both become runtime
 dependencies of the app. It is off by default, so a project without Hono
 gets no file it cannot compile. See [Typed Hono routes](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/docs/guide.md).
 
@@ -192,18 +192,18 @@ would pin it to a time zone.
 
 ## `scalars`
 
-A schema with `x-nxgt-scalar`, a scalar of [`@nxgt/typespec`](typespec.md):
+A schema with `x-nxgt-scalar`, a scalar of [`@softistx/typespec`](typespec.md):
 
 | Value | Validator of `IBAN` |
 | --- | --- |
 | `'pattern'` | `z.string().regex(/^[A-Z]{2}…/)`, the scalar's `pattern` |
-| `'exact'` | `ibanSchema`, the scalar's own schema, imported from `@nxgt/zod` |
+| `'exact'` | `ibanSchema`, the scalar's own schema, imported from `@softistx/zod` |
 
 A spec with two IBAN schemas and two port schemas, one of each as
-`@nxgt/typespec` declares it and one narrowed, generated with:
+`@softistx/typespec` declares it and one narrowed, generated with:
 
 ```ts
-import { generate } from '@nxgt/openapi-codegen';
+import { generate } from '@softistx/openapi-codegen';
 
 await generate({
 	input: 'openapi/openapi.yaml',
@@ -216,7 +216,7 @@ writes this `zod.ts`:
 
 ```ts
 import { z } from 'zod';
-import { ibanSchema, portSchema } from '@nxgt/zod';
+import { ibanSchema, portSchema } from '@softistx/zod';
 
 export const zIBAN = ibanSchema.check(z.regex(/^[A-Z]{2}\d{2}[A-Z0-9]{1,30}$/u, 'Invalid string: must match pattern /^[A-Z]{2}\\d{2}[A-Z0-9]{1,30}$/u'));
 
@@ -232,7 +232,7 @@ export const zWellKnownPort = portSchema.check(z.lte(1023, 'Too big: expected nu
 on top of it.
 
 With `'exact'`:
-- **Install `@nxgt/zod` (`^0.1.3`)**, an optional peer: the generated code
+- **Install `@softistx/zod` (`^0.1.3`)**, an optional peer: the generated code
   imports it, the generator never does. It peers on `zod` `>=4.6.5`, so
   that is the oldest `zod` the generated code can run on, where `'pattern'`
   needs only the generator's `^4.5.4`.
@@ -240,7 +240,7 @@ With `'exact'`:
   `ibanSchema.check(z.regex(/^[A-Z]{2}…/u))`, so the validator is never looser
   than the spec: a scalar narrowed in TypeSpec
   (`@pattern("^FR.*$") scalar FrIban extends iban`) still refuses a Belgian
-  IBAN. For a scalar as `@nxgt/typespec` declares it, the canonical pattern is
+  IBAN. For a scalar as `@softistx/typespec` declares it, the canonical pattern is
   checked beside the schema, redundantly. A `minLength` or `maxLength` the
   spec adds is kept too, as
   `ibanSchema.check(z.maxLength(34, 'Too big: expected string to have <=34 characters'))`:
@@ -255,7 +255,7 @@ With `'exact'`:
   A spec that says `integer` of a float scalar, or the reverse, is not that
   scalar and keeps its bounds.
 - **A bound the schema already enforces is not written again.** A scalar the
-  spec leaves as `@nxgt/typespec` declares it is the bare `portSchema`, which
+  spec leaves as `@softistx/typespec` declares it is the bare `portSchema`, which
   also keeps one violation from being reported twice. A bound the spec
   narrows (`@maxValue(1023) scalar WellKnownPort extends port`), and a
   `multipleOf`, stay on top as `.check()`, with Zod's own messages:
@@ -272,9 +272,9 @@ With `'exact'`:
   answer, not the spec's.
 - **`DateTime`, `Timestamp`, `BigInt` and `Long` stay out.** They decode to
   another type, so they keep their `pattern`, as `'pattern'` writes it, until
-  `@nxgt/zod` offers their wire schemas
+  `@softistx/zod` offers their wire schemas
   ([softistx/nxgt-zod#12](https://github.com/softistx/nxgt-zod/issues/12)).
-- **An `x-nxgt-scalar` that `@nxgt/typespec` does not declare** gets an
+- **An `x-nxgt-scalar` that `@softistx/typespec` does not declare** gets an
   `unknown_scalar` warning, and is checked by its `pattern` (a string) or
   its bounds (a number).
 
@@ -324,7 +324,7 @@ export const zPetWrite = z.object({
   and intersections of such schemas are followed too.
 - **Where it applies.** The client's body argument, the `json` of a Hono
   handler (`hono`), and the request validator of the `operations.ts` table,
-  which `@nxgt/openapi-hono`, `@nxgt/openapi-msw` and `httpyz`'s request
+  which `@softistx/openapi-hono`, `@softistx/openapi-msw` and `httpyz`'s request
   check read. A body without its `readOnly` fields is accepted; the
   response types stay `Pet`.
 - **A `readOnly` field sent anyway** is not in the write schema, so
@@ -389,8 +389,8 @@ export const zUserRead = z.object({ id: z.string(), email: z.string() });
   stream and the data of server-sent events.
 - **Where it applies.** The `reply` types of the client, a Hono handler's
   response and its `validateResponses` check, the response validators of the
-  `operations.ts` table (which `@nxgt/openapi-httpyz` and
-  `@nxgt/openapi-msw` check replies with), and the msw mocks' typed
+  `operations.ts` table (which `@softistx/openapi-httpyz` and
+  `@softistx/openapi-msw` check replies with), and the msw mocks' typed
   `response`. Request bodies keep the property and still require it.
 - **A `writeOnly` field sent anyway** by a server is not in the read schema,
   so [`unknownKeys`](#unknownkeys) decides: dropped with `'strip'` (the
@@ -474,7 +474,7 @@ never `alxia.ts`: alxia types its own 400 on the route.
 
 The server answers a request its validators refuse with a 400 of its own,
 which a spec rarely declares. A client that decodes its replies, as
-`@nxgt/openapi-httpyz` does by default, would refuse that reply as one the
+`@softistx/openapi-httpyz` does by default, would refuse that reply as one the
 spec does not describe. So the generator declares it, as
 `ValidationErrorBody` and `zValidationErrorBody`, on each operation that
 takes a parameter or a body, the only ones the server checks. Which body
@@ -482,7 +482,7 @@ depends on which server the options generate for:
 
 | `hono` | `alxia` | `ValidationErrorBody` |
 | --- | --- | --- |
-| either | `false` | `@nxgt/openapi-hono`'s `{ status: 400, message, timestamp, issues }`, each issue's `target` one of `param`, `query`, `header`, `json`, `form`, `body`, `response` |
+| either | `false` | `@softistx/openapi-hono`'s `{ status: 400, message, timestamp, issues }`, each issue's `target` one of `param`, `query`, `header`, `json`, `form`, `body`, `response` |
 | `false` | `true` | alxia's `{ error: 'validation', issues }`, `@alxia/core`'s `ValidationErrorBody`, each issue `{ target, path, code, message }` with `target` one of `params`, `query`, `headers`, `cookies`, `body`; declared too on an operation that takes only a cookie, which alxia validates |
 | `true` | `true` | a union of the two: a client generated from these files cannot tell which server answers, so it accepts either |
 
@@ -520,7 +520,7 @@ The JSON media type is the one a client reads the server's
 `application/problem+json`, which a handler's `c.json()` stands for too.
 
 Set `false` when the app answers with a body of its own, through
-`@nxgt/openapi-hono`'s `onValidationError` or alxia's `onRefusal`, and
+`@softistx/openapi-hono`'s `onValidationError` or alxia's `onRefusal`, and
 declare that body in the spec instead. A schema of
 the spec already named `ValidationErrorBody` is a `name_collision`: rename it
 with [`names`](#names).
@@ -531,7 +531,7 @@ with [`names`](#names).
 files instead of writing them:
 
 ```ts
-import { generateFiles } from '@nxgt/openapi-codegen';
+import { generateFiles } from '@softistx/openapi-codegen';
 
 const { files, warnings } = await generateFiles({
 	input: 'openapi/openapi.yaml',

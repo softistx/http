@@ -2,7 +2,7 @@
  * How `useApiQuery` reads its arguments, and the refs in them. Nothing here
  * imports TanStack's packages.
  */
-import type { RuntimeOperation } from '@nxgt/openapi-httpyz';
+import type { RuntimeOperation } from '@softistx/openapi-httpyz';
 import { type MaybeRefOrGetter, toValue } from 'vue';
 
 /**
@@ -34,7 +34,7 @@ export function takesInput(
 		);
 	}
 	throw new Error(
-		`@nxgt/openapi-nuxt: the spec has no ${method.toUpperCase()} ${path} operation`,
+		`@softistx/openapi-nuxt: the spec has no ${method.toUpperCase()} ${path} operation`,
 	);
 }
 

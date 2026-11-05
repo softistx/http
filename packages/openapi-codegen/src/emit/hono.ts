@@ -1,7 +1,7 @@
 /**
  * `hono.ts`, with the `hono` option: every operation's replies as Hono
  * types them, and `createApi` / `createRoutes` bound to the spec. The one
- * generated file that imports more than `zod`: the `@nxgt/openapi-hono`
+ * generated file that imports more than `zod`: the `@softistx/openapi-hono`
  * runtime, and `hono`'s types.
  */
 
@@ -24,7 +24,7 @@ const STATUSES = new Set([
 /** What `c.redirect()` sends. 304 is not a redirect. */
 const REDIRECTS = new Set([300, 301, 302, 303, 305, 306, 307, 308]);
 
-const RUNTIME = '@nxgt/openapi-hono';
+const RUNTIME = '@softistx/openapi-hono';
 
 /** The indexes of `types.ts` that `HonoSpec` gathers. */
 const INDEXES = [

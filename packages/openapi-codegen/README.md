@@ -1,11 +1,20 @@
-# @nxgt/openapi-codegen
+# @softistx/openapi-codegen
+
+> `@softistx/openapi-codegen` is a private package on GitHub Packages; it moved from `@nxgt/openapi-codegen` on npm,
+> which gets no new version. Map the scope in `bunfig.toml` and give Bun a token with
+> `read:packages` (`export GITHUB_TOKEN=$(gh auth token)`):
+>
+> ```toml
+> [install.scopes]
+> "@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
+> ```
 
 Generates TypeScript types, Zod 4 validators and a typed map of every
 operation from an OpenAPI 3.1 or 3.2 document, whether it is one file or
 split across many. Types and validators are printed from the same reading of
 the spec, so they cannot disagree. With the `hono` option, it also types a
 Hono app's routes from the spec, which
-[`@nxgt/openapi-hono`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/README.md) validates. With the `alxia`
+[`@softistx/openapi-hono`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/README.md) validates. With the `alxia`
 option, it writes each operation as the data an
 [alxia](https://github.com/softistx/alxia) app's
 `app.route(operation, ...middlewares, handler)` takes, so the handler is the
@@ -15,7 +24,7 @@ only thing left to write.
 
 ```sh
 bun add zod
-bun add -d @nxgt/openapi-codegen typescript
+bun add -d @softistx/openapi-codegen typescript
 ```
 
 Peers:
@@ -23,7 +32,7 @@ Peers:
 - `zod` 4.5.4 or later, **required**. The generated validators import it.
   Earlier releases refuse valid values in some intersections. With
   `scalars: 'exact'`, `zod` 4.6.5 or later: see the next peer.
-- `@nxgt/zod` `^0.1.3`, **optional**: only for
+- `@softistx/zod` `^0.3.0`, **optional**: only for
   [`scalars: 'exact'`](docs/guide/options.md#scalars), whose generated code
   imports it. It peers on `zod` `>=4.6.5`. Add it with `bun add`.
 - `typescript` 6 or 7, **required**: `^6.0.3 || ^7.0.0`, the range every
@@ -31,7 +40,7 @@ Peers:
 - `@redocly/openapi-core`, **optional**: only for
   [`lint`](docs/guide/options.md#lint). Add it with `bun add -d`.
 
-With `hono: true`, the generated `hono.ts` imports `@nxgt/openapi-hono` at
+With `hono: true`, the generated `hono.ts` imports `@softistx/openapi-hono` at
 runtime and `hono`'s types, and your app builds its own `Hono`: add both to
 your app's dependencies. The generator stays a dev dependency.
 
@@ -52,7 +61,7 @@ A config file at the project root, which the command line finds on its own:
 
 ```ts
 // openapi-codegen.config.ts
-import { defineConfig } from '@nxgt/openapi-codegen';
+import { defineConfig } from '@softistx/openapi-codegen';
 
 export default defineConfig({
 	input: 'openapi/openapi.yaml',
@@ -80,10 +89,10 @@ argument: `defineConfig([{ input: 'a.yaml', output: 'gen/a' }, …],
 
 | Import | For |
 | --- | --- |
-| `@nxgt/openapi-codegen` | the generator: `generate()`, `defineConfig`, the pipeline stages |
+| `@softistx/openapi-codegen` | the generator: `generate()`, `defineConfig`, the pipeline stages |
 
-The Hono runtime that was `@nxgt/openapi-codegen/hono` in 0.1.0 is now its
-own package, [`@nxgt/openapi-hono`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/README.md).
+The Hono runtime that was `@softistx/openapi-codegen/hono` in 0.1.0 is now its
+own package, [`@softistx/openapi-hono`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/README.md).
 
 ## Usage
 
@@ -96,7 +105,7 @@ bunx nxgt-openapi generate
 Or from code:
 
 ```ts
-import { generate } from '@nxgt/openapi-codegen';
+import { generate } from '@softistx/openapi-codegen';
 
 await generate({ input: 'openapi/openapi.yaml', output: 'src/generated' });
 ```
@@ -118,8 +127,8 @@ With `hono: true`, it writes a fifth, `hono.ts`, and with `alxia: true`,
 once `hono` is off, is deleted.
 
 `types.ts` also holds `ClientOperations`, the map
-[`@nxgt/openapi-httpyz`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-httpyz/README.md) reads to type a
-client over [`@nxgt/httpyz`](https://github.com/softistx/nxgt-http/blob/develop/packages/httpyz/README.md).
+[`@softistx/openapi-httpyz`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-httpyz/README.md) reads to type a
+client over [`@softistx/httpyz`](https://github.com/softistx/nxgt-http/blob/develop/packages/httpyz/README.md).
 The `operations` table carries it in its type, so
 `createOpenApiClient(http, operations)` is typed from the table alone.
 A reply of server-sent events or JSON Lines is described an item at a time,
@@ -142,17 +151,17 @@ const query = operations.listEmployees.query.parse({ page: '2' }); // { page: 2 
 
 ### Validate scalars exactly
 
-A scalar of [`@nxgt/typespec`](https://github.com/softistx/nxgt-http/blob/develop/packages/typespec/README.md)
+A scalar of [`@softistx/typespec`](https://github.com/softistx/nxgt-http/blob/develop/packages/typespec/README.md)
 (`iban`, `countryCode`, `port`…) is checked by its pattern or its bounds,
 which cannot hold a checksum or a list. `scalars: 'exact'` checks it by its
-own schema from `@nxgt/zod` instead:
+own schema from `@softistx/zod` instead:
 
 ```sh
-bun add @nxgt/zod
+bun add @softistx/zod
 ```
 
 ```ts
-import { generate } from '@nxgt/openapi-codegen';
+import { generate } from '@softistx/openapi-codegen';
 
 await generate({
 	input: 'openapi/openapi.yaml',
@@ -162,7 +171,7 @@ await generate({
 ```
 
 An `IBAN` becomes `ibanSchema.check(z.regex(/^[A-Z]{2}…/u, …))` in `zod.ts`,
-imported from `@nxgt/zod`, and a `Port` becomes `portSchema`. The spec's own
+imported from `@softistx/zod`, and a `Port` becomes `portSchema`. The spec's own
 `pattern` and bounds are kept on top, so a scalar narrowed in the spec stays
 narrow. `DateTime`, `Timestamp`, `BigInt` and `Long` keep their pattern. It is
 opt-in: the default is `'pattern'`, as before
@@ -302,7 +311,7 @@ bunx nxgt-openapi generate --check
 It writes nothing, lists what is missing or stale, and exits 1. From code:
 
 ```ts
-import { generate } from '@nxgt/openapi-codegen';
+import { generate } from '@softistx/openapi-codegen';
 
 const { drifted } = await generate({
 	input: 'openapi/openapi.yaml',
@@ -363,7 +372,7 @@ operation ids, and everything downstream reads the spec as it reads any
 other. [Authoring the spec in TypeSpec](docs/guide/typespec.md) has what each
 construct becomes, and how to name operations and templates.
 
-A `@queryMethod` of `@nxgt/typespec`, emitted by its own emitter, is an
+A `@queryMethod` of `@softistx/typespec`, emitted by its own emitter, is an
 OpenAPI 3.2 `query` operation, generated with `method: 'query'`. A
 hand-written document can mark a `post` with `x-nxgt-method: query` instead:
 its `operations` entry gets `queryMethod: true`, and the method stays
@@ -373,7 +382,7 @@ its `operations` entry gets `queryMethod: true`, and the method stays
 ### Report what cannot be generated
 
 ```ts
-import { CodegenError, generate } from '@nxgt/openapi-codegen';
+import { CodegenError, generate } from '@softistx/openapi-codegen';
 
 try {
 	await generate({ input: 'openapi/openapi.yaml', output: 'src/generated' });
@@ -392,7 +401,7 @@ each with a stable `code`.
 For tools built on the spec, the stages `generate()` runs are exported:
 
 ```ts
-import { buildIR, loadDocument } from '@nxgt/openapi-codegen';
+import { buildIR, loadDocument } from '@softistx/openapi-codegen';
 
 const doc = await loadDocument('openapi/openapi.yaml');
 const ir = buildIR(doc);
@@ -409,7 +418,7 @@ describes each stage.
 
 ## API
 
-### `@nxgt/openapi-codegen`
+### `@softistx/openapi-codegen`
 
 #### Functions
 
@@ -434,16 +443,16 @@ this one does not, when it still starts with the generated header. See
 | `unknownKeys` | `'strip' \| 'strict' \| 'loose'` | `'strip'` | what an object does with keys it does not declare, where the spec does not say with `additionalProperties` ([more](docs/guide/options.md#unknownkeys)) |
 | `importExtension` | `'' \| '.js' \| '.ts'` | `''` | appended to imports between generated files; `'.js'` for `nodenext` ([more](docs/guide/options.md#importextension)) |
 | `enums` | `'object' \| 'union'` | `'object'` | a named enum as an `as const` object that `z.enum()` reuses, or a plain union ([more](docs/guide/options.md#enums)) |
-| `hono` | `boolean` | `false` | also write `hono.ts`; `hono` and `@nxgt/openapi-hono` become runtime dependencies ([more](docs/guide/options.md#hono)) |
+| `hono` | `boolean` | `false` | also write `hono.ts`; `hono` and `@softistx/openapi-hono` become runtime dependencies ([more](docs/guide/options.md#hono)) |
 | `alxia` | `boolean` | `false` | also write `alxia.ts`: each operation as the data `@alxia/core` 0.4's `app.route(operation, ...middlewares, handler)` takes; imports `@alxia/core` only for a reply of server-sent events ([more](docs/guide/options.md#alxia)) |
 | `dates` | `'string' \| 'date'` | `'string'` | a `date-time` kept as its string, or decoded to a `Date` by a `z.codec` ([more](docs/guide/options.md#dates)) |
-| `scalars` | `'pattern' \| 'exact'` | `'pattern'` | a string or numeric scalar of `@nxgt/typespec` checked by its `pattern` or bounds, or by its schema from `@nxgt/zod`, the spec's own constraints kept on top ([more](docs/guide/options.md#scalars)) |
+| `scalars` | `'pattern' \| 'exact'` | `'pattern'` | a string or numeric scalar of `@softistx/typespec` checked by its `pattern` or bounds, or by its schema from `@softistx/zod`, the spec's own constraints kept on top ([more](docs/guide/options.md#scalars)) |
 | `readOnly` | `'omit' \| 'keep'` | `'omit'` | a request body leaves out the `readOnly` properties (a `<Name>Write` view where responses share the schema), or keeps every schema as written ([more](docs/guide/options.md#readonly)) |
 | `writeOnly` | `'omit' \| 'keep'` | `'omit'` | a response leaves out the `writeOnly` properties (a `<Name>Read` view where request bodies share the schema), or keeps every schema as written ([more](docs/guide/options.md#writeonly)) |
 | `lint` | `boolean \| string` | `false` | lint with Redocly first: `true` uses the `redocly.yaml` beside `input` or Redocly's defaults, a string names the config file. Needs `@redocly/openapi-core`; cannot be combined with `context.fs` ([more](docs/guide/options.md#lint)) |
 | `names` | `Record<string, string>` | `{}` | renames schemas, keyed by file relative to the root document plus `#pointer` when the schema is not the whole file ([more](docs/guide/options.md#names)) |
 | `legacyNullable` | `'warn' \| 'error'` | `'warn'` | OpenAPI 3.0's `nullable: true`: read with a warning, or refused ([more](docs/guide/options.md#legacynullable)) |
-| `validationErrors` | `boolean` | `true` | declare, on each operation that takes a parameter or a body, the 400 the server answers a refused request with, as `ValidationErrorBody`: `@nxgt/openapi-hono`'s; alxia's with `alxia` and not `hono`; a union of both with both ([more](docs/guide/options.md#validationerrors)) |
+| `validationErrors` | `boolean` | `true` | declare, on each operation that takes a parameter or a body, the 400 the server answers a refused request with, as `ValidationErrorBody`: `@softistx/openapi-hono`'s; alxia's with `alxia` and not `hono`; a union of both with both ([more](docs/guide/options.md#validationerrors)) |
 | `check` | `boolean` | `false` | write nothing; list in `drifted` every file that is missing, stale, or generated before and no longer generated |
 
 | Context | Type | Default | Description |
@@ -553,7 +562,7 @@ function withValidationErrors(
 each operation that takes a parameter or a body, alone or in a union with
 the schema of the spec's own 400, and its body added to the schemas as
 `ValidationErrorBody`; `root` is the spec's root document, `doc.entry`.
-`server` picks the body: `'hono'`, `@nxgt/openapi-hono`'s
+`server` picks the body: `'hono'`, `@softistx/openapi-hono`'s
 `{ status, message, timestamp, issues }`; `'alxia'`, alxia's
 `{ error: 'validation', issues }`, also declared on an operation that takes
 only a cookie, since alxia validates cookies; `'both'`, a union of the two.
@@ -1129,11 +1138,11 @@ type StringFormat =
 
 The string formats that are validated; `byte` is base64. Another format is
 an `unknown_format` warning. A schema with `x-nxgt-scalar`, a scalar of
-`@nxgt/typespec`, has no `format` in the node but `date-time`, and no warning:
+`@softistx/typespec`, has no `format` in the node but `date-time`, and no warning:
 its name is the node's `scalar`, and its `pattern` carries its rule, so the
 code is `z.string().regex(…)`, or, with `scalars: 'exact'`, the scalar's
-schema from `@nxgt/zod` (`ibanSchema`) with the `pattern` kept on top as
-`.check(z.regex(…))`. A `scalar` that `@nxgt/typespec` does
+schema from `@softistx/zod` (`ibanSchema`) with the `pattern` kept on top as
+`.check(z.regex(…))`. A `scalar` that `@softistx/typespec` does
 not declare is an `unknown_scalar` warning.
 
 ##### `NumberNode`
@@ -1142,7 +1151,7 @@ not declare is an `unknown_scalar` warning.
 interface NumberNode extends Annotations {
 	kind: 'number';
 	integer: boolean;
-	/** The `x-nxgt-scalar` of a scalar of `@nxgt/typespec`, such as `Port`. */
+	/** The `x-nxgt-scalar` of a scalar of `@softistx/typespec`, such as `Port`. */
 	scalar?: string;
 	format?: NumberFormat;
 	minimum?: number;
@@ -1156,9 +1165,9 @@ interface NumberNode extends Annotations {
 A number or, with `integer`, an integer. A schema with `x-nxgt-scalar` on a
 number, such as `Port` or `Latitude`, carries its name as `scalar`, and its
 bounds stay in the node: they are `z.int32().min(0).max(65535)`, or, with
-`scalars: 'exact'`, the scalar's schema from `@nxgt/zod` (`portSchema`) with
+`scalars: 'exact'`, the scalar's schema from `@softistx/zod` (`portSchema`) with
 the bounds it does not already enforce kept on top as `.check(z.lte(…))`. A
-`scalar` that `@nxgt/typespec` does not declare is an `unknown_scalar`
+`scalar` that `@softistx/typespec` does not declare is an `unknown_scalar`
 warning.
 
 ##### `NumberFormat`
@@ -1345,7 +1354,7 @@ shows each in full.
   `responses` (status → media type → body), and `stream`.
 - **`ClientOperations`**: the same as a client calls it: `method`, `path`,
   `args`, `reply` (`{ status, type, data }`), `wire`, and `stream`. Read by
-  `@nxgt/openapi-httpyz`.
+  `@softistx/openapi-httpyz`.
 - **`OperationsByRoute`**: `'put /employees/{id}'` → `'updateEmployee'`.
   **`PathsByMethod`**: each method → its paths. **`OperationsByTag`**: each
   tag → its operation ids. **`PathsByTag`**: `PathsByMethod` per tag.
@@ -1391,7 +1400,7 @@ interface ParameterSpec {
 }
 ```
 
-`hono.ts` binds `@nxgt/openapi-hono` to the spec:
+`hono.ts` binds `@softistx/openapi-hono` to the spec:
 
 ```ts
 const createApi: (options?: ApiOptions) => Api<HonoSpec>;
@@ -1472,17 +1481,17 @@ export const operations = { getPet, watchTicks /* , … */ } as const;
   bundler, set `importExtension: '.js'`.
 - **Keep the output away from your formatter and linter.** It is printed
   tab-indented, not by your tools. Exclude the output directory.
-- **`hono.ts` imports `@nxgt/openapi-hono` at runtime.** Install it, and
+- **`hono.ts` imports `@softistx/openapi-hono` at runtime.** Install it, and
   `hono`, as dependencies once you generate that file; this package stays a
   dev dependency.
 - **`alxia.ts` leaves out the 400 of `validationErrors`.** alxia answers a
   refused request with its own `{ error: 'validation', issues }` and types
   it itself; a 400 the spec declares is kept. The client files declare
   alxia's body with `alxia` alone, and a union of it and
-  `@nxgt/openapi-hono`'s with `hono` too.
-- **`scalars: 'exact'` imports `@nxgt/zod` at runtime.** Install it
-  (`^0.1.3`) and `zod` 4.6.5 or later as dependencies of the app that holds
-  the generated code. An older `zod` fails when `@nxgt/zod` loads, not at
+  `@softistx/openapi-hono`'s with `hono` too.
+- **`scalars: 'exact'` imports `@softistx/zod` at runtime.** Install it
+  (`^0.3.0`) and `zod` 4.6.5 or later as dependencies of the app that holds
+  the generated code. An older `zod` fails when `@softistx/zod` loads, not at
   your first `parse()`
   ([troubleshooting](docs/troubleshooting.md#typeerror-z22currencycode-is-not-a-function)).
 - **An integer scalar refuses `-0` under `scalars: 'exact'`**, as GraphQL's
@@ -1511,6 +1520,6 @@ The package ships a `docs/` folder:
   see;
 - [the roadmap](docs/roadmap.md): what is coming, and what is not planned;
 - [typed Hono routes](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/docs/guide.md), in
-  `@nxgt/openapi-hono`: routes, validation errors, modules, reply checks;
+  `@softistx/openapi-hono`: routes, validation errors, modules, reply checks;
 - [the architecture](docs/architecture/overview.md), for working on the
   generator.

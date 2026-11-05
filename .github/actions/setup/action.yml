@@ -1,6 +1,12 @@
 name: 'Setup'
 description: 'Common setup steps for CI jobs'
 
+inputs:
+  token:
+    description: 'Token that reads the private @softistx packages (the PACKAGES_TOKEN secret); a composite action cannot read secrets itself.'
+    required: false
+    default: ''
+
 runs:
   using: 'composite'
   steps:
@@ -10,17 +16,20 @@ runs:
       uses: oven-sh/setup-bun@v2
       with:
         bun-version: 1.4.3
-    # `@nxgt/openapi-nuxt`'s specs build their fixture app with Nuxt, under
+    # `@softistx/openapi-nuxt`'s specs build their fixture app with Nuxt, under
     # Node as an app is built, and Nuxt 4 wants a newer Node than the runner's.
     - name: Setup Node
       uses: actions/setup-node@v4
       with:
-        node-version: 22
+        node-version: 24
     - name: Install dependencies
-      # No token: @nxgt/* are public on npmjs, and installing them needs no
-      # authentication. Only the release job authenticates, through bunfig.toml
-      # reading NPM_TOKEN.
+      # bunfig.toml reads GITHUB_TOKEN for the @softistx scope (GitHub
+      # Packages, private). A composite action cannot read `secrets`, so the
+      # job passes PACKAGES_TOKEN (the org secret reaching private
+      # repositories) in as `token`.
       #
       # No Biome step: ci.yml runs the Biome bun.lock resolved, `bunx biome ci`.
       run: bun i --frozen-lockfile
       shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}

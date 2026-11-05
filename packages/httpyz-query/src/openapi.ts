@@ -7,7 +7,7 @@ export type {
 	OperationVariables,
 	QueryNames,
 } from './openapi/types';
-// What the options take and return, as `@nxgt/httpyz-query` has them: one import is enough.
+// What the options take and return, as `@softistx/httpyz-query` has them: one import is enough.
 export type {
 	HttpInfiniteQueryOptions,
 	HttpQueryKey,

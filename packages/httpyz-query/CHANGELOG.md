@@ -1,4 +1,4 @@
-# @nxgt/httpyz-query
+# @softistx/httpyz-query
 
 ## 0.2.6
 

@@ -4,7 +4,7 @@
  * it with `useApi()`. The `test` and `typecheck` scripts run this first.
  */
 import { fileURLToPath } from 'node:url';
-import { generate } from '@nxgt/openapi-codegen';
+import { generate } from '@softistx/openapi-codegen';
 
 const cwd = fileURLToPath(new URL('./', import.meta.url));
 await generate(

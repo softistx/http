@@ -2,7 +2,7 @@
 // inner over outer; `singular` names only its own interface. A generated id
 // beside the same name written is a duplicate.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

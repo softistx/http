@@ -5,7 +5,7 @@
 **When:** the spec declares a schema named `ValidationErrorBody`, for
 instance to describe the 400 with its `issues`.
 
-**Why:** `@nxgt/openapi-codegen` declares `ValidationErrorBody` itself, on
+**Why:** `@softistx/openapi-codegen` declares `ValidationErrorBody` itself, on
 every operation that takes a parameter or a body, and refuses two schemas of
 one name with `name_collision`.
 
@@ -16,7 +16,7 @@ optional, and the generator adds its own 400 beside it.
 @patch patchPost(@path postId: string, @body post: PatchRequest<Post>): Post | BadRequest;
 ```
 
-## `Couldn't resolve import "@nxgt/typespec"`
+## `Couldn't resolve import "@softistx/typespec"`
 
 **When:** `tsp compile` runs on a spec that imports the library.
 
@@ -32,7 +32,7 @@ devDependencies, with the command in the
 **When:** `tsp init` with the package's template, before it writes anything.
 
 ```text
-error init-template-invalid-json: Unable to parse https://unpkg.com/@nxgt/typespec@0.8.0/templates/scaffolding.json: Unexpected token 'N', "Not found:"... is not valid JSON. Check that the template URL is correct.
+error init-template-invalid-json: Unable to parse https://unpkg.com/@softistx/typespec@0.8.0/templates/scaffolding.json: Unexpected token 'N', "Not found:"... is not valid JSON. Check that the template URL is correct.
 ```
 
 **Why:** the URL names no template, so unpkg answers a page of text, `Not
@@ -43,8 +43,8 @@ that is not published, or a typo in the path all answer that page.
 **Fix:** drop the version, or name 0.9.0 or later, and keep the path as it is:
 
 ```sh
-npm view @nxgt/typespec version   # 0.9.0 or later
-npx --package=@typespec/compiler tsp init https://unpkg.com/@nxgt/typespec/templates/scaffolding.json
+npm view @softistx/typespec version   # 0.9.0 or later
+npx --package=@typespec/compiler tsp init https://unpkg.com/@softistx/typespec/templates/scaffolding.json
 ```
 
 ## `init-template-download-failed: Failed to download template from …: fetch failed`
@@ -52,7 +52,7 @@ npx --package=@typespec/compiler tsp init https://unpkg.com/@nxgt/typespec/templ
 **When:** `tsp init` with the package's template, before it writes anything.
 
 ```text
-error init-template-download-failed: Failed to download template from https://unpkg.com/@nxgt/typespec/templates/scaffolding.json: fetch failed. Check that the template URL is correct.
+error init-template-download-failed: Failed to download template from https://unpkg.com/@softistx/typespec/templates/scaffolding.json: fetch failed. Check that the template URL is correct.
 ```
 
 **Why:** `tsp init` could not reach the host: no network, a firewall or
@@ -63,7 +63,7 @@ above, where unpkg answers a page that is not the template.
 again:
 
 ```sh
-curl -fsSI https://unpkg.com/@nxgt/typespec/templates/scaffolding.json
+curl -fsSI https://unpkg.com/@softistx/typespec/templates/scaffolding.json
 ```
 
 ## `env: 'bun': No such file or directory`
@@ -73,7 +73,7 @@ the template's `api`, or a CI step, on a machine without Bun. A shell in
 another locale quotes it `‘bun’`; macOS prints `env: bun: No such file or
 directory`. The exit code is 127.
 
-**Why:** `@nxgt/openapi-codegen`'s CLI, `nxgt-openapi`, runs on
+**Why:** `@softistx/openapi-codegen`'s CLI, `nxgt-openapi`, runs on
 [Bun](https://bun.sh): its first line is `#!/usr/bin/env bun`. `npx` and
 `npm run` find the script, then the system looks for `bun` to run it.
 `tsp compile` runs on Node and is not affected.
@@ -132,7 +132,7 @@ namespace, so they share the spec's schema names.
   beside `Pets.listPets`.
 
 ```text
-error @nxgt/typespec/duplicate-operation-id: Two operations are named listPets: an OpenAPI operation id must be unique.
+error @softistx/typespec/duplicate-operation-id: Two operations are named listPets: an OpenAPI operation id must be unique.
 ```
 
 **Why:** `@operationIds` makes each operation's id its name, as written, or
@@ -194,7 +194,7 @@ namespace Shop;
 ```
 
 ```text
-error @nxgt/typespec/resource-name-on-namespace: `singular` and `plural` name an interface's resource: a namespace has none. Put them on the interface.
+error @softistx/typespec/resource-name-on-namespace: `singular` and `plural` name an interface's resource: a namespace has none. Put them on the interface.
 ```
 
 **Why:** the resource a verb takes is an interface's: `list` in `Users` is
@@ -259,7 +259,7 @@ interface Users {
 ```
 
 ```text
-warning @nxgt/typespec/verb-method-mismatch: findById is sent with POST, where its verb find is sent with GET or HEAD. Give it that method, or a name that is not a verb.
+warning @softistx/typespec/verb-method-mismatch: findById is sent with POST, where its verb find is sent with GET or HEAD. Give it that method, or a name that is not a verb.
 ```
 
 **Why:** the verb and the method say the same thing twice, and here they
@@ -289,11 +289,11 @@ id it had and is not checked:
 Or silence that one operation with a reason:
 
 ```tsp
-#suppress "@nxgt/typespec/verb-method-mismatch" "an older client posts its lookups"
+#suppress "@softistx/typespec/verb-method-mismatch" "an older client posts its lookups"
 @post @route("/find") findById(@body id: uuid): User;
 ```
 
-## `list is marked @queryMethod and sent with GET: @queryMethod marks a @post, which @nxgt/typespec writes as a QUERY in OpenAPI 3.2. Make it a @post.`
+## `list is marked @queryMethod and sent with GET: @queryMethod marks a @post, which @softistx/typespec writes as a QUERY in OpenAPI 3.2. Make it a @post.`
 
 **When:** an error, `query-method-not-post`: an operation marked
 `@queryMethod` is sent with a method other than `POST`. The method may be
@@ -322,7 +322,7 @@ Or drop `@queryMethod`: a `GET` needs no mark. More, in
 
 ## `search is marked @queryMethod: only OpenAPI 3.2 has a QUERY operation, and openapi-versions asks for 3.1.0. Emit 3.2 only, or take off @queryMethod.`
 
-**When:** `tsp compile` with the emitter `@nxgt/typespec`; the error
+**When:** `tsp compile` with the emitter `@softistx/typespec`; the error
 `query-method-needs-openapi-3.2` on each marked operation. Nothing is emitted.
 
 **Why:** OpenAPI 3.1 and older have no `QUERY` operation, and the emitter
@@ -335,29 +335,29 @@ or `@get`:
 
 ```yaml
 options:
-  '@nxgt/typespec':
+  '@softistx/typespec':
     openapi-versions: ['3.2.0']
 ```
 
 An `openapi-versions` with 3.2 beside an older version fails the same way:
 list only 3.2. More, in [The emitter](guide/emitter.md).
 
-## `search is marked @queryMethod: emit with @nxgt/typespec, which writes it as a QUERY; @typespec/openapi3 would write a POST.`
+## `search is marked @queryMethod: emit with @softistx/typespec, which writes it as a QUERY; @typespec/openapi3 would write a POST.`
 
 **When:** `tsp compile` with `@typespec/openapi3` in `emit`; the error
 `query-method-needs-nxgt-emitter` on each marked operation. Since 0.13.0; in
 0.12.0 this compiled to a `post` with `x-nxgt-method: query`.
 
-**Why:** only the emitter `@nxgt/typespec` writes a `@queryMethod` as a
+**Why:** only the emitter `@softistx/typespec` writes a `@queryMethod` as a
 `QUERY`.
 
 **Fix:** emit with it, and ask for 3.2:
 
 ```yaml
 emit:
-  - '@nxgt/typespec'
+  - '@softistx/typespec'
 options:
-  '@nxgt/typespec':
+  '@softistx/typespec':
     openapi-versions: ['3.2.0']
 ```
 
@@ -441,24 +441,24 @@ description and variables, or put it on one operation.
 **Fix:** pass a name of letters, digits, `.`, `_` and `-`:
 `@sharedResponse("NotOk")`.
 
-## `Unauthorized is marked @sharedResponse: emit with @nxgt/typespec, which writes it; @typespec/openapi3 would write it inline or drop it.`
+## `Unauthorized is marked @sharedResponse: emit with @softistx/typespec, which writes it; @typespec/openapi3 would write it inline or drop it.`
 
 **When:** `tsp compile` with `@typespec/openapi3` in `emit`; the error
 `shared-needs-nxgt-emitter` for each `@sharedResponse`, `@sharedHeader` and
 `@pathServer`.
 
-**Why:** only the emitter `@nxgt/typespec` reads them: `@typespec/openapi3`
+**Why:** only the emitter `@softistx/typespec` reads them: `@typespec/openapi3`
 would write the copies, leak `x-nxgt-component` on a header, or leave out the
 path's `servers`.
 
-**Fix:** emit with `@nxgt/typespec` ([The emitter](guide/emitter.md)).
+**Fix:** emit with `@softistx/typespec` ([The emitter](guide/emitter.md)).
 
-## `The emitter @nxgt/typespec runs @typespec/openapi3, which is not installed: add it beside @nxgt/typespec.`
+## `The emitter @softistx/typespec runs @typespec/openapi3, which is not installed: add it beside @softistx/typespec.`
 
-**When:** `tsp compile` with `@nxgt/typespec` in `emit`; the error
+**When:** `tsp compile` with `@softistx/typespec` in `emit`; the error
 `openapi3-missing`. Nothing is emitted.
 
-**Why:** `@typespec/openapi3` is an optional peer of `@nxgt/typespec`, loaded
+**Why:** `@typespec/openapi3` is an optional peer of `@softistx/typespec`, loaded
 only when the spec is emitted, so installing the library does not install it.
 
 **Fix:**
@@ -493,7 +493,7 @@ one with a body, such as the guard's 401 and the handler's:
 ```
 
 ```text
-error @nxgt/typespec/duplicate-status-reply: listPosts declares a reply without a body and one with a body of status 401: the emitter merges them into one, and the reply without a body is lost. Declare the one the route sends.
+error @softistx/typespec/duplicate-status-reply: listPosts declares a reply without a body and one with a body of status 401: the emitter merges them into one, and the reply without a body is lost. Declare the one the route sends.
 ```
 
 **Why:** OpenAPI has one reply per status. `@typespec/openapi3` merges the two
@@ -501,7 +501,7 @@ without a warning: the 401 keeps the envelope, and a client never learns the
 guard's reply has no body.
 
 **Fix:** declare the one the route sends. A route behind a
-`@nxgt/janus-hono` guard sends `AuthenticationRequired`; a handler that
+`@softistx/janus-hono` guard sends `AuthenticationRequired`; a handler that
 answers with the envelope, `Unauthorized`:
 
 ```tsp
@@ -519,7 +519,7 @@ lock's, or its 422, `IdempotencyKeyReused`, beside `UnprocessableEntity`:
 ```
 
 ```text
-warning @nxgt/typespec/merged-status-reply: createPost declares two replies with a body of status 409: the emitter merges their bodies under the first one's description. Declare the one the route sends.
+warning @softistx/typespec/merged-status-reply: createPost declares two replies with a body of status 409: the emitter merges their bodies under the first one's description. Declare the one the route sends.
 ```
 
 **Why:** `@typespec/openapi3` keeps both bodies, as one reply whose body is
@@ -549,7 +549,7 @@ pass.
 
 ## `returns an array: return Page<Item> or CursorPage<Item>`
 
-**When:** a warning, with the ruleset `@nxgt/typespec/recommended` on: an
+**When:** a warning, with the ruleset `@softistx/typespec/recommended` on: an
 operation named `list`, `search` or `query`, alone or before a capital
 letter, has a success reply whose body is an array.
 
@@ -561,7 +561,7 @@ interface Users {
 ```
 
 ```text
-warning @nxgt/typespec/list-returns-page: list returns an array: return Page<Item> or CursorPage<Item>, which can carry a total or a next cursor.
+warning @softistx/typespec/list-returns-page: list returns an array: return Page<Item> or CursorPage<Item>, which can carry a total or a next cursor.
 ```
 
 **Why:** an array cannot grow a `total` or a `nextCursor` later without
@@ -576,13 +576,13 @@ breaking its clients. A page can.
 Or, for a list that will never page, silence that one operation:
 
 ```tsp
-#suppress "@nxgt/typespec/list-returns-page" "a fixed set of ten"
+#suppress "@softistx/typespec/list-returns-page" "a fixed set of ten"
 @get @route("/top") listTop(): User[];
 ```
 
 ## `The service … has no @operationIds: its ids are the emitter's, such as Users_list`
 
-**When:** a warning, with the ruleset `@nxgt/typespec/recommended` on: a
+**When:** a warning, with the ruleset `@softistx/typespec/recommended` on: a
 `@service` namespace is not marked with `@operationIds`, neither itself nor
 a namespace around it. `@operationIds` on its interfaces alone does not
 count.
@@ -595,7 +595,7 @@ namespace Shop {
 ```
 
 ```text
-warning @nxgt/typespec/service-operation-ids: The service Shop has no @operationIds: its ids are the emitter's, such as Users_list. Mark the namespace with @operationIds.
+warning @softistx/typespec/service-operation-ids: The service Shop has no @operationIds: its ids are the emitter's, such as Users_list. Mark the namespace with @operationIds.
 ```
 
 **Why:** the emitter names each operation after its interface,
@@ -616,7 +616,7 @@ client's methods with them. To keep the old ids, silence the rule on that
 namespace:
 
 ```tsp
-#suppress "@nxgt/typespec/service-operation-ids" "its clients already call Health_check"
+#suppress "@softistx/typespec/service-operation-ids" "its clients already call Health_check"
 @service
 namespace Health {
   @route("/health") @get op check(): void;
@@ -625,7 +625,7 @@ namespace Health {
 
 ## `answers … with a body that is not the nxgt envelope`
 
-**When:** a warning, with the ruleset `@nxgt/typespec/recommended` on: a
+**When:** a warning, with the ruleset `@softistx/typespec/recommended` on: a
 reply of status 400 or above, of a range from 400 up, or `default` (an
 `@error` model without `@statusCode`) has a body that is not a model with
 `status`, `message` and `timestamp`.
@@ -643,12 +643,12 @@ interface Users {
 ```
 
 ```text
-warning @nxgt/typespec/error-body-shape: create answers 418 with a body that is not the nxgt envelope: declare BadRequest, NotFound or another of the library's errors, a body that spreads or extends ErrorBody<Status>, or a problem served as application/problem+json (ProblemResponse<Status>).
+warning @softistx/typespec/error-body-shape: create answers 418 with a body that is not the nxgt envelope: declare BadRequest, NotFound or another of the library's errors, a body that spreads or extends ErrorBody<Status>, or a problem served as application/problem+json (ProblemResponse<Status>).
 ```
 
 A range is named `500-599`, and `default` `*`.
 
-**Why:** `@nxgt/openapi-hono` answers its own 400 and 500 with the envelope,
+**Why:** `@softistx/openapi-hono` answers its own 400 and 500 with the envelope,
 and a client reads `message` from every error. Another shape is one more
 case for each client.
 
@@ -677,9 +677,9 @@ instead of suppressing the rule. For a spec whose errors have another shape on p
 ```yaml
 linter:
   extends:
-    - '@nxgt/typespec/recommended'
+    - '@softistx/typespec/recommended'
   disable:
-    '@nxgt/typespec/error-body-shape': 'the legacy routes answer their own errors'
+    '@softistx/typespec/error-body-shape': 'the legacy routes answer their own errors'
 ```
 
 ## `@typespec/openapi3/invalid-model-property: 'Operation' cannot be specified as a model property.`
@@ -722,16 +722,16 @@ one.
 
 **Why:** the scalar's pattern checks the shape. A list (`countryCode`,
 `currency`, `timeZone`, `locale`) or a checksum (`iban`, ISBN) does not fit in
-a pattern. `x-nxgt-scalar` names the exact rule, and `@nxgt/openapi-codegen`
-maps it to the `@nxgt/zod` schema only with `scalars: 'exact'`; the default is
+a pattern. `x-nxgt-scalar` names the exact rule, and `@softistx/openapi-codegen`
+maps it to the `@softistx/zod` schema only with `scalars: 'exact'`; the default is
 `'pattern'`.
 
 **Fix:** generate with
 [`scalars: 'exact'`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-codegen/docs/guide/options.md#scalars)
-(`bun add @nxgt/zod`, then `generate({ …, scalars: 'exact' })`): `iban` is
+(`bun add @softistx/zod`, then `generate({ …, scalars: 'exact' })`): `iban` is
 checked by `ibanSchema`, `countryCode` by its list of assigned codes. If you
 cannot, check the value in the handler against the exact rule, the list or the
-checksum, from `@nxgt/zod` or your own table, and answer `400` as the generated
+checksum, from `@softistx/zod` or your own table, and answer `400` as the generated
 validator does:
 
 ```ts
@@ -783,7 +783,7 @@ model Legacy { id: guid; }
 
 **When:** a spec writes `@operationId` next to `@operationIds`.
 
-**Why:** `@operationIds` comes from `@nxgt/typespec`, but `@operationId`
+**Why:** `@operationIds` comes from `@softistx/typespec`, but `@operationId`
 comes from `@typespec/openapi`, which the file does not import.
 
 **Fix:** import it in that file:
@@ -798,9 +798,9 @@ using OpenAPI;
 
 **When:** you generate from what `tsp compile` emitted.
 
-**Why:** `@typespec/openapi3`, and so `@nxgt/typespec` which runs it, emits
+**Why:** `@typespec/openapi3`, and so `@softistx/typespec` which runs it, emits
 OpenAPI 3.0 by default.
 
 **Fix:** in `tspconfig.yaml`, set `openapi-versions: ['3.1.0']` or
-`['3.2.0']` under the options of the emitter you use, `@nxgt/typespec`
+`['3.2.0']` under the options of the emitter you use, `@softistx/typespec`
 or `@typespec/openapi3`.

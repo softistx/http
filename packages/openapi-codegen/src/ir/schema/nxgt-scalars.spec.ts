@@ -1,7 +1,7 @@
 /** The table of `nxgt-scalars.ts` against the package it names, which the generator never imports. */
 import { describe, expect, it } from 'bun:test';
-import * as nxgtZod from '@nxgt/zod';
-import { scalarSchemas } from '@nxgt/zod';
+import * as nxgtZod from '@softistx/zod';
+import { scalarSchemas } from '@softistx/zod';
 import { toJSONSchema } from 'zod';
 import {
 	CODEC_SCALARS,
@@ -13,13 +13,13 @@ import {
 	STRING_SCALARS,
 } from './nxgt-scalars';
 
-/** Declared by @nxgt/zod, but no scalar of @nxgt/typespec: JSON values and `void`. */
+/** Declared by @softistx/zod, but no scalar of @softistx/typespec: JSON values and `void`. */
 const BUILTINS = ['JSON', 'JSONObject', 'Void'];
 
 const names = Object.keys(scalarSchemas);
 
 describe('STRING_SCALARS', () => {
-	it('is every scalar of @nxgt/zod, but the builtins, the codecs and the numbers', () => {
+	it('is every scalar of @softistx/zod, but the builtins, the codecs and the numbers', () => {
 		const left = new Set([
 			...BUILTINS,
 			...CODEC_SCALARS,

@@ -1,7 +1,7 @@
 /** TanStack Query options for a bound client's operations, run by query-core's own `QueryClient`. */
 import { describe, expect, it } from 'bun:test';
-import { createHttpClient, ReplyStatusError } from '@nxgt/httpyz';
-import { createOpenApiClient } from '@nxgt/openapi-httpyz';
+import { createHttpClient, ReplyStatusError } from '@softistx/httpyz';
+import { createOpenApiClient } from '@softistx/openapi-httpyz';
 import {
 	isCancelledError,
 	MutationObserver,

@@ -30,7 +30,7 @@ export function duplicateClasses(
  * `Bun.build` inlines a shared module into every entry bundle unless
  * `splitting` is on, so a package with several entry points can hand an app
  * two `ValidationError`s — the failure `packages: 'external'` was chosen to
- * prevent, arriving from the other side. `@nxgt/httpyz` shipped exactly that
+ * prevent, arriving from the other side. `@softistx/httpyz` shipped exactly that
  * for six error classes: `/integration` re-exports `METHODS`, which pulled
  * `create-http-client` and the whole error hierarchy in behind it.
  *

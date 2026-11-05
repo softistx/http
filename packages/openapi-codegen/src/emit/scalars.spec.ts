@@ -1,4 +1,4 @@
-/** `scalars: 'exact'`: a string scalar of @nxgt/typespec as the schema of @nxgt/zod. */
+/** `scalars: 'exact'`: a string scalar of @softistx/typespec as the schema of @softistx/zod. */
 import { describe, expect, it } from 'bun:test';
 import { operations } from '../../test/generated/scalars/operations';
 import * as Z from '../../test/generated/scalars/zod';
@@ -60,10 +60,10 @@ describe('scalars: pattern', () => {
 		expect(await generated('pattern')).toEqual(await generated());
 	});
 
-	it('checks a scalar by its pattern and imports nothing of @nxgt/zod', async () => {
+	it('checks a scalar by its pattern and imports nothing of @softistx/zod', async () => {
 		const files = await generated('pattern');
 		for (const [name, content] of Object.entries(files)) {
-			expect(content, name).not.toContain('@nxgt/zod');
+			expect(content, name).not.toContain('@softistx/zod');
 		}
 		expect(files['zod.ts']).toContain(
 			'export const zIBAN = z.string().regex(/^[A-Z]{2}\\d{2}[A-Z0-9]{1,30}$/u);',
@@ -73,21 +73,21 @@ describe('scalars: pattern', () => {
 });
 
 describe('scalars: exact', () => {
-	it('prints the schema of @nxgt/zod, imported by name where it is used', async () => {
+	it('prints the schema of @softistx/zod, imported by name where it is used', async () => {
 		const files = await generated('exact');
 		expect(files['zod.ts']).toContain(
 			"export const zIBAN = ibanSchema.check(z.regex(/^[A-Z]{2}\\d{2}[A-Z0-9]{1,30}$/u, 'Invalid string: must match pattern /^[A-Z]{2}\\\\d{2}[A-Z0-9]{1,30}$/u'));",
 		);
 		expect(files['zod.ts']).toContain(
-			"import {\n\temailAddressSchema,\n\temojiSchema,\n\tibanSchema,\n\tipSchema,\n\tlatitudeSchema,\n\tlongitudeSchema,\n\tportSchema,\n\tpositiveFloatSchema,\n\tpositiveIntSchema,\n\tsafeIntSchema,\n\tuuidSchema,\n} from '@nxgt/zod';",
+			"import {\n\temailAddressSchema,\n\temojiSchema,\n\tibanSchema,\n\tipSchema,\n\tlatitudeSchema,\n\tlongitudeSchema,\n\tportSchema,\n\tpositiveFloatSchema,\n\tpositiveIntSchema,\n\tsafeIntSchema,\n\tuuidSchema,\n} from '@softistx/zod';",
 		);
 		expect(files['operations.ts']).toContain(
-			"import { emailAddressSchema, positiveIntSchema } from '@nxgt/zod';",
+			"import { emailAddressSchema, positiveIntSchema } from '@softistx/zod';",
 		);
 		expect(files['alxia.ts']).toContain(
-			"import { emailAddressSchema, positiveIntSchema } from '@nxgt/zod';",
+			"import { emailAddressSchema, positiveIntSchema } from '@softistx/zod';",
 		);
-		expect(files['types.ts']).not.toContain('@nxgt/zod');
+		expect(files['types.ts']).not.toContain('@softistx/zod');
 		expect(withoutHeader(files['zod.ts'])).toMatchSnapshot('exact/zod.ts');
 	});
 
@@ -160,7 +160,7 @@ describe('the zod import of zod.ts', () => {
 	it('is left out when no schema calls z, which noUnusedLocals would refuse', async () => {
 		const { zod } = await zodOf({ Iban: iban }, 'exact');
 		expect(zod).not.toContain("from 'zod'");
-		expect(zod).toContain("import { ibanSchema } from '@nxgt/zod';");
+		expect(zod).toContain("import { ibanSchema } from '@softistx/zod';");
 		expect(zod).toContain('export const zIban = ibanSchema;');
 	});
 
@@ -193,7 +193,7 @@ describe('the zod import of zod.ts', () => {
 });
 
 describe('numeric scalars: exact', () => {
-	it('prints the bare schema of @nxgt/zod when the spec adds nothing, and its bounds are not checked twice', async () => {
+	it('prints the bare schema of @softistx/zod when the spec adds nothing, and its bounds are not checked twice', async () => {
 		const { 'zod.ts': zod } = await generated('exact');
 		expect(zod).toContain('export const zPort = portSchema;');
 		expect(zod).toContain('export const zPositiveInt = positiveIntSchema;');
@@ -292,7 +292,7 @@ describe('numeric scalars: exact', () => {
 			'exact',
 		);
 		expect(zod).not.toContain("from 'zod'");
-		expect(zod).toContain("import { portSchema } from '@nxgt/zod';");
+		expect(zod).toContain("import { portSchema } from '@softistx/zod';");
 		expect(zod).toContain('export const zPort = portSchema;');
 	});
 
@@ -310,7 +310,7 @@ describe('numeric scalars: exact', () => {
 			'pattern',
 		);
 		expect(zod).toContain('export const zPort = z.int32().min(0).max(65535);');
-		expect(zod).not.toContain('@nxgt/zod');
+		expect(zod).not.toContain('@softistx/zod');
 	});
 });
 

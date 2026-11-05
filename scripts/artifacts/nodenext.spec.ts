@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { declarationsResolve, fixtureSource, ownErrors } from './nodenext';
 
 const REL =
-	'/tmp/w/node_modules/@nxgt/httpyz/dist/index.d.ts(1,30): error TS2834: Relative import paths need explicit file extensions.';
+	'/tmp/w/node_modules/@softistx/httpyz/dist/index.d.ts(1,30): error TS2834: Relative import paths need explicit file extensions.';
 
 const dirs: string[] = [];
 afterAll(() =>
@@ -15,10 +15,10 @@ afterAll(() =>
 describe('fixtureSource', () => {
 	test('imports every subpath and keeps the unknown-option case for httpyz', () => {
 		const text = fixtureSource({
-			name: '@nxgt/httpyz',
-			subpaths: ['@nxgt/httpyz', '@nxgt/httpyz/integration'],
+			name: '@softistx/httpyz',
+			subpaths: ['@softistx/httpyz', '@softistx/httpyz/integration'],
 		});
-		expect(text).toContain("from '@nxgt/httpyz/integration'");
+		expect(text).toContain("from '@softistx/httpyz/integration'");
 		expect(text).toContain('@ts-expect-error');
 	});
 
@@ -41,7 +41,7 @@ describe('ownErrors', () => {
 
 describe('declarationsResolve', () => {
 	test('fails on an error in a package and passes on none', async () => {
-		const pkgs = [{ name: '@nxgt/httpyz', subpaths: ['@nxgt/httpyz'] }];
+		const pkgs = [{ name: '@softistx/httpyz', subpaths: ['@softistx/httpyz'] }];
 		const dir = await mkdtemp(join(tmpdir(), 'nxgt-http-nodenext-'));
 		dirs.push(dir);
 		const run = (output: string) =>
@@ -56,7 +56,7 @@ describe('declarationsResolve', () => {
 	test('fails when tsc did not run, with no diagnostic to read', async () => {
 		const dir = await mkdtemp(join(tmpdir(), 'nxgt-http-nodenext-'));
 		dirs.push(dir);
-		const pkgs = [{ name: '@nxgt/httpyz', subpaths: ['@nxgt/httpyz'] }];
+		const pkgs = [{ name: '@softistx/httpyz', subpaths: ['@softistx/httpyz'] }];
 		const ok = await declarationsResolve(dir, pkgs, async () => ({
 			exitCode: 1,
 			output: 'error: could not find tsc',

@@ -1,5 +1,5 @@
 /**
- * The emitter `@nxgt/typespec`: `@typespec/openapi3`, with its options,
+ * The emitter `@softistx/typespec`: `@typespec/openapi3`, with its options,
  * checked by its own schema, and its files, and each `POST` marked
  * `@queryMethod` a real `QUERY` in an OpenAPI 3.2 document
  * (`query-operations.ts`), and what `@sharedResponse`, `@sharedHeader` and

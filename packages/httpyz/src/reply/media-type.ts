@@ -6,7 +6,7 @@ export type MediaKind = 'json' | 'form' | 'text' | 'binary';
 export const mediaType = (header: string): string =>
 	(header.split(';')[0] ?? '').trim().toLowerCase();
 
-/** How a media type is read, as `@nxgt/openapi-codegen` classifies it. */
+/** How a media type is read, as `@softistx/openapi-codegen` classifies it. */
 export function mediaKind(type: string): MediaKind {
 	if (
 		type === 'application/json' ||

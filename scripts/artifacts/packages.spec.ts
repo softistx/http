@@ -4,11 +4,11 @@ import { subpathsOf } from './packages';
 describe('subpathsOf', () => {
 	test('names every exported subpath, and not package.json', () => {
 		expect(
-			subpathsOf('@nxgt/httpyz', {
+			subpathsOf('@softistx/httpyz', {
 				'.': {},
 				'./integration': {},
 				'./package.json': './package.json',
 			}),
-		).toEqual(['@nxgt/httpyz', '@nxgt/httpyz/integration']);
+		).toEqual(['@softistx/httpyz', '@softistx/httpyz/integration']);
 	});
 });

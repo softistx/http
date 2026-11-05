@@ -12,7 +12,7 @@ import {
 	UndeclaredStatusError,
 	unwrap,
 	ValidationError,
-} from '@nxgt/httpyz';
+} from '@softistx/httpyz';
 import { Hono } from 'hono';
 import { createRoutes } from '../../test/generated/hono';
 import { operations } from '../../test/generated/operations';

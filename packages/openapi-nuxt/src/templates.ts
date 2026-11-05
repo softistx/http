@@ -50,8 +50,8 @@ export const clientTemplate = (input: {
 		input.baseUrl === undefined
 			? ''
 			: `\n\t\t\tbaseUrl: ${quote(input.baseUrl)},`;
-	return `import { createHttpClient } from '@nxgt/httpyz';
-import { createOpenApiClient } from '@nxgt/openapi-httpyz';
+	return `import { createHttpClient } from '@softistx/httpyz';
+import { createOpenApiClient } from '@softistx/openapi-httpyz';
 import { apiHttpOptions, type RequestEventLike } from ${quote(input.runtime)};
 import { operations } from ${quote(importPath(input.operations))};
 
@@ -78,7 +78,7 @@ export const pluginTemplate = (
 import { createApi } from ${quote(importPath(client))};
 
 export default defineNuxtPlugin({
-	name: '@nxgt/openapi-nuxt',
+	name: '@softistx/openapi-nuxt',
 	setup: () => ({
 		provide: {
 			api: createApi(import.meta.server ? useRequestEvent() : undefined),
@@ -104,7 +104,7 @@ import {
 } from ${quote(query)};
 
 export default defineNuxtPlugin({
-	name: '@nxgt/openapi-nuxt:query',
+	name: '@softistx/openapi-nuxt:query',
 	setup(nuxtApp) {
 		const queryClient = new QueryClient({
 			defaultOptions: { queries: { staleTime: ${options.staleTime} } },

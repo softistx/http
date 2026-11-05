@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'bun:test';
 import { readFile } from 'node:fs/promises';
-import { generateFiles } from '@nxgt/openapi-codegen';
+import { generateFiles } from '@softistx/openapi-codegen';
 import { CASES, emitted, spec, versionsOf } from '../test/generate';
 
 describe.each([...CASES])('the %s fixture', (name) => {

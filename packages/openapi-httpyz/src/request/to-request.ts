@@ -1,17 +1,17 @@
 /**
  * An operation's input as a call of the core client, written the way
- * `@nxgt/openapi-hono` reads it back: a query list as a repeated key,
+ * `@softistx/openapi-hono` reads it back: a query list as a repeated key,
  * or joined with commas when the spec says `explode: false`; a header list
  * joined with commas; the body as the media type the spec declares for its
  * kind.
  */
-import type { BodyInput } from '@nxgt/httpyz';
+import type { BodyInput } from '@softistx/httpyz';
 import {
 	absent,
 	text,
 	toFormData,
 	toSearchParams,
-} from '@nxgt/httpyz/integration';
+} from '@softistx/httpyz/integration';
 import type {
 	RuntimeMedia,
 	RuntimeOperation,

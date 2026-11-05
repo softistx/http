@@ -13,14 +13,14 @@ Run `tsp init` with the template, in an empty directory:
 
 ```sh
 mkdir petstore && cd petstore
-npx --package=@typespec/compiler tsp init https://unpkg.com/@nxgt/typespec/templates/scaffolding.json
+npx --package=@typespec/compiler tsp init https://unpkg.com/@softistx/typespec/templates/scaffolding.json
 ```
 
 `tsp init` asks for the template, the project's name and the emitters. To
 answer them on the command line instead:
 
 ```sh
-npx --package=@typespec/compiler tsp init https://unpkg.com/@nxgt/typespec/templates/scaffolding.json \
+npx --package=@typespec/compiler tsp init https://unpkg.com/@softistx/typespec/templates/scaffolding.json \
   --template nxgt -y --project-name petstore
 ```
 
@@ -37,16 +37,16 @@ network, fails before anything is written
 
 | File | What it holds |
 | --- | --- |
-| `package.json` | the compiler, `@typespec/http`, `@typespec/openapi`, `@typespec/openapi3`, `@nxgt/typespec` and `@nxgt/openapi-codegen`, at their latest versions |
-| `tspconfig.yaml` | the linter's recommended rules, and OpenAPI 3.1 written to `openapi/openapi.yaml` by the emitter `@nxgt/typespec` |
+| `package.json` | the compiler, `@typespec/http`, `@typespec/openapi`, `@typespec/openapi3`, `@softistx/typespec` and `@softistx/openapi-codegen`, at their latest versions |
+| `tspconfig.yaml` | the linter's recommended rules, and OpenAPI 3.1 written to `openapi/openapi.yaml` by the emitter `@softistx/typespec` |
 | `main.tsp` | the service, marked with `@operationIds`, and a `Users` resource |
 | `openapi-codegen.config.ts` | the generator's input and output, with the Hono routes on |
 | `README.md` | the commands below, and the scripts to add |
 | `.gitignore` | `node_modules/`, and TypeSpec's default output |
 
 `tspconfig.yaml` turns the linter on and emits OpenAPI 3.1 with
-`@nxgt/typespec`, which runs `@typespec/openapi3` and reads the same options.
-`@nxgt/openapi-codegen` reads 3.1 (it refuses 3.0, the default of
+`@softistx/typespec`, which runs `@typespec/openapi3` and reads the same options.
+`@softistx/openapi-codegen` reads 3.1 (it refuses 3.0, the default of
 `@typespec/openapi3`). The template has no `@queryMethod`; using one requires
 `openapi-versions: ["3.2.0"]`, as 3.1 is an error beside it
 ([The emitter](emitter.md)):
@@ -55,11 +55,11 @@ network, fails before anything is written
 # tspconfig.yaml
 linter:
   extends:
-    - "@nxgt/typespec/recommended"
+    - "@softistx/typespec/recommended"
 emit:
-  - "@nxgt/typespec"
+  - "@softistx/typespec"
 options:
-  "@nxgt/typespec":
+  "@softistx/typespec":
     emitter-output-dir: "{project-root}/openapi"
     openapi-versions:
       - 3.1.0
@@ -127,7 +127,7 @@ changes some of it with a merge patch (`PatchRequest`); see
 
 ```ts
 // openapi-codegen.config.ts
-import { defineConfig } from '@nxgt/openapi-codegen';
+import { defineConfig } from '@softistx/openapi-codegen';
 
 export default defineConfig({
 	input: 'openapi/openapi.yaml',
@@ -177,12 +177,12 @@ of date: run it in CI.
 ## Serve it
 
 The generated `hono.ts` binds the routes to the spec through
-[`@nxgt/openapi-hono`](https://www.npmjs.com/package/@nxgt/openapi-hono).
+[`@softistx/openapi-hono`](../../../openapi-hono/README.md).
 Install it, Hono, and zod, which the generated validators import, with the
 package manager `tsp init` used:
 
 ```sh
-npm install @nxgt/openapi-hono hono zod
+npm install @softistx/openapi-hono hono zod
 ```
 
 Then register a handler per operation. Each one reads its validated input,
@@ -225,7 +225,7 @@ type, as `NotFoundBody` above: an object literal passed straight to
 turn optional, and the handler fails with `TS2769: No overload matches this
 call`. A `418`,
 or a 404 without `timestamp`, does not compile either. More on the routes in the
-[`@nxgt/openapi-hono` README](https://www.npmjs.com/package/@nxgt/openapi-hono),
+[`@softistx/openapi-hono` README](../../../openapi-hono/README.md),
 and on serving a page in [Pagination](pagination.md#serving-it).
 
 ## Rename the resource

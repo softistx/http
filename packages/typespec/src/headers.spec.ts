@@ -1,6 +1,6 @@
 /**
  * The headers of `lib/headers.tsp`, on the blog fixture's post creation,
- * served by `@nxgt/openapi-hono` with its checks on: the `Idempotency-Key`
+ * served by `@softistx/openapi-hono` with its checks on: the `Idempotency-Key`
  * arrives checked, and the replies carry `Idempotent-Replayed`, the
  * `RateLimit-*` headers and `Retry-After` as the spec declares them.
  */

@@ -1,6 +1,6 @@
 // Actors<integer>, for a table whose actors are actors('integer').
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

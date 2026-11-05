@@ -1,7 +1,7 @@
 // One name in two interfaces, in two namespaces: the namespace is not part
 // of the id, so both would be listPets.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

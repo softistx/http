@@ -137,7 +137,7 @@ describe('the validationErrors option', () => {
 		return files.find((file) => file.path.endsWith('/types.ts'))?.content;
 	};
 
-	it("declares @nxgt/openapi-hono's body, alxia's with alxia alone, and either with both", async () => {
+	it("declares @softistx/openapi-hono's body, alxia's with alxia alone, and either with both", async () => {
 		const body = async (options: object) => {
 			const { files } = await generateFiles(
 				{ input: FILE, output: '/out', ...options },

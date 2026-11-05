@@ -1,5 +1,5 @@
 /**
- * `@nxgt/openapi-nuxt/hono`: the Hono app the module serves, its `env`
+ * `@softistx/openapi-nuxt/hono`: the Hono app the module serves, its `env`
  * holding the request's h3 event. The module auto-imports `createHonoApp` in
  * the server's files.
  */

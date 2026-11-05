@@ -1,15 +1,15 @@
 /**
  * `createOpenApiQueries`: TanStack Query options for the operations of a
- * client bound to a generated spec by `@nxgt/openapi-httpyz`. It imports that
+ * client bound to a generated spec by `@softistx/openapi-httpyz`. It imports that
  * package's types only: the calls are the bound client's own.
  */
-import { type Method, ok } from '@nxgt/httpyz';
+import { type Method, ok } from '@softistx/httpyz';
 import type {
 	OpenApiClient,
 	OperationInit,
 	OperationsShape,
 	RuntimeOperation,
-} from '@nxgt/openapi-httpyz';
+} from '@softistx/openapi-httpyz';
 import { joined, keyOf, paged } from '../key/key';
 import type { KeyInput, Paging, QueriesOptions } from '../queries/types';
 import type { MutationInit, OpenApiQueries } from './types';

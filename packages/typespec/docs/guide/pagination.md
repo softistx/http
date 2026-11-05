@@ -13,7 +13,7 @@ Two ways to list a collection a page at a time, with the query and the page
 
 ```tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;
@@ -31,7 +31,7 @@ interface Posts {
 - `page`: 1-based, 1 when absent;
 - `pageSize`: 20 when absent.
 
-Both must be integers of at least 1, or `@nxgt/openapi-hono` answers its
+Both must be integers of at least 1, or `@softistx/openapi-hono` answers its
 400. `Page<Post>` is the schema `PostPage`:
 
 ```json

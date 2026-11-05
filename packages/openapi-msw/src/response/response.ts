@@ -3,9 +3,13 @@
  * written as its media type carries it, and noted for the check against the
  * spec that follows the resolver.
  */
-import type { ValidationIssue } from '@nxgt/httpyz';
-import { check, toFormData, toSearchParams } from '@nxgt/httpyz/integration';
-import type { RuntimeMedia, RuntimeOperation } from '@nxgt/openapi-httpyz';
+import type { ValidationIssue } from '@softistx/httpyz';
+import {
+	check,
+	toFormData,
+	toSearchParams,
+} from '@softistx/httpyz/integration';
+import type { RuntimeMedia, RuntimeOperation } from '@softistx/openapi-httpyz';
 import { passthrough } from 'msw';
 import { MockReplyError } from '../errors/mock-reply-error';
 import type { ResponseOptions } from '../mock/types';

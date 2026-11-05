@@ -3,8 +3,8 @@
  * e2e spec covers them in a rendered page.
  */
 import { describe, expect, test } from 'bun:test';
-import { createHttpClient } from '@nxgt/httpyz';
-import { createOpenApiClient } from '@nxgt/openapi-httpyz';
+import { createHttpClient } from '@softistx/httpyz';
+import { createOpenApiClient } from '@softistx/openapi-httpyz';
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { createApp, effectScope, nextTick, ref } from 'vue';
 import { operations } from '../../test/generated/operations';

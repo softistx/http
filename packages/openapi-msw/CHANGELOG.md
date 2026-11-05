@@ -1,4 +1,4 @@
-# @nxgt/openapi-msw
+# @softistx/openapi-msw
 
 ## 0.2.4
 

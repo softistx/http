@@ -10,7 +10,7 @@ import {
 	UndeclaredStatusError,
 	ValidationError,
 	type ValidationIssue,
-} from '@nxgt/httpyz';
+} from '@softistx/httpyz';
 
 export type DataSourceErrorCode =
 	| 'BAD_REQUEST'

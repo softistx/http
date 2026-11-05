@@ -1,6 +1,6 @@
 /** `RESTDataSource`: typed calls, the caller's token, a shared cache, one error. */
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { cache, isAbortError } from '@nxgt/httpyz';
+import { cache, isAbortError } from '@softistx/httpyz';
 import { operations } from '../../test/generated/operations';
 import type { Bookmark, ClientOperations } from '../../test/generated/types';
 import {

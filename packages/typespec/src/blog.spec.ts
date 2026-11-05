@@ -1,6 +1,6 @@
 /**
  * The blog example, split across files: its comment routes served by
- * `@nxgt/openapi-hono` with reply checks on, from both OpenAPI versions.
+ * `@softistx/openapi-hono` with reply checks on, from both OpenAPI versions.
  */
 import { describe, expect, it } from 'bun:test';
 import { Hono } from 'hono';

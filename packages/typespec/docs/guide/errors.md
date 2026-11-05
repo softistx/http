@@ -1,6 +1,6 @@
 # Error replies
 
-`@nxgt/typespec` declares the error replies the `@nxgt/*` packages send, so a
+`@softistx/typespec` declares the error replies the `@nxgt/*` packages send, so a
 spec names them instead of describing them again.
 
 ## A whole spec
@@ -8,9 +8,9 @@ spec names them instead of describing them again.
 ```yaml
 # api/tspconfig.yaml
 emit:
-  - '@nxgt/typespec'
+  - '@softistx/typespec'
 options:
-  '@nxgt/typespec':
+  '@softistx/typespec':
     openapi-versions: ['3.1.0']
     emitter-output-dir: '{project-root}/../openapi'
     output-file: openapi.yaml
@@ -38,7 +38,7 @@ namespace Blog;
 ```tsp
 // api/posts.tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;
@@ -60,7 +60,7 @@ interface Posts {
 
 ```ts
 // openapi-codegen.config.ts
-import { defineConfig } from '@nxgt/openapi-codegen';
+import { defineConfig } from '@softistx/openapi-codegen';
 
 export default defineConfig({
 	input: 'openapi/openapi.yaml',
@@ -75,11 +75,11 @@ bunx --no-install tsp compile api && bunx nxgt-openapi generate
 
 A Hono handler then answers the 404 with the generated type. The generated
 `hono.ts` imports
-[`@nxgt/openapi-hono`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/README.md),
+[`@softistx/openapi-hono`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/README.md),
 and its validators `zod`: install them with `hono`.
 
 ```sh
-bun add @nxgt/openapi-hono hono zod
+bun add @softistx/openapi-hono hono zod
 ```
 
 
@@ -102,7 +102,7 @@ createRoutes(app).get('/posts/{postId}', (c) => {
 ## The envelope
 
 Every error body is `ErrorBody<Status>`, the envelope of
-`@nxgt/openapi-hono`'s own replies, which a handler answers with too:
+`@softistx/openapi-hono`'s own replies, which a handler answers with too:
 
 ```tsp
 model ErrorBody<Status extends integer> {
@@ -125,7 +125,7 @@ export interface NotFoundBody {
 
 ## The 400
 
-`@nxgt/openapi-hono` refuses a request its validators reject with a 400 that
+`@softistx/openapi-hono` refuses a request its validators reject with a 400 that
 lists every value refused:
 
 ```json
@@ -158,15 +158,15 @@ its own way, through `onValidationError`, turns that off with the generator's
 | Response | Status | Body | Sent when |
 | --- | --- | --- | --- |
 | `BadRequest` | 400 | `BadRequestBody` | the validators or a handler refuse the request |
-| `Unauthorized` | 401 | `UnauthorizedBody` | no credentials, or invalid ones; a `@nxgt/janus-hono` guard sends `AuthenticationRequired` instead ([Authentication](auth.md)) |
-| `Forbidden` | 403 | `ForbiddenBody` | authenticated, but not allowed; a `@nxgt/janus-hono` guard sends `AccessDenied` instead, and `janusErrors()` its own `{ code }` body ([Authentication](auth.md)) |
+| `Unauthorized` | 401 | `UnauthorizedBody` | no credentials, or invalid ones; a `@softistx/janus-hono` guard sends `AuthenticationRequired` instead ([Authentication](auth.md)) |
+| `Forbidden` | 403 | `ForbiddenBody` | authenticated, but not allowed; a `@softistx/janus-hono` guard sends `AccessDenied` instead, and `janusErrors()` its own `{ code }` body ([Authentication](auth.md)) |
 | `NotFound` | 404 | `NotFoundBody` | nothing is there |
 | `Conflict` | 409 | `ConflictBody` | the request conflicts with the resource's state, such as a stale `version` |
 | `IdempotencyInProgress` | 409 | `ConflictBody` | the first request with this `Idempotency-Key` still runs; with the `RateLimit-*` headers and `Retry-After` ([Headers](headers.md)) |
 | `UnprocessableEntity` | 422 | `UnprocessableEntityBody` | well-formed, but not something the server can act on |
 | `IdempotencyKeyReused` | 422 | `UnprocessableEntityBody` | an `Idempotency-Key` sent again with another body; with the `RateLimit-*` headers ([Headers](headers.md)) |
 | `TooManyRequests` | 429 | `TooManyRequestsBody` | too many requests; with the `RateLimit-*` headers and `Retry-After` ([Headers](headers.md)) |
-| `InternalServerError` | 500 | `InternalServerErrorBody` | the server failed; with `validateResponses`, `@nxgt/openapi-hono` sends it with `errors.response-validation-failed` when a reply breaks the spec |
+| `InternalServerError` | 500 | `InternalServerErrorBody` | the server failed; with `validateResponses`, `@softistx/openapi-hono` sends it with `errors.response-validation-failed` when a reply breaks the spec |
 | `ErrorResponse<Status>` | any | `ErrorBody<Status>` | any other status |
 
 Name them in an operation's return type, beside the success:
@@ -191,7 +191,7 @@ for them:
 
 ```tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;
@@ -235,7 +235,7 @@ warns too: declare the responses one by one there
 ([Headers](headers.md), [troubleshooting](../troubleshooting.md)).
 
 `AuthErrors` carries the envelope, for a handler's own refusal. A route
-whose guard answers the 401 and 403 without a body, as `@nxgt/janus-hono`'s
+whose guard answers the 401 and 403 without a body, as `@softistx/janus-hono`'s
 do, declares `AuthenticationRequired | AccessDenied` instead
 ([Authentication](auth.md)). The two in one operation are an error,
 `duplicate-status-reply`.
@@ -286,7 +286,7 @@ An extension member goes in a model that extends `Problem`:
 
 ```tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

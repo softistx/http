@@ -42,7 +42,7 @@ export function expr(ctx: EmitContext, node: SchemaNode, scope: Scope): string {
 	return node.nullable ? `${text}.nullable()` : text;
 }
 
-/** Whether the printed node calls `z`: a reference, or a bare `@nxgt/zod` schema, does not. */
+/** Whether the printed node calls `z`: a reference, or a bare `@softistx/zod` schema, does not. */
 const callsZ = (ctx: EmitContext, node: SchemaNode, scope: Scope): boolean =>
 	node.kind === 'ref'
 		? !(scope.lazy || scope.declared.has(node.target))

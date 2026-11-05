@@ -10,14 +10,14 @@ TypeSpec's templates name what they emit from the model: `Create<Post>` is
 the component `CreatePost` and `MergePatchUpdate<Post>` is
 `PostMergePatchUpdate`. Two conventions in one spec, and a type in the
 generated client that reads unlike the rest. The aliases give each body the
-name `<Verb><Model>Request`, and `@nxgt/openapi-codegen` generates the types
+name `<Verb><Model>Request`, and `@softistx/openapi-codegen` generates the types
 and the Zod schemas under it.
 
 ## The smallest example
 
 ```tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

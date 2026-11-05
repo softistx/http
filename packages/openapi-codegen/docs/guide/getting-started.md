@@ -4,11 +4,11 @@
 
 ```sh
 bun add zod
-bun add -d @nxgt/openapi-codegen
+bun add -d @softistx/openapi-codegen
 ```
 
 The generated validators import `zod` 4.5.4 or later at runtime (4.6.5 with
-[`scalars: 'exact'`](options.md#scalars), which also imports `@nxgt/zod`).
+[`scalars: 'exact'`](options.md#scalars), which also imports `@softistx/zod`).
 The generator itself runs on Bun; the code it generates runs anywhere.
 
 ## Generate
@@ -17,7 +17,7 @@ With a config file and the `nxgt-openapi` command:
 
 ```ts
 // openapi-codegen.config.ts
-import { defineConfig } from '@nxgt/openapi-codegen';
+import { defineConfig } from '@softistx/openapi-codegen';
 
 export default defineConfig({
 	input: 'openapi/openapi.yaml',
@@ -34,7 +34,7 @@ of your own:
 
 ```ts
 // scripts/generate-api.ts
-import { generate } from '@nxgt/openapi-codegen';
+import { generate } from '@softistx/openapi-codegen';
 
 const { written, warnings } = await generate({
 	input: 'openapi/openapi.yaml',
@@ -70,10 +70,10 @@ fifth with the [`hono`](options.md#hono) option, and `alxia.ts` with the
 | File | Holds | Imports |
 | --- | --- | --- |
 | `types.ts` | a type per schema, an `as const` object per named enum, and the `Operations` map with its indexes | nothing |
-| `zod.ts` | a `z<Name>` validator per schema | `zod`, and `@nxgt/zod` with `scalars: 'exact'`; from `types.ts`, the enum objects and, when a schema is recursive, its types |
-| `operations.ts` | every operation as data, with its parameter and form validators | `zod`, `zod.ts`, and `@nxgt/zod` for a scalar written inline with `scalars: 'exact'`, types from `types.ts` |
+| `zod.ts` | a `z<Name>` validator per schema | `zod`, and `@softistx/zod` with `scalars: 'exact'`; from `types.ts`, the enum objects and, when a schema is recursive, its types |
+| `operations.ts` | every operation as data, with its parameter and form validators | `zod`, `zod.ts`, and `@softistx/zod` for a scalar written inline with `scalars: 'exact'`, types from `types.ts` |
 | `paths.ts` | `paths`, `operations` and `components`, as openapi-typescript prints them | types from `types.ts` |
-| `hono.ts` | `Replies`, `createRoutes` and `createApi`, bound to the spec | `hono` types, `@nxgt/openapi-hono`, `operations.ts`, types from `types.ts` |
+| `hono.ts` | `Replies`, `createRoutes` and `createApi`, bound to the spec | `hono` types, `@softistx/openapi-hono`, `operations.ts`, types from `types.ts` |
 | `alxia.ts` | each operation as the data an alxia app's `app.route(operation, ...middlewares, handler)` takes, and `operations` | `zod`, `zod.ts`; `eventStream` from `@alxia/core` for a reply of server-sent events |
 
 A file whose content would not change is not rewritten, so a file watcher
@@ -101,7 +101,7 @@ bunx nxgt-openapi generate --check
 It writes nothing, lists what is missing or stale, and exits 1. From code:
 
 ```ts
-import { generate } from '@nxgt/openapi-codegen';
+import { generate } from '@softistx/openapi-codegen';
 
 const { drifted } = await generate({
 	input: 'openapi/openapi.yaml',
@@ -138,7 +138,7 @@ still reveal schema errors that it hid. [Diagnostics](diagnostics.md)
 explains every code.
 
 ```ts
-import { CodegenError, generate } from '@nxgt/openapi-codegen';
+import { CodegenError, generate } from '@softistx/openapi-codegen';
 
 try {
 	await generate({ input: 'openapi/openapi.yaml', output: 'src/generated' });

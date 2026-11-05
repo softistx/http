@@ -14,7 +14,7 @@ import type {
 	StandardSchemaV1,
 	Stream,
 	WithResponse,
-} from '@nxgt/httpyz';
+} from '@softistx/httpyz';
 
 /** What the binding reads of an entry of the generated `ClientOperations`. */
 export interface ClientOperation {
@@ -254,7 +254,7 @@ export interface ClientMembers<
 	use(...middlewares: Middleware[]): this;
 	/**
 	 * The generated `operations` the client was bound to: for a package built
-	 * over it, such as `@nxgt/httpyz-query/openapi`, which reads the spec as
+	 * over it, such as `@softistx/httpyz-query/openapi`, which reads the spec as
 	 * the client does.
 	 */
 	readonly operations: OperationTable<Ops>;
@@ -264,7 +264,7 @@ export interface ClientMembers<
  * A method per HTTP method the spec has an operation for, which calls the
  * operation at a path: `api.get('/employees/{id}', { param: { id } })`. For
  * a package that offers them on an object of its own, as
- * `@nxgt/datasource-rest` does.
+ * `@softistx/datasource-rest` does.
  */
 export type PathMethods<
 	Ops extends OperationsShape<Ops>,

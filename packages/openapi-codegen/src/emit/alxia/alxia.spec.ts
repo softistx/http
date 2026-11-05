@@ -527,7 +527,7 @@ describe('alxia.ts', () => {
 		expect(code).toContain('\t\t\t200: z.string(),\n\t\t\t201: z.unknown(),');
 	});
 
-	it('imports z only when a schema calls it: a reference or a bare @nxgt/zod schema does not', async () => {
+	it('imports z only when a schema calls it: a reference or a bare @softistx/zod schema does not', async () => {
 		const pet = { type: 'object', properties: { name: { type: 'string' } } };
 		const email = { type: 'string', 'x-nxgt-scalar': 'EmailAddress' };
 		const spec = doc(

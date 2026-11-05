@@ -1,6 +1,6 @@
 /**
  * Why `routes` cannot register an operation on Hono, if it cannot: the
- * generator warns. A deliberate copy of `@nxgt/openapi-hono`'s
+ * generator warns. A deliberate copy of `@softistx/openapi-hono`'s
  * `src/routable.ts`, whose runtime refuses the same route: importing it would
  * make the runtime a dependency of the generator. Change both together.
  */

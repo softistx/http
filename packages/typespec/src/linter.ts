@@ -5,7 +5,7 @@
  * ```yaml
  * linter:
  *   extends:
- *     - "@nxgt/typespec/recommended"
+ *     - "@softistx/typespec/recommended"
  * ```
  */
 import { defineLinter } from '@typespec/compiler';
@@ -20,7 +20,7 @@ export const $linter = defineLinter({
 	ruleSets: {
 		recommended: {
 			enable: Object.fromEntries(
-				rules.map(({ name }) => [`@nxgt/typespec/${name}`, true]),
+				rules.map(({ name }) => [`@softistx/typespec/${name}`, true]),
 			),
 		},
 	},

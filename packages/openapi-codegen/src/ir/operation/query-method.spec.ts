@@ -1,5 +1,5 @@
 /**
- * `x-nxgt-method: query`, as `@nxgt/typespec`'s `@queryMethod` writes it: a
+ * `x-nxgt-method: query`, as `@softistx/typespec`'s `@queryMethod` writes it: a
  * `POST` that is a `QUERY` is marked in the operations table and its JSDoc;
  * the extension anywhere else is ignored with a warning.
  */

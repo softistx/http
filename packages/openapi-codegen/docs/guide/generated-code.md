@@ -124,10 +124,10 @@ export const zEmployee: z.ZodType<Employee, Employee> = zNewEmployee.extend({
   [`unknownKeys`](options.md#unknownkeys) says otherwise.
 - **Defaults are filled in**, a fresh object or array on every parse.
 - **With [`scalars: 'exact'`](options.md#scalars)**, `zod.ts` also imports,
-  by name, the schemas of `@nxgt/zod` that a scalar uses
-  (`import { ibanSchema } from '@nxgt/zod'`), as `zIBAN` is
+  by name, the schemas of `@softistx/zod` that a scalar uses
+  (`import { ibanSchema } from '@softistx/zod'`), as `zIBAN` is
   `ibanSchema.check(…)`. `operations.ts` and `alxia.ts` refer to `zIBAN` and
-  `zPort`; they import `@nxgt/zod` themselves only for a scalar written inline
+  `zPort`; they import `@softistx/zod` themselves only for a scalar written inline
   in a parameter or a body rather than as a named schema. Nothing else
   changes.
 
@@ -211,8 +211,8 @@ type Updated = Operations[Id]['responses'][200]['application/json']; // Employee
 ## The `ClientOperations` map
 
 `types.ts` describes each operation a second time, as a client calls it.
-This is the map [`@nxgt/openapi-httpyz`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-httpyz/README.md)
-reads, to type a client over `@nxgt/httpyz`:
+This is the map [`@softistx/openapi-httpyz`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-httpyz/README.md)
+reads, to type a client over `@softistx/httpyz`:
 
 ```ts
 export interface ClientOperations {
@@ -325,7 +325,7 @@ The table is typed
 `{ readonly [K in keyof Operations]: OperationSpec<ClientOperations[K]> }`:
 this keeps it cheap for TypeScript on large specs, and the precise types are
 in `Operations`. The type argument carries each operation's client types, so
-`createOpenApiClient(http, operations)` from `@nxgt/openapi-httpyz` needs no
+`createOpenApiClient(http, operations)` from `@softistx/openapi-httpyz` needs no
 other import.
 
 Parameters arrive as text, so their validators read them strictly:
@@ -423,7 +423,7 @@ Written with the [`hono` option](options.md#hono) only. It holds:
   [stream](#streams): its handler writes each item, typed by the
   `operationId`.
 
-They are bound to the runtime in `@nxgt/openapi-hono`. [Typed Hono routes](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/docs/guide.md)
+They are bound to the runtime in `@softistx/openapi-hono`. [Typed Hono routes](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/docs/guide.md)
 covers how to use them.
 
 ```ts

@@ -15,7 +15,7 @@ import type {
 	RequestOptions,
 	Responses,
 	Success,
-} from '@nxgt/httpyz';
+} from '@softistx/httpyz';
 import type {
 	DataTag,
 	GetNextPageParamFunction,
