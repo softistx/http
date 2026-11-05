@@ -28,11 +28,15 @@ jobs:
     # The runner comes from the org variable CI_RUNNER_LIBS, JSON: a string or a
     # label array; ubuntu-latest when unset.
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
-    # Measured on the 44 runs up to 2026-09-27: under a minute and a half.
+    # Measured on the 44 runs up to 2026-09-27: under a minute and a half; the
+    # publish also runs `verify:artifacts`, which took 24 s on the laptop
+    # (2026-11-05) but installs every packed tarball from the registry, so a
+    # cold run on the vps runner is raised to 20 minutes (alxia's release was
+    # cut at 10).
     # Generous on purpose: a publish killed half-way is worse than one waited
     # on, and the concurrency group above never cancels one under way — this
     # only stops a run that has hung.
-    timeout-minutes: 10
+    timeout-minutes: 20
     outputs:
       published: ${{ steps.changesets.outputs.published }}
       published-packages: ${{ steps.changesets.outputs.published-packages }}

@@ -254,6 +254,41 @@ Rules carried over from nxgt-core, each learned from a shipped defect:
   nxgt-zod#6), copied as they are; `nodenext.ts` is this repository's own and
   can be proposed to the others. Hand-written `.d.ts` files are copied
   untouched, so none may import a sibling without its extension.
+- **CI stays light** (owner, 2026-11-05): a pull request runs ONE job, `CI`
+  (`ci.yml`): Biome, build (every package, a few seconds), the selection,
+  type checking, tests and `verify:artifacts`, then the changeset check. The
+  selection is `scripts/affected.ts --since=origin/<base>` (spec beside it,
+  base passed through `env`, never `${{ }}` inside a `run`; same design as
+  nxgt-data's and nxgt-janus#387, without servers or examples, which this
+  repository has none of): the packages holding a changed file, plus every
+  package that needs one of them, transitively. A file outside `packages/`
+  that can change any result (`bun.lock`, root manifests, tsconfigs,
+  `biome.json`, `build.ts`, `bunfig.toml`, `.github/`, `scripts/`), or a path
+  under `packages/` no package owns, selects every package; docs, changesets
+  and root notes select none. Type checking and tests run the selected
+  packages only, in the order `waves()` gives, then `bun test ./scripts/`.
+  `verify:artifacts` runs in the job whenever a package is selected, and again
+  before every publish (`changeset:publish`). The job's name stays `CI`
+  (branch protection). No `push` trigger: CI runs on pull requests only.
+  Measured on the laptop (2026-11-05, load 5): Biome 0.1 s, build 3 s,
+  typecheck 18 s, every package's tests about 19 s one after the other,
+  `verify:artifacts` 24 s: about a minute for the worst case. (On macOS
+  `@softistx/openapi-codegen`'s "prints each warning on stderr" spec fails
+  because `/tmp` is a symlink there; it passes on Linux, which CI is.)
+  **`nightly.yml`** (07:23 UTC on `develop`, plus `workflow_dispatch`) takes
+  what the pull request no longer runs: `Full` (every package's tests,
+  `verify:artifacts`) and `Newest peers`. It has `permissions: contents:
+  read`, and an `Alert` job that opens or updates one "Nightly run failed"
+  issue on a scheduled red run and closes it on the next green one. **`Full`
+  is the job that warms develop's Bun cache for the pull requests** (nothing
+  runs on a push to `develop`, and a cache a pull request writes is scoped to
+  its own `refs/pull/<N>/merge`; the key is `bun.lock`'s hash,
+  `.github/actions/setup`). It is the only job that saves, and it runs no peer
+  matrix, so a red `Newest peers` never keeps the cache from being saved.
+  `Newest peers` installs outside the lock, so it only restores
+  (`save-cache: 'false'`). A red nightly run is read, not required. A
+  lock-bump or peer-range change that needs the matrix before its merge runs
+  it on the branch: `gh workflow run nightly.yml --ref <branch>`.
 - **Build before typecheck and tests.** `exports` points at `dist/`, so on a
   clean checkout `@softistx/httpyz` resolves to nothing for the binding. CI builds
   first. `bun run build`, `typecheck` and `test` run the packages through
@@ -264,9 +299,9 @@ Rules carried over from nxgt-core, each learned from a shipped defect:
   and the generator, then `@softistx/openapi-hono`, then `@softistx/openapi-httpyz`
   and `@softistx/typespec`, then `@softistx/datasource-rest`, `@softistx/httpyz-query`
   and `@softistx/openapi-msw`, then `@softistx/openapi-nuxt`.
-- **CI's "Newest peers" job tests the newest end of every peer range**, as
-  of the day it runs. It comes from alxia, not from a defect here. The CI
-  job runs the lockfile: whatever each package's devDependency range, a
+- **The nightly "Newest peers" job tests the newest end of every peer range**, as
+  of the day it runs. It comes from alxia, not from a defect here. The pull
+  request job runs the lockfile: whatever each package's devDependency range, a
   caret here, resolved to at the last install, which grows older with the
   lockfile. No job tests the lower bound of a peer range — `msw` 2.0.0,
   `nuxt` 4.0.0, `hono` 4.0.0 for `@softistx/openapi-nuxt`, TanStack Query
@@ -314,16 +349,16 @@ Rules carried over from nxgt-core, each learned from a shipped defect:
   into dots, and `noBannedTypes` up to an error; the `{}` that mean "adds no
   field", in `@softistx/openapi-msw`'s `mock/types.ts` and as the default `Env`
   of `@softistx/openapi-nuxt`'s `createHonoApp`, carry their own `biome-ignore`.
-- **Every job has a `timeout-minutes`**, sized from the runs measured up to
-  2026-09-27: 8 for CI, whose job took 1 to 2 minutes, and 10 for the
-  release, which took under a minute and a half — generous, since a publish
-  killed half-way is worse than one waited on. Past it a run is hung, and the
-  six-hour default holds the runner for nothing. The "Newest peers" job has
-  8 too, CI's, since it repeats CI after an install without a lockfile; it
-  is not measured yet. `ci.yml` has nxgt-janus's
-  `concurrency` group: a pull request's new push cancels its run in progress,
-  and a push to `develop`, were CI ever to run on one, never would. The
-  release keeps its own group, which never cancels a run under way.
+- **Every job has a `timeout-minutes`**, sized well above the slowest run
+  measured: 15 for CI (the worst case, every package, is about a minute on the
+  laptop; the CPU-capped vps runner can take 2.5 times that, plus the install),
+  20 for the nightly jobs and for the release (which also runs
+  `verify:artifacts`, installing every packed tarball from the registry cold;
+  it was 10 until alxia's release was cut at that limit), 5 for the weekly
+  `nxgt versions` job, as nxgt-janus's. Past it a run is hung, and the
+  six-hour default holds the runner for nothing. `ci.yml` has a
+  `concurrency` group: a pull request's new push cancels its run in progress.
+  The release keeps its own group, which never cancels a run under way.
 - **An asset ships only if it is outside `dist`.** The codegen docs are in
   `files` for that reason.
 
