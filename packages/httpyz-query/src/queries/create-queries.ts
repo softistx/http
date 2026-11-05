@@ -3,7 +3,7 @@
  * `createHttpClient`. It adds no runtime of TanStack's: each function returns
  * a plain object, whose `queryFn` sends the call with the query's `signal`.
  */
-import { type HttpClient, type Method, ok } from '@nxgt/httpyz';
+import { type HttpClient, type Method, ok } from '@softistx/httpyz';
 import { joined, keyOf, paged } from '../key/key';
 import type { HttpQueries, KeyInput, Paging, QueriesOptions } from './types';
 

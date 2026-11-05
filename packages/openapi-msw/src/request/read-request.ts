@@ -1,13 +1,13 @@
 /**
- * A request read as `@nxgt/openapi-hono` reads it, with the validators of the
+ * A request read as `@softistx/openapi-hono` reads it, with the validators of the
  * same generated table: each parameter as the text it travels as, a query list
  * as every value, the JSON as it parses, a form as its fields. The issues are
  * the server's, in its order, so a mock refuses what the server would, with
  * the same 400.
  */
-import type { StandardSchemaV1, ValidationIssue } from '@nxgt/httpyz';
-import { check } from '@nxgt/httpyz/integration';
-import type { RuntimeMedia, RuntimeOperation } from '@nxgt/openapi-httpyz';
+import type { StandardSchemaV1, ValidationIssue } from '@softistx/httpyz';
+import { check } from '@softistx/httpyz/integration';
+import type { RuntimeMedia, RuntimeOperation } from '@softistx/openapi-httpyz';
 
 type Target = ValidationIssue['target'];
 

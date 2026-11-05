@@ -11,12 +11,12 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { generate } from '@nxgt/openapi-codegen';
+import { generate } from '@softistx/openapi-codegen';
 import { $ } from 'bun';
 
 const TEST_DIR = fileURLToPath(new URL('./', import.meta.url));
 
-/** One per convention: each `.tsp` imports `@nxgt/typespec` as an app does. */
+/** One per convention: each `.tsp` imports `@softistx/typespec` as an app does. */
 export const CASES = [
 	'errors',
 	'blog',
@@ -46,7 +46,7 @@ export const spec = (name: string, version: string) =>
  */
 export async function compile(name: string, outputDir: string): Promise<void> {
 	const result =
-		await $`bunx --no-install tsp compile ${project(name)} --warn-as-error --option ${`@nxgt/typespec.emitter-output-dir=${outputDir}`}`
+		await $`bunx --no-install tsp compile ${project(name)} --warn-as-error --option ${`@softistx/typespec.emitter-output-dir=${outputDir}`}`
 			.cwd(project(name))
 			.quiet()
 			.nothrow();

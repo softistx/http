@@ -2,7 +2,7 @@
  * `@queryMethod`: a `POST` that is a `QUERY`, a safe request with its
  * criteria in the body. `@typespec/http` declares no `QUERY` yet, so the
  * operation is sent as a `POST` and the document marks it,
- * `x-nxgt-method: query`, for `@nxgt/openapi-codegen`.
+ * `x-nxgt-method: query`, for `@softistx/openapi-codegen`.
  */
 import type { DecoratorContext, Operation, Program } from '@typespec/compiler';
 import { setExtension } from '@typespec/openapi';
@@ -30,7 +30,7 @@ export function queryMethods(program: Program): Operation[] {
 
 /**
  * Each marked operation is a `POST`, as the emitter sends it, and is emitted
- * by `@nxgt/typespec`: `@typespec/openapi3` alone would write the `POST`.
+ * by `@softistx/typespec`: `@typespec/openapi3` alone would write the `POST`.
  */
 export function validateQueryMethods(program: Program): void {
 	eachHttpOperation(program, ({ operation, verb: method }) => {

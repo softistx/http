@@ -1,6 +1,10 @@
 /** TanStack Query options for a client's calls, run by query-core's own `QueryClient`. */
 import { describe, expect, it } from 'bun:test';
-import { createHttpClient, isAbortError, ReplyStatusError } from '@nxgt/httpyz';
+import {
+	createHttpClient,
+	isAbortError,
+	ReplyStatusError,
+} from '@softistx/httpyz';
 import {
 	isCancelledError,
 	MutationObserver,

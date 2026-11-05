@@ -55,7 +55,7 @@ export function emitOperations(ctx: EmitContext): {
 	const uses = new Set<string>();
 	/** What `expr` needs declared: the date codec. */
 	const codecs = new Set<string>();
-	/** The `@nxgt/zod` exports (and `z`) the schemas call. */
+	/** The `@softistx/zod` exports (and `z`) the schemas call. */
 	const calls = new Set<string>();
 	const declared = new Set(ctx.ir.schemas.map((schema) => schema.id));
 	const scope = (indent: string): Scope => ({

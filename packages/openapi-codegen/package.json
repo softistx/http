@@ -1,5 +1,5 @@
 {
-	"name": "@nxgt/openapi-codegen",
+	"name": "@softistx/openapi-codegen",
 	"version": "0.11.1",
 	"license": "MIT",
 	"type": "module",
@@ -29,8 +29,8 @@
 		"directory": "packages/openapi-codegen"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",
@@ -46,7 +46,7 @@
 		]
 	},
 	"devDependencies": {
-		"@nxgt/zod": "^0.1.3",
+		"@softistx/zod": "^0.3.0",
 		"@redocly/openapi-core": "^2.52.1",
 		"@types/bun": "^1.4.0",
 		"@typespec/compiler": "1.17.0",
@@ -58,13 +58,13 @@
 		"zod": "^4.5.4"
 	},
 	"peerDependencies": {
-		"@nxgt/zod": "^0.1.3",
+		"@softistx/zod": "^0.3.0",
 		"@redocly/openapi-core": "^2.52.1",
 		"typescript": "^6.0.3 || ^7.0.0",
 		"zod": "^4.5.4"
 	},
 	"peerDependenciesMeta": {
-		"@nxgt/zod": {
+		"@softistx/zod": {
 			"optional": true
 		},
 		"@redocly/openapi-core": {

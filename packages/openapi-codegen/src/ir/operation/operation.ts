@@ -69,7 +69,7 @@ export function operation(
 }
 
 /**
- * `x-nxgt-method: query`, as `@nxgt/typespec`'s `@queryMethod` writes it: a
+ * `x-nxgt-method: query`, as `@softistx/typespec`'s `@queryMethod` writes it: a
  * `POST` that is a `QUERY`. On another method, or with another value, it says
  * nothing the generator can use, and is ignored with a warning.
  */

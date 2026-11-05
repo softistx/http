@@ -3,7 +3,7 @@
  * names — in any dependency field — has run it. `bun run --filter` started
  * dependents beside their dependencies on a clean checkout, measured in
  * alxia, where this comes from: a package type-checked against a sibling with
- * no declarations yet. Here the binding builds against `@nxgt/httpyz`'s
+ * no declarations yet. Here the binding builds against `@softistx/httpyz`'s
  * declarations, and every spec that serves a fixture against the generator's
  * and the Hono runtime's.
  *

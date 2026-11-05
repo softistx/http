@@ -2,7 +2,7 @@
 /**
  * Fails fast when a package's `dist/` is older than its sources.
  *
- * The TypeSpec compiler loads `@nxgt/typespec` from `dist/`, so a checkout
+ * The TypeSpec compiler loads `@softistx/typespec` from `dist/`, so a checkout
  * pulled without a build fails dozens of specs with errors that name no
  * cause (`missing-implementation: Extern declaration must have an
  * implementation in JS file`). This check runs before those specs and says

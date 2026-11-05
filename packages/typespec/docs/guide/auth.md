@@ -1,13 +1,13 @@
 # Authentication
 
 How an operation says it needs a session, and what it answers without one,
-as [`@nxgt/janus`](https://www.npmjs.com/package/@nxgt/janus) serves it.
+as `@softistx/janus` serves it.
 
 ## Declaring it
 
 ```tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;
@@ -30,7 +30,7 @@ of them again.
 
 ## The schemes
 
-`@nxgt/janus` reads a session token from three places, in this order, and
+`@softistx/janus` reads a session token from three places, in this order, and
 takes the first it finds:
 
 | Scheme | Where the token is | Emitted as |
@@ -48,12 +48,12 @@ model AdminCookieAuth is ApiKeyAuth<ApiKeyLocation.cookie, "admin-session">;
 ```
 
 The spec lists them under `securitySchemes`, for its readers and for the
-clients generated from it. `@nxgt/openapi-codegen` does not read them:
+clients generated from it. `@softistx/openapi-codegen` does not read them:
 checking the session is the guard's work, not the validators'.
 
 ## The refusals, without a body
 
-The guards of [`@nxgt/janus-hono`](https://www.npmjs.com/package/@nxgt/janus-hono)
+The guards of `@softistx/janus-hono`
 refuse a request with a status and nothing else:
 
 | Guard | Refuses with | Declare |
@@ -76,7 +76,7 @@ createRoutes(app).delete('/posts/{postId}/comments/{commentId}', async (c) => {
 
 A handler that sends one of the guards' replies with a body does not
 type-check. With
-`validateResponses`, `@nxgt/openapi-hono` checks a reply's body only where
+`validateResponses`, `@softistx/openapi-hono` checks a reply's body only where
 the spec declares one, so it lets a body through on these at run time.
 
 The errors `janusErrors()` answers are another shape: `fresh()`'s step-up

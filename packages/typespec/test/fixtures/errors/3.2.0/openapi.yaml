@@ -100,7 +100,7 @@ paths:
                 $ref: '#/components/schemas/TooManyRequestsBody'
         '500':
           description: |-
-            The server failed. With `validateResponses`, `@nxgt/openapi-hono` answers
+            The server failed. With `validateResponses`, `@softistx/openapi-hono` answers
             it too when a reply breaks the spec, with `errors.response-validation-failed`.
           content:
             application/json:
@@ -129,7 +129,7 @@ paths:
                     type: string
                     format: date-time
                     description: When the error was answered.
-                description: The body of an error reply, as `@nxgt/openapi-hono` sends it.
+                description: The body of an error reply, as `@softistx/openapi-hono` sends it.
       requestBody:
         required: true
         content:
@@ -173,7 +173,7 @@ components:
             $ref: '#/components/schemas/ValidationIssue'
           description: Every value the validators refused, from every target at once.
       description: |-
-        The 400. `@nxgt/openapi-hono` sends it with the `issues` when its
+        The 400. `@softistx/openapi-hono` sends it with the `issues` when its
         validators refuse a request; a handler sends it without them.
     ConflictBody:
       type: object
@@ -194,7 +194,7 @@ components:
           type: string
           format: date-time
           description: When the error was answered.
-      description: The body of an error reply, as `@nxgt/openapi-hono` sends it.
+      description: The body of an error reply, as `@softistx/openapi-hono` sends it.
     ForbiddenBody:
       type: object
       required:
@@ -214,7 +214,7 @@ components:
           type: string
           format: date-time
           description: When the error was answered.
-      description: The body of an error reply, as `@nxgt/openapi-hono` sends it.
+      description: The body of an error reply, as `@softistx/openapi-hono` sends it.
     InternalServerErrorBody:
       type: object
       required:
@@ -234,7 +234,7 @@ components:
           type: string
           format: date-time
           description: When the error was answered.
-      description: The body of an error reply, as `@nxgt/openapi-hono` sends it.
+      description: The body of an error reply, as `@softistx/openapi-hono` sends it.
     NotFoundBody:
       type: object
       required:
@@ -254,7 +254,7 @@ components:
           type: string
           format: date-time
           description: When the error was answered.
-      description: The body of an error reply, as `@nxgt/openapi-hono` sends it.
+      description: The body of an error reply, as `@softistx/openapi-hono` sends it.
     TooManyRequestsBody:
       type: object
       required:
@@ -274,7 +274,7 @@ components:
           type: string
           format: date-time
           description: When the error was answered.
-      description: The body of an error reply, as `@nxgt/openapi-hono` sends it.
+      description: The body of an error reply, as `@softistx/openapi-hono` sends it.
     UnauthorizedBody:
       type: object
       required:
@@ -294,7 +294,7 @@ components:
           type: string
           format: date-time
           description: When the error was answered.
-      description: The body of an error reply, as `@nxgt/openapi-hono` sends it.
+      description: The body of an error reply, as `@softistx/openapi-hono` sends it.
     UnprocessableEntityBody:
       type: object
       required:
@@ -314,7 +314,7 @@ components:
           type: string
           format: date-time
           description: When the error was answered.
-      description: The body of an error reply, as `@nxgt/openapi-hono` sends it.
+      description: The body of an error reply, as `@softistx/openapi-hono` sends it.
     ValidationIssue:
       type: object
       required:
@@ -340,7 +340,7 @@ components:
             `repeated_parameter`, `undeclared_status`.
         message:
           type: string
-      description: One value `@nxgt/openapi-hono` refused, and why.
+      description: One value `@softistx/openapi-hono` refused, and why.
     ValidationTarget:
       type: string
       enum:
@@ -352,5 +352,5 @@ components:
         - body
         - response
       description: |-
-        Where `@nxgt/openapi-hono` found a request value wrong: a request location,
+        Where `@softistx/openapi-hono` found a request value wrong: a request location,
         or `response` for a reply the spec does not declare.

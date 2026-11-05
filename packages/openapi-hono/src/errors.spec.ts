@@ -1,12 +1,12 @@
 /**
- * The client's copy of the failure, `@nxgt/httpyz`'s, stays the server's:
+ * The client's copy of the failure, `@softistx/httpyz`'s, stays the server's:
  * a client reads the issues of a 400 as the types it has for them.
  */
 import { describe, expect, it } from 'bun:test';
 import type {
 	ValidationFailure as ClientFailure,
 	ValidationIssue as ClientIssue,
-} from '@nxgt/httpyz';
+} from '@softistx/httpyz';
 import { Hono } from 'hono';
 import {
 	type ValidationFailure,

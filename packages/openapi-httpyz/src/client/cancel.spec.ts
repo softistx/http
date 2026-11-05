@@ -1,6 +1,6 @@
 /** Cancelling a bound client's calls: `latest` and `signal` through the init, and `api.group()`. */
 import { describe, expect, it } from 'bun:test';
-import { createHttpClient, isAbortError, TimeoutError } from '@nxgt/httpyz';
+import { createHttpClient, isAbortError, TimeoutError } from '@softistx/httpyz';
 import { operations } from '../../test/generated/operations';
 import type {
 	ClientOperations,

@@ -1,6 +1,6 @@
 /**
  * `@sharedResponse`, `@sharedHeader` and `@pathServer`, on the program in
- * `test/programs/components.tsp`, emitted by `@nxgt/typespec` into a scratch
+ * `test/programs/components.tsp`, emitted by `@softistx/typespec` into a scratch
  * folder: what lands under `components`, the `$ref` at each use, the
  * `servers` of one path item, and what the library refuses.
  */
@@ -25,7 +25,7 @@ type Doc = Record<string, any>;
 async function emit(
 	file = main,
 	version = '3.1.0',
-	emitter = '@nxgt/typespec',
+	emitter = '@softistx/typespec',
 	outputFile: string | null = 'openapi.yaml',
 ): Promise<{
 	doc: Doc;
@@ -59,7 +59,7 @@ async function emit(
 	};
 }
 
-/** A variant of the program, written beside it so `@nxgt/typespec` resolves. */
+/** A variant of the program, written beside it so `@softistx/typespec` resolves. */
 async function variant(source: string): Promise<string> {
 	const file = fileURLToPath(
 		new URL(`../test/programs/_components-${dirs.length}.tsp`, import.meta.url),
@@ -121,7 +121,7 @@ it('leaves a response that is not shared inline', async () => {
 it('writes the variables of a path server, as @server does', async () => {
 	const file = await variant(`
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 using Http;
 using Nxgt;
 @service namespace Vars;
@@ -165,7 +165,7 @@ using Nxgt;
 it('adds the servers of operations sharing a path, once each', async () => {
 	const file = await variant(`
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 using Http;
 using Nxgt;
 @service namespace Shared;
@@ -183,7 +183,7 @@ using Nxgt;
 it('refuses one server URL defined twice on a path, keeping the first', async () => {
 	const file = await variant(`
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 using Http;
 using Nxgt;
 @service namespace Clash;
@@ -191,13 +191,13 @@ using Nxgt;
 @route("/q") @pathServer("https://a.example.com", "Other") @post op four(): string;
 `);
 	const { doc, codes } = await emit(file);
-	expect(codes).toEqual(['@nxgt/typespec/path-server-conflict']);
+	expect(codes).toEqual(['@softistx/typespec/path-server-conflict']);
 	expect(doc['paths']['/q'].servers).toHaveLength(1);
 });
 
 const HEAD = `
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 using Http;
 using Nxgt;
 `;
@@ -212,8 +212,8 @@ model Plain { @sharedHeader("Plain") name: string; }
 `);
 	const { doc, codes } = await emit(file);
 	expect(codes).toEqual([
-		'@nxgt/typespec/shared-header-misplaced',
-		'@nxgt/typespec/shared-header-misplaced',
+		'@softistx/typespec/shared-header-misplaced',
+		'@softistx/typespec/shared-header-misplaced',
 	]);
 	expect(JSON.stringify(doc)).not.toContain('x-nxgt');
 	expect(doc['components'].parameters.Trace).toEqual({
@@ -234,7 +234,7 @@ it('keeps each service its own servers and responses on a path they share', asyn
   @route("/p") @get op fromB(): string | Gone;
 }
 `);
-	const { docs, codes } = await emit(file, '3.1.0', '@nxgt/typespec', null);
+	const { docs, codes } = await emit(file, '3.1.0', '@softistx/typespec', null);
 	expect(codes).toEqual([]);
 	const [a, b] = Object.keys(docs)
 		.sort()
@@ -259,7 +259,7 @@ namespace Org {
 }
 `),
 	);
-	const { docs, codes } = await emit(file, '3.1.0', '@nxgt/typespec', null);
+	const { docs, codes } = await emit(file, '3.1.0', '@softistx/typespec', null);
 	expect(codes).toEqual([]);
 	const urls = Object.values(docs).map((doc) => doc['paths']['/p'].servers);
 	expect(urls.sort((l, r) => l[0].url.localeCompare(r[0].url))).toEqual([
@@ -279,7 +279,7 @@ it('gives a nested service only the servers of its own operations', async () => 
 }
 `),
 	);
-	const { docs, codes } = await emit(file, '3.1.0', '@nxgt/typespec', null);
+	const { docs, codes } = await emit(file, '3.1.0', '@softistx/typespec', null);
 	expect(codes).toEqual([]);
 	const servers = Object.values(docs)
 		.map((doc) => doc['paths']['/p'].servers.map((s: Doc) => s['url']))
@@ -297,7 +297,7 @@ it('is not fooled by a service named like the file', async () => {
 @service namespace Other { @route("/p") @pathServer("https://two.example.com") @get op two(): string; }
 `),
 	);
-	const { docs, codes } = await emit(file, '3.1.0', '@nxgt/typespec', null);
+	const { docs, codes } = await emit(file, '3.1.0', '@softistx/typespec', null);
 	expect(codes).toEqual([]);
 	const urls = Object.values(docs).map(
 		(doc) => doc['paths']['/p'].servers[0].url,
@@ -318,9 +318,9 @@ it('refuses a URL variable that has no property, and a variable that is not a st
 `);
 	const { codes, messages } = await emit(file);
 	expect(codes).toEqual([
-		'@nxgt/typespec/path-server-missing-variable',
-		'@nxgt/typespec/path-server-missing-variable',
-		'@nxgt/typespec/path-server-invalid-variable',
+		'@softistx/typespec/path-server-missing-variable',
+		'@softistx/typespec/path-server-missing-variable',
+		'@softistx/typespec/path-server-invalid-variable',
 	]);
 	expect(messages[0]).toBe(
 		'The server URL https://{tenant}.example.com of a has {tenant}, which is not a property of its parameters. Add the variable, or take the braces out.',
@@ -377,7 +377,7 @@ it('refuses a server that differs only in its variables, or only in its descript
 		'"{o}", "Other", { o: string = "x" }',
 	]) {
 		const { codes } = await emit(await variant(SERVER(second)));
-		expect(codes).toEqual(['@nxgt/typespec/path-server-conflict']);
+		expect(codes).toEqual(['@softistx/typespec/path-server-conflict']);
 	}
 });
 
@@ -415,7 +415,7 @@ for (const [label, other] of [
 @route("/m") @sharedRoute @get op two(): string | ${other};
 `);
 		const { codes, messages } = await emit(file);
-		expect(codes).toEqual(['@nxgt/typespec/shared-response-merged']);
+		expect(codes).toEqual(['@softistx/typespec/shared-response-merged']);
 		expect(messages[0]).toBe(
 			'Operations sharing the route GET /m reply 400 with different responses, one of them a @sharedResponse: @sharedRoute merges them into one reply, which cannot be a component. Give them the same shared response, or none.',
 		);
@@ -429,7 +429,7 @@ it('refuses one URL described two ways by operations that share a route', async 
 @route("/m") @sharedRoute @pathServer("https://a.example.com", "Other") @get op two(): string;
 `);
 	const { codes } = await emit(file);
-	expect(codes).toEqual(['@nxgt/typespec/path-server-conflict']);
+	expect(codes).toEqual(['@softistx/typespec/path-server-conflict']);
 });
 
 it('accepts the same server with its variables in another order', async () => {
@@ -446,7 +446,7 @@ it('accepts the same server with its variables in another order', async () => {
 it('refuses two responses of one name that differ, and keeps both inline', async () => {
 	const file = await variant(`
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 using Http;
 using Nxgt;
 @service namespace Clash;
@@ -456,7 +456,7 @@ using Nxgt;
 @route("/b") @get op b(): B;
 `);
 	const { codes, messages, doc } = await emit(file);
-	expect(codes).toEqual(['@nxgt/typespec/shared-component-conflict']);
+	expect(codes).toEqual(['@softistx/typespec/shared-component-conflict']);
 	expect(messages[0]).toContain('Failure');
 	expect(doc['paths']['/b'].get.responses['400'].$ref).toBeUndefined();
 });
@@ -464,7 +464,7 @@ using Nxgt;
 it('refuses a name OpenAPI does not allow for a component', async () => {
 	const file = await variant(`
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 using Http;
 using Nxgt;
 @service namespace Bad;
@@ -472,11 +472,11 @@ using Nxgt;
 @route("/a") @get op a(): A;
 `);
 	expect((await emit(file)).codes).toContain(
-		'@nxgt/typespec/invalid-component-name',
+		'@softistx/typespec/invalid-component-name',
 	);
 });
 
 it('refuses to be emitted by @typespec/openapi3, which would write them inline', async () => {
 	const { codes } = await emit(main, '3.1.0', '@typespec/openapi3');
-	expect(codes).toContain('@nxgt/typespec/shared-needs-nxgt-emitter');
+	expect(codes).toContain('@softistx/typespec/shared-needs-nxgt-emitter');
 });

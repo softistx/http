@@ -13,23 +13,23 @@
       },
     },
     "packages/datasource-rest": {
-      "name": "@nxgt/datasource-rest",
+      "name": "@softistx/datasource-rest",
       "version": "3.0.5",
       "devDependencies": {
-        "@nxgt/httpyz": "workspace:^",
-        "@nxgt/openapi-codegen": "workspace:^",
-        "@nxgt/openapi-httpyz": "workspace:^",
+        "@softistx/httpyz": "workspace:^",
+        "@softistx/openapi-codegen": "workspace:^",
+        "@softistx/openapi-httpyz": "workspace:^",
         "@types/bun": "^1.4.0",
         "zod": "^4.5.4",
       },
       "peerDependencies": {
-        "@nxgt/httpyz": "workspace:^",
-        "@nxgt/openapi-httpyz": "workspace:^",
+        "@softistx/httpyz": "workspace:^",
+        "@softistx/openapi-httpyz": "workspace:^",
         "typescript": "^6.0.3 || ^7.0.0",
       },
     },
     "packages/httpyz": {
-      "name": "@nxgt/httpyz",
+      "name": "@softistx/httpyz",
       "version": "0.5.0",
       "devDependencies": {
         "@types/bun": "^1.4.0",
@@ -41,35 +41,35 @@
       },
     },
     "packages/httpyz-query": {
-      "name": "@nxgt/httpyz-query",
+      "name": "@softistx/httpyz-query",
       "version": "0.2.6",
       "devDependencies": {
-        "@nxgt/httpyz": "workspace:^",
-        "@nxgt/openapi-codegen": "workspace:^",
-        "@nxgt/openapi-httpyz": "workspace:^",
+        "@softistx/httpyz": "workspace:^",
+        "@softistx/openapi-codegen": "workspace:^",
+        "@softistx/openapi-httpyz": "workspace:^",
         "@tanstack/query-core": "^5.102.8",
         "@types/bun": "^1.4.0",
         "zod": "^4.5.4",
       },
       "peerDependencies": {
-        "@nxgt/httpyz": "workspace:^",
-        "@nxgt/openapi-httpyz": "workspace:^",
+        "@softistx/httpyz": "workspace:^",
+        "@softistx/openapi-httpyz": "workspace:^",
         "@tanstack/query-core": "^5.90.0",
         "typescript": "^6.0.3 || ^7.0.0",
       },
       "optionalPeers": [
-        "@nxgt/openapi-httpyz",
+        "@softistx/openapi-httpyz",
       ],
     },
     "packages/openapi-codegen": {
-      "name": "@nxgt/openapi-codegen",
+      "name": "@softistx/openapi-codegen",
       "version": "0.11.1",
       "bin": {
         "nxgt-openapi": "./dist/cli.js",
       },
       "devDependencies": {
-        "@nxgt/zod": "^0.1.3",
         "@redocly/openapi-core": "^2.52.1",
+        "@softistx/zod": "^0.3.0",
         "@types/bun": "^1.4.0",
         "@typespec/compiler": "1.17.0",
         "@typespec/http": "1.17.0",
@@ -80,22 +80,22 @@
         "zod": "^4.5.4",
       },
       "peerDependencies": {
-        "@nxgt/zod": "^0.1.3",
         "@redocly/openapi-core": "^2.52.1",
+        "@softistx/zod": "^0.3.0",
         "typescript": "^6.0.3 || ^7.0.0",
         "zod": "^4.5.4",
       },
       "optionalPeers": [
-        "@nxgt/zod",
         "@redocly/openapi-core",
+        "@softistx/zod",
       ],
     },
     "packages/openapi-hono": {
-      "name": "@nxgt/openapi-hono",
+      "name": "@softistx/openapi-hono",
       "version": "0.3.3",
       "devDependencies": {
-        "@nxgt/httpyz": "workspace:^",
-        "@nxgt/openapi-codegen": "workspace:^",
+        "@softistx/httpyz": "workspace:^",
+        "@softistx/openapi-codegen": "workspace:^",
         "@types/bun": "^1.4.0",
         "hono": "^4.13.4",
         "typescript-6": "npm:typescript@~6.0.3",
@@ -107,42 +107,42 @@
       },
     },
     "packages/openapi-httpyz": {
-      "name": "@nxgt/openapi-httpyz",
+      "name": "@softistx/openapi-httpyz",
       "version": "0.3.3",
       "devDependencies": {
-        "@nxgt/httpyz": "workspace:^",
-        "@nxgt/openapi-codegen": "workspace:^",
-        "@nxgt/openapi-hono": "workspace:^",
+        "@softistx/httpyz": "workspace:^",
+        "@softistx/openapi-codegen": "workspace:^",
+        "@softistx/openapi-hono": "workspace:^",
         "@types/bun": "^1.4.0",
         "hono": "^4.13.4",
         "zod": "^4.5.4",
       },
       "peerDependencies": {
-        "@nxgt/httpyz": "workspace:^",
+        "@softistx/httpyz": "workspace:^",
         "typescript": "^6.0.3 || ^7.0.0",
       },
     },
     "packages/openapi-msw": {
-      "name": "@nxgt/openapi-msw",
+      "name": "@softistx/openapi-msw",
       "version": "0.2.4",
       "devDependencies": {
-        "@nxgt/httpyz": "workspace:^",
-        "@nxgt/openapi-codegen": "workspace:^",
-        "@nxgt/openapi-httpyz": "workspace:^",
+        "@softistx/httpyz": "workspace:^",
+        "@softistx/openapi-codegen": "workspace:^",
+        "@softistx/openapi-httpyz": "workspace:^",
         "@types/bun": "^1.4.0",
         "msw": "^2.15.0",
         "typescript-6": "npm:typescript@~6.0.3",
         "zod": "^4.5.4",
       },
       "peerDependencies": {
-        "@nxgt/httpyz": "workspace:^",
-        "@nxgt/openapi-httpyz": "workspace:^",
+        "@softistx/httpyz": "workspace:^",
+        "@softistx/openapi-httpyz": "workspace:^",
         "msw": "^2.0.0",
         "typescript": "^6.0.3 || ^7.0.0",
       },
     },
     "packages/openapi-nuxt": {
-      "name": "@nxgt/openapi-nuxt",
+      "name": "@softistx/openapi-nuxt",
       "version": "0.3.4",
       "dependencies": {
         "@nuxt/kit": "^4.0.0",
@@ -150,11 +150,11 @@
         "h3": "^1.15.0",
       },
       "devDependencies": {
-        "@nxgt/httpyz": "workspace:^",
-        "@nxgt/httpyz-query": "workspace:^",
-        "@nxgt/openapi-codegen": "workspace:^",
-        "@nxgt/openapi-hono": "workspace:^",
-        "@nxgt/openapi-httpyz": "workspace:^",
+        "@softistx/httpyz": "workspace:^",
+        "@softistx/httpyz-query": "workspace:^",
+        "@softistx/openapi-codegen": "workspace:^",
+        "@softistx/openapi-hono": "workspace:^",
+        "@softistx/openapi-httpyz": "workspace:^",
         "@tanstack/vue-query": "^5.102.8",
         "@types/bun": "^1.4.0",
         "hono": "^4.13.4",
@@ -163,9 +163,9 @@
         "zod": "^4.5.4",
       },
       "peerDependencies": {
-        "@nxgt/httpyz": "workspace:^",
-        "@nxgt/httpyz-query": "workspace:^",
-        "@nxgt/openapi-httpyz": "workspace:^",
+        "@softistx/httpyz": "workspace:^",
+        "@softistx/httpyz-query": "workspace:^",
+        "@softistx/openapi-httpyz": "workspace:^",
         "@tanstack/vue-query": "^5.90.0",
         "hono": "^4.0.0",
         "nuxt": "^4.0.0",
@@ -173,22 +173,22 @@
         "vue": "^3.5.0",
       },
       "optionalPeers": [
-        "@nxgt/httpyz-query",
+        "@softistx/httpyz-query",
         "@tanstack/vue-query",
         "hono",
         "vue",
       ],
     },
     "packages/typespec": {
-      "name": "@nxgt/typespec",
+      "name": "@softistx/typespec",
       "version": "0.16.0",
       "dependencies": {
         "yaml": "^2.9.0",
       },
       "devDependencies": {
-        "@nxgt/openapi-codegen": "workspace:^",
-        "@nxgt/openapi-hono": "workspace:^",
-        "@nxgt/zod": "^0.1.3",
+        "@softistx/openapi-codegen": "workspace:^",
+        "@softistx/openapi-hono": "workspace:^",
+        "@softistx/zod": "^0.3.0",
         "@types/bun": "^1.4.0",
         "@typespec/compiler": "1.17.0",
         "@typespec/http": "1.17.0",
@@ -461,26 +461,6 @@
 
     "@nuxt/vite-builder": ["@nuxt/vite-builder@4.5.2", "", { "dependencies": { "@nuxt/kit": "4.5.2", "@vitejs/plugin-vue": "^6.0.8", "@vitejs/plugin-vue-jsx": "^5.1.6", "autoprefixer": "^10.5.4", "consola": "^3.4.2", "cssnano": "^8.0.2", "defu": "^6.1.7", "escape-string-regexp": "^5.0.0", "exsolve": "^1.1.1", "generic-names": "^4.0.0", "get-port-please": "^3.2.0", "jiti": "^2.7.0", "js-tokens": "^10.0.0", "knitwork": "^1.3.0", "mlly": "^1.8.2", "mocked-exports": "^0.1.1", "nypm": "^0.6.9", "pathe": "^2.0.3", "pkg-types": "^2.3.1", "postcss": "^8.5.25", "rolldown-string": "^0.3.1", "seroval": "^1.6.2", "std-env": "^4.2.0", "ufo": "^1.6.4", "unenv": "^2.0.0-rc.24", "vite": "^8.2.0", "vite-node": "^6.0.0", "vite-plugin-checker": "^0.14.5", "vue-bundle-renderer": "^2.3.1" }, "peerDependencies": { "@babel/plugin-proposal-decorators": "^7.25.0 || ^8.0.0", "@babel/plugin-syntax-jsx": "^7.25.0 || ^8.0.0", "nuxt": "4.5.2", "rolldown": "^1.0.0", "rollup-plugin-visualizer": "^6.0.0 || ^7.0.1", "vue": "^3.3.4" }, "optionalPeers": ["@babel/plugin-proposal-decorators", "@babel/plugin-syntax-jsx", "rolldown", "rollup-plugin-visualizer"] }, "sha512-fC8KUs5F1VpSEjTIjmx5pdflciMlp3FDCubx3AXElvRPLtBAPmyB69kmqVFjRnVQ8+vRHNyI7iBHUg9Se8srLA=="],
 
-    "@nxgt/datasource-rest": ["@nxgt/datasource-rest@workspace:packages/datasource-rest"],
-
-    "@nxgt/httpyz": ["@nxgt/httpyz@workspace:packages/httpyz"],
-
-    "@nxgt/httpyz-query": ["@nxgt/httpyz-query@workspace:packages/httpyz-query"],
-
-    "@nxgt/openapi-codegen": ["@nxgt/openapi-codegen@workspace:packages/openapi-codegen"],
-
-    "@nxgt/openapi-hono": ["@nxgt/openapi-hono@workspace:packages/openapi-hono"],
-
-    "@nxgt/openapi-httpyz": ["@nxgt/openapi-httpyz@workspace:packages/openapi-httpyz"],
-
-    "@nxgt/openapi-msw": ["@nxgt/openapi-msw@workspace:packages/openapi-msw"],
-
-    "@nxgt/openapi-nuxt": ["@nxgt/openapi-nuxt@workspace:packages/openapi-nuxt"],
-
-    "@nxgt/typespec": ["@nxgt/typespec@workspace:packages/typespec"],
-
-    "@nxgt/zod": ["@nxgt/zod@0.1.3", "", { "peerDependencies": { "typescript": "^6.0.3 || ^7.0.0", "zod": ">=4.6.5 <5" } }, "sha512-/u8xhbw4iKnvsborY0lVp7ThmHfam5b+5nRkZNEvH76TVX9CSH3rAIkF5S6rmpMebqapIu1OwK+lQv83SAgHtA=="],
-
     "@open-draft/deferred-promise": ["@open-draft/deferred-promise@3.0.0", "", {}, "sha512-XW375UK8/9SqUVNVa6M0yEy8+iTi4QN5VZ7aZuRFQmy76LRwI9wy5F4YIBU6T+eTe2/DNDo8tqu8RHlwLHM6RA=="],
 
     "@open-draft/logger": ["@open-draft/logger@0.3.0", "", { "dependencies": { "is-node-process": "^1.2.0", "outvariant": "^1.4.0" } }, "sha512-X2g45fzhxH238HKO4xbSr7+wBS8Fvw6ixhTDuvLd5mqh6bJJCFAPwU9mPDxbcrRtfxv4u5IHCEH77BmxvXmmxQ=="],
@@ -630,6 +610,26 @@
     "@sindresorhus/is": ["@sindresorhus/is@7.2.0", "", {}, "sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw=="],
 
     "@sindresorhus/merge-streams": ["@sindresorhus/merge-streams@4.0.0", "", {}, "sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ=="],
+
+    "@softistx/datasource-rest": ["@softistx/datasource-rest@workspace:packages/datasource-rest"],
+
+    "@softistx/httpyz": ["@softistx/httpyz@workspace:packages/httpyz"],
+
+    "@softistx/httpyz-query": ["@softistx/httpyz-query@workspace:packages/httpyz-query"],
+
+    "@softistx/openapi-codegen": ["@softistx/openapi-codegen@workspace:packages/openapi-codegen"],
+
+    "@softistx/openapi-hono": ["@softistx/openapi-hono@workspace:packages/openapi-hono"],
+
+    "@softistx/openapi-httpyz": ["@softistx/openapi-httpyz@workspace:packages/openapi-httpyz"],
+
+    "@softistx/openapi-msw": ["@softistx/openapi-msw@workspace:packages/openapi-msw"],
+
+    "@softistx/openapi-nuxt": ["@softistx/openapi-nuxt@workspace:packages/openapi-nuxt"],
+
+    "@softistx/typespec": ["@softistx/typespec@workspace:packages/typespec"],
+
+    "@softistx/zod": ["@softistx/zod@0.3.0", "https://npm.pkg.github.com/download/@softistx/zod/0.3.0/060a85c9c002144cf2505a0dff30905f939d0062", { "peerDependencies": { "typescript": "^6.0.3 || ^7.0.0", "zod": ">=4.6.5 <5" } }, "sha512-4CvCZvod5LQHJXFtW5aun6muJadaPcECkMXJph384FjuD28WLY1pu/Ex+XRnRh2e3MJ3bYDBX8SKMAlNxDoFOw=="],
 
     "@speed-highlight/core": ["@speed-highlight/core@1.2.24", "", {}, "sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw=="],
 

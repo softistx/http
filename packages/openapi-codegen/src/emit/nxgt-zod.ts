@@ -1,6 +1,6 @@
 /**
- * `scalars: 'exact'`: a string or numeric scalar of `@nxgt/typespec` printed as the
- * schema of `@nxgt/zod`, imported by name. The table of names is the IR's
+ * `scalars: 'exact'`: a string or numeric scalar of `@softistx/typespec` printed as the
+ * schema of `@softistx/zod`, imported by name. The table of names is the IR's
  * (`ir/schema/nxgt-scalars.ts`).
  */
 import {
@@ -13,7 +13,7 @@ import type { NumberNode, SchemaNode, StringNode } from '../ir/types';
 import type { EmitOptions } from './options';
 import { jsString, list, regexLiteral } from './printer';
 
-/** The `@nxgt/zod` export that validates the node, with `scalars: 'exact'` and a scalar that has one. */
+/** The `@softistx/zod` export that validates the node, with `scalars: 'exact'` and a scalar that has one. */
 export const exactScalar = (
 	options: Pick<EmitOptions, 'scalars'>,
 	node: SchemaNode,
@@ -29,7 +29,7 @@ export const exactScalar = (
 
 /**
  * The length bounds of a string as checks, with the message Zod gives its own
- * (an `@nxgt/zod` schema has an error of its own, `Invalid IBAN`, which would
+ * (an `@softistx/zod` schema has an error of its own, `Invalid IBAN`, which would
  * answer a length otherwise). A schema is not always a `ZodString`
  * (`ipSchema` is a union, `emojiSchema` a pipe), and only a `ZodString` has
  * `.min()` and `.max()`: `.check()` is on every schema.
@@ -48,7 +48,7 @@ export function lengthChecks(node: StringNode): string {
 }
 
 /**
- * A string scalar with `scalars: 'exact'`: its schema from `@nxgt/zod` (noted
+ * A string scalar with `scalars: 'exact'`: its schema from `@softistx/zod` (noted
  * in `imports`), then the spec's length bounds and pattern kept on top of it.
  */
 export function exactString(
@@ -203,7 +203,7 @@ export function numberChecks(node: NumberNode): string {
 }
 
 /**
- * A numeric scalar with `scalars: 'exact'`: its schema from `@nxgt/zod`
+ * A numeric scalar with `scalars: 'exact'`: its schema from `@softistx/zod`
  * (noted in `imports`) and the spec's bounds on top, or none for a number
  * that is no exact scalar.
  */
@@ -218,7 +218,7 @@ export function exactNumber(
 	return exact + numberChecks(node);
 }
 
-/** Whether the node prints as a bare `@nxgt/zod` schema, with no call of `z`. */
+/** Whether the node prints as a bare `@softistx/zod` schema, with no call of `z`. */
 export const printsWithoutZ = (
 	options: Pick<EmitOptions, 'scalars'>,
 	node: SchemaNode,
@@ -228,16 +228,16 @@ export const printsWithoutZ = (
 		? lengthChecks(node) + patternChecks(node) === ''
 		: node.kind === 'number' && numberChecks(node) === '');
 
-/** The import lines of a file's schemas: Zod when one calls `z`, then `@nxgt/zod`. */
+/** The import lines of a file's schemas: Zod when one calls `z`, then `@softistx/zod`. */
 export const zodImports = (imports: ReadonlySet<string>): string[] => [
 	...(imports.has('z') ? ["import { z } from 'zod';"] : []),
 	...nxgtImport(imports),
 ];
 
-/** The line importing the `@nxgt/zod` exports among a file's imports (`z` is Zod's), or none. */
+/** The line importing the `@softistx/zod` exports among a file's imports (`z` is Zod's), or none. */
 export function nxgtImport(imports: Iterable<string>): string[] {
 	const names = [...new Set(imports)].filter((name) => name !== 'z').sort();
 	return names.length === 0
 		? []
-		: [`import ${list('{ ', names, ' }', '')} from '@nxgt/zod';`];
+		: [`import ${list('{ ', names, ' }', '')} from '@softistx/zod';`];
 }

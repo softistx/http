@@ -1,7 +1,7 @@
 // An unmarked operation in the service namespace is named after itself by the
 // emitter, listPets: the id @operationIds gives Pets.listPets.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

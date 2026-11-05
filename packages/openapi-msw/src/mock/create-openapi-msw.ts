@@ -4,14 +4,14 @@
  * the server's 400 what it would refuse, and replies only as the spec
  * declares.
  */
-import type { ValidationFailure, ValidationIssue } from '@nxgt/httpyz';
-import { METHODS } from '@nxgt/httpyz/integration';
+import type { ValidationFailure, ValidationIssue } from '@softistx/httpyz';
+import { METHODS } from '@softistx/httpyz/integration';
 import type {
 	OperationsShape,
 	OperationTable,
 	RoutesOf,
 	RuntimeOperation,
-} from '@nxgt/openapi-httpyz';
+} from '@softistx/openapi-httpyz';
 import { bypass, HttpHandler, type RequestHandlerOptions } from 'msw';
 import { MockReplyError } from '../errors/mock-reply-error';
 import { readRequest } from '../request/read-request';
@@ -20,7 +20,7 @@ import type { OpenApiMsw, OpenApiMswOptions } from './types';
 
 type Resolver = (info: Record<string, unknown>) => unknown;
 
-/** The 400 `@nxgt/openapi-hono` answers: `ErrorResponse`, with the issues. */
+/** The 400 `@softistx/openapi-hono` answers: `ErrorResponse`, with the issues. */
 const refused = (issues: ValidationIssue[]): Response =>
 	Response.json(
 		{

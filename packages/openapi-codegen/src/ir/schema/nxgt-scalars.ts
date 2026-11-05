@@ -1,9 +1,9 @@
 /**
- * The string scalars of `@nxgt/typespec` that `scalars: 'exact'` validates
- * with the schema of `@nxgt/zod`, by their `x-nxgt-scalar` name: the export to
+ * The string scalars of `@softistx/typespec` that `scalars: 'exact'` validates
+ * with the schema of `@softistx/zod`, by their `x-nxgt-scalar` name: the export to
  * import.
  *
- * Hardcoded on purpose, so that the generator never imports `@nxgt/zod`, an
+ * Hardcoded on purpose, so that the generator never imports `@softistx/zod`, an
  * optional peer that only the generated code needs. `nxgt-scalars.spec.ts`
  * holds it to the package's own `scalarSchemas`.
  */
@@ -57,7 +57,7 @@ export const STRING_SCALARS: Readonly<Record<string, string>> = {
 };
 
 /**
- * The codecs of `@nxgt/zod`, which change the output type (`DateTime` and
+ * The codecs of `@softistx/zod`, which change the output type (`DateTime` and
  * `Timestamp` decode to a `Date`, `BigInt` and `Long` to a `bigint`): they stay
  * on their `pattern`, as an exact schema would not be a drop-in replacement.
  */
@@ -77,7 +77,7 @@ export interface NumberBounds {
 }
 
 /**
- * A numeric scalar's `@nxgt/zod` export, whether its schema is an integer, and
+ * A numeric scalar's `@softistx/zod` export, whether its schema is an integer, and
  * the bounds that schema already enforces (a spec's bound it implies is not
  * checked a second time).
  */
@@ -91,11 +91,11 @@ export const INT32 = { minimum: -2147483648, maximum: 2147483647 };
 const SAFE = { minimum: -9007199254740991, maximum: 9007199254740991 };
 
 /**
- * The numeric scalars of `@nxgt/typespec` that `scalars: 'exact'` validates
- * with the schema of `@nxgt/zod`, by their `x-nxgt-scalar` name. `integer` is
+ * The numeric scalars of `@softistx/typespec` that `scalars: 'exact'` validates
+ * with the schema of `@softistx/zod`, by their `x-nxgt-scalar` name. `integer` is
  * what the schema accepts: a spec that says `integer` of a float scalar (or
  * the reverse) is not the scalar, and keeps its bounds. `nxgt-scalars.spec.ts`
- * holds `bounds` to the JSON Schema of each `@nxgt/zod` schema.
+ * holds `bounds` to the JSON Schema of each `@softistx/zod` schema.
  */
 export const NUMBER_SCALARS: Readonly<Record<string, NumberScalar>> = {
 	Latitude: {
@@ -162,15 +162,15 @@ const KNOWN = new Set([
 	...Object.keys(NUMBER_SCALARS),
 ]);
 
-/** Whether `name` is an `x-nxgt-scalar` that `@nxgt/typespec` declares. */
+/** Whether `name` is an `x-nxgt-scalar` that `@softistx/typespec` declares. */
 export const isNxgtScalar = (name: string): boolean => KNOWN.has(name);
 
-/** The `@nxgt/zod` export that validates the string scalar `name`, if it has an exact one. */
+/** The `@softistx/zod` export that validates the string scalar `name`, if it has an exact one. */
 export const exactSchema = (name: string): string | undefined =>
 	Object.hasOwn(STRING_SCALARS, name) ? STRING_SCALARS[name] : undefined;
 
 /**
- * The `@nxgt/zod` schema of the numeric scalar `name`, if it has one and
+ * The `@softistx/zod` schema of the numeric scalar `name`, if it has one and
  * it is an integer exactly when the spec's is.
  */
 export const exactNumberScalar = (

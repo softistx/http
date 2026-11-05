@@ -4,13 +4,13 @@
  * category, each imported by its category's index, each emitting its
  * component, format, pattern, `x-nxgt-scalar` and the URL of its standard, and each sample accepted
  * or refused by the code generated from the scalars fixture, served by
- * `@nxgt/openapi-hono`.
+ * `@softistx/openapi-hono`.
  */
 import { describe, expect, it } from 'bun:test';
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { generate } from '@nxgt/openapi-codegen';
-import { scalarSchemas } from '@nxgt/zod';
+import { generate } from '@softistx/openapi-codegen';
+import { scalarSchemas } from '@softistx/zod';
 import { compile, NodeHost } from '@typespec/compiler';
 import { Hono } from 'hono';
 import { spec, VERSIONS } from '../test/generate';
@@ -24,7 +24,7 @@ import {
 	type ScalarEntry,
 } from '../test/scalars';
 
-/** The numeric scalars, as @nxgt/zod declares them: the ones the generator maps to its schemas. */
+/** The numeric scalars, as @softistx/zod declares them: the ones the generator maps to its schemas. */
 const NUMBER_SCALARS = Object.entries(scalarSchemas)
 	.filter(([, schema]) => schema._zod.def.type === 'number')
 	.map(([name]) => name);
@@ -231,7 +231,7 @@ describe('the scalars the generator knows', () => {
 });
 
 describe('the numeric scalars, with scalars: exact', () => {
-	// The schemas of @nxgt/zod, not the bounds of the spec: generated beside the
+	// The schemas of @softistx/zod, not the bounds of the spec: generated beside the
 	// fixtures (git ignores them), then each sample of the registry is run.
 	const output = 'test/generated/scalars-exact';
 	const numeric = entries.filter(
@@ -264,7 +264,7 @@ describe('the numeric scalars, with scalars: exact', () => {
 				}).toEqual({ [entry.name]: sample, ok: false });
 			}
 		}
-		// `-0`: no JSON Schema can refuse it, and the schemas of @nxgt/zod do
+		// `-0`: no JSON Schema can refuse it, and the schemas of @softistx/zod do
 		// for an integer, as GraphQL's `Int` does.
 		for (const name of [
 			'NonNegativeInt',

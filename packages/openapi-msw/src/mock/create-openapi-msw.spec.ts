@@ -9,8 +9,8 @@ import {
 	unwrap,
 	ValidationError,
 	type ValidationIssue,
-} from '@nxgt/httpyz';
-import { createOpenApiClient } from '@nxgt/openapi-httpyz';
+} from '@softistx/httpyz';
+import { createOpenApiClient } from '@softistx/openapi-httpyz';
 import { getResponse, HttpResponse, type RequestHandler } from 'msw';
 import { operations as dated } from '../../test/generated/dates/operations';
 import { operations } from '../../test/generated/operations';

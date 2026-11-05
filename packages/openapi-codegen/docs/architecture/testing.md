@@ -25,7 +25,7 @@ yet.
 | command line | `src/cli/run.spec.ts` | flags, config files, `--check` and exit codes through `run()`, and `src/cli.ts` as a process |
 
 The routes `hono.ts` binds, their typing and its cost are tested in
-`@nxgt/openapi-hono`, against these same fixture specs: see
+`@softistx/openapi-hono`, against these same fixture specs: see
 [its architecture](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/docs/architecture.md#testing).
 This package depends on no sibling, so its typecheck leaves out the
 fixtures' `hono.ts`, which imports that package.
@@ -40,7 +40,7 @@ fixtures' `hono.ts`, which imports that package.
 | `query` | OpenAPI 3.2's `query` method, with an inline body and defaults |
 | `kitchen-sink` | one schema per mapping row, one parameter per way a value reaches a request, and a form with numbers, flags and lists |
 | `conformance/*` | real, public 3.1 and 3.2 specs, vendored unchanged; sources, licences and upstream commits are in its `README.md`. Generated and type-checked, not snapshotted |
-| `typespec` | a spec authored in TypeSpec: `main.tsp` and its `tspconfig.yaml`, and the `openapi.yaml` that `@typespec/openapi3` compiles them to, committed. `src/typespec.spec.ts` compiles it again with the TypeSpec pinned in `package.json` and fails when the two differ; `bun run fixtures:typespec` rewrites it. `@nxgt/openapi-hono` serves it |
+| `typespec` | a spec authored in TypeSpec: `main.tsp` and its `tspconfig.yaml`, and the `openapi.yaml` that `@typespec/openapi3` compiles them to, committed. `src/typespec.spec.ts` compiles it again with the TypeSpec pinned in `package.json` and fails when the two differ; `bun run fixtures:typespec` rewrites it. `@softistx/openapi-hono` serves it |
 | `alxia` | generated with `alxia` and without `hono`: cookie parameters, named server-sent events, and alxia's own 400 as `ValidationErrorBody` in the client files |
 | `dates` | generated with `dates: 'date'`: a date-time in every place a value goes (named, nullable, defaulted, listed, recursive, a query, a form, a reply); `src/emit/dates.spec.ts` runs it |
 

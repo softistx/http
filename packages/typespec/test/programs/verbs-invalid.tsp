@@ -1,6 +1,6 @@
 // A verb takes "singular" or "plural", nothing else.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

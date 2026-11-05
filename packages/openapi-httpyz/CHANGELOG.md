@@ -1,4 +1,4 @@
-# @nxgt/openapi-httpyz
+# @softistx/openapi-httpyz
 
 ## 0.3.3
 

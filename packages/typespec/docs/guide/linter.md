@@ -11,20 +11,20 @@ Extend the ruleset in `tspconfig.yaml`, beside the emitter:
 ```yaml
 # api/tspconfig.yaml
 emit:
-  - '@nxgt/typespec'
+  - '@softistx/typespec'
 linter:
   extends:
-    - '@nxgt/typespec/recommended'
+    - '@softistx/typespec/recommended'
 options:
-  '@nxgt/typespec':
+  '@softistx/typespec':
     openapi-versions: ['3.1.0']
 ```
 
-Nothing runs without it: importing `@nxgt/typespec` does not lint the spec.
+Nothing runs without it: importing `@softistx/typespec` does not lint the spec.
 Each rule is a warning, so `tsp compile` still emits:
 
 ```text
-warning @nxgt/typespec/list-returns-page: listAll returns an array: return Page<Item> or CursorPage<Item>, which can carry a total or a next cursor.
+warning @softistx/typespec/list-returns-page: listAll returns an array: return Page<Item> or CursorPage<Item>, which can carry a total or a next cursor.
 ```
 
 `tsp compile api --warn-as-error` fails on any of them, for CI.
@@ -66,7 +66,7 @@ interface Users {
 ```
 
 ```text
-warning @nxgt/typespec/list-returns-page: list returns an array: return Page<Item> or CursorPage<Item>, which can carry a total or a next cursor.
+warning @softistx/typespec/list-returns-page: list returns an array: return Page<Item> or CursorPage<Item>, which can carry a total or a next cursor.
 ```
 
 Passes:
@@ -100,7 +100,7 @@ namespace Shop {
 ```
 
 ```text
-warning @nxgt/typespec/service-operation-ids: The service Shop has no @operationIds: its ids are the emitter's, such as Users_list. Mark the namespace with @operationIds.
+warning @softistx/typespec/service-operation-ids: The service Shop has no @operationIds: its ids are the emitter's, such as Users_list. Mark the namespace with @operationIds.
 ```
 
 Passes, marked on the service or on a namespace around it:
@@ -135,7 +135,7 @@ reply served as `application/problem+json` (an RFC 9457 problem, such as
 `ProblemResponse<Status>` or `NotFoundProblem`): the rule looks at the
 content type, not at the body's properties.
 
-**Why:** `@nxgt/openapi-hono` answers its own 400 and 500 with that envelope,
+**Why:** `@softistx/openapi-hono` answers its own 400 and 500 with that envelope,
 and a client written against it reads `message` from every error. A body of
 another shape is one more case each client must handle.
 
@@ -154,7 +154,7 @@ interface Users {
 ```
 
 ```text
-warning @nxgt/typespec/error-body-shape: create answers 418 with a body that is not the nxgt envelope: declare BadRequest, NotFound or another of the library's errors, a body that spreads or extends ErrorBody<Status>, or a problem served as application/problem+json (ProblemResponse<Status>).
+warning @softistx/typespec/error-body-shape: create answers 418 with a body that is not the nxgt envelope: declare BadRequest, NotFound or another of the library's errors, a body that spreads or extends ErrorBody<Status>, or a problem served as application/problem+json (ProblemResponse<Status>).
 ```
 
 A range is named by its bounds, `500-599`, and a reply without a status as
@@ -206,9 +206,9 @@ For the whole spec, in `tspconfig.yaml`, with the reason:
 ```yaml
 linter:
   extends:
-    - '@nxgt/typespec/recommended'
+    - '@softistx/typespec/recommended'
   disable:
-    '@nxgt/typespec/error-body-shape': 'the legacy routes answer their own errors'
+    '@softistx/typespec/error-body-shape': 'the legacy routes answer their own errors'
 ```
 
 For one operation or one namespace, a `#suppress` line above it:
@@ -216,11 +216,11 @@ For one operation or one namespace, a `#suppress` line above it:
 ```tsp
 @route("/users")
 interface Users {
-  #suppress "@nxgt/typespec/list-returns-page" "a fixed set of ten"
+  #suppress "@softistx/typespec/list-returns-page" "a fixed set of ten"
   @get @route("/top") listTop(): User[];
 }
 
-#suppress "@nxgt/typespec/service-operation-ids" "its clients already call Health_check"
+#suppress "@softistx/typespec/service-operation-ids" "its clients already call Health_check"
 @service
 namespace Health {
   @route("/health") @get op check(): void;
@@ -232,7 +232,7 @@ Or turn on only the rules you want, without the set:
 ```yaml
 linter:
   enable:
-    '@nxgt/typespec/list-returns-page': true
+    '@softistx/typespec/list-returns-page': true
 ```
 
 ## A whole spec
@@ -242,7 +242,7 @@ The rules pass on a spec that uses the library throughout:
 ```tsp
 // api/main.tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

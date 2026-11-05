@@ -5,25 +5,25 @@ using Http;
 namespace Nxgt;
 
 /**
- * A session token in the `X-Session-Token` header, as `@nxgt/janus` reads it
+ * A session token in the `X-Session-Token` header, as `@softistx/janus` reads it
  * after `Authorization: Bearer`.
  */
 model SessionTokenAuth is ApiKeyAuth<ApiKeyLocation.header, "X-Session-Token">;
 
 /**
- * A session token in the `janus-session` cookie, as `@nxgt/janus` sets it for
+ * A session token in the `janus-session` cookie, as `@softistx/janus` sets it for
  * a browser.
  */
 model SessionCookieAuth is ApiKeyAuth<ApiKeyLocation.cookie, "janus-session">;
 
 /**
- * Every way `@nxgt/janus` reads a session token, in its order:
+ * Every way `@softistx/janus` reads a session token, in its order:
  * `Authorization: Bearer`, then `X-Session-Token`, then the `janus-session`
  * cookie. Any one of them is enough. Use it with `@useAuth(JanusAuth)`.
  */
 alias JanusAuth = BearerAuth | SessionTokenAuth | SessionCookieAuth;
 
-// An error reply without a body, as the @nxgt/janus guards send one:
+// An error reply without a body, as the @softistx/janus guards send one:
 // session(auth, { required: true }) and permission() answer 401, 403 or 404
 // with no body.
 /** The request was refused; the reply has no body. */

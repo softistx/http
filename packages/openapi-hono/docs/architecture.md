@@ -1,6 +1,6 @@
 # Hono runtime
 
-`@nxgt/openapi-hono` is what the generated `hono.ts` binds to its spec. It
+`@softistx/openapi-hono` is what the generated `hono.ts` binds to its spec. It
 imports `hono` for types only, so it loads whether or not `hono` is
 installed; `hono` is its peer because the types need it.
 
@@ -17,7 +17,7 @@ installed; `hono` is its peer because the types need it.
 | `streams.ts` | `streamEvents` and `streamLines`: a reply written an item at a time |
 | `errors.ts` | issues, failures, `validationErrorHandler` |
 | `types.ts` | the types of `routes`: `ApiSpec`, `Routes`, `Scope`, `RouteHandler` |
-| `routable.ts` | `unroutable`: why Hono cannot route an operation; `@nxgt/openapi-codegen` keeps a copy, to warn at generation |
+| `routable.ts` | `unroutable`: why Hono cannot route an operation; `@softistx/openapi-codegen` keeps a copy, to warn at generation |
 | `index.ts` | the package's exports, named one by one |
 
 ## Registration
@@ -154,7 +154,7 @@ from context, so there are no overloads per middleware count.
 
 ## Testing
 
-`test/generate.ts` generates `@nxgt/openapi-codegen`'s fixture specs
+`test/generate.ts` generates `@softistx/openapi-codegen`'s fixture specs
 (`split`, `query`, `kitchen-sink`, `dates`, `streams`) with `hono: true` into
 `test/generated/`, which git ignores; the `test` and `typecheck` scripts run
 it first. The generator is a `workspace:^` devDependency, read from its

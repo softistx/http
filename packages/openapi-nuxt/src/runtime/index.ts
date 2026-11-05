@@ -3,7 +3,7 @@
  * app. Nothing here imports Nuxt, Nitro or h3: they reach it through the
  * templates, so it runs, and is tested, anywhere.
  */
-import type { HttpClientOptions } from '@nxgt/httpyz';
+import type { HttpClientOptions } from '@softistx/httpyz';
 
 /** Anything answering a web `Request`, as a Hono app does. */
 export interface FetchApp<Env = unknown> {
@@ -84,7 +84,7 @@ export function apiHttpOptions(target: ApiTarget): HttpClientOptions {
 	const origin = target.origin ?? globalThis.location?.origin;
 	if (origin === undefined) {
 		throw new Error(
-			'@nxgt/openapi-nuxt: no request event and no page origin to send the call to',
+			'@softistx/openapi-nuxt: no request event and no page origin to send the call to',
 		);
 	}
 	return { baseUrl: new URL(prefix, origin).href };
@@ -126,7 +126,7 @@ export function keyedArgs(
 	const key = typeof rest[0] === 'string' ? (rest.shift() as string) : appended;
 	if (key === undefined || typeof rest[0] !== 'function') {
 		throw new TypeError(
-			'@nxgt/openapi-nuxt: useApiData takes a key, or none, then a handler',
+			'@softistx/openapi-nuxt: useApiData takes a key, or none, then a handler',
 		);
 	}
 	return [key, rest[0], rest[1]];

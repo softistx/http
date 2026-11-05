@@ -16,5 +16,5 @@ namespace Nxgt;
 @extension("x-nxgt-scalar", "EmailAddress")
 scalar emailAddress extends string;
 
-/** `emailAddress`, under the name @nxgt/typespec gave it first. */
+/** `emailAddress`, under the name @softistx/typespec gave it first. */
 alias email = emailAddress;

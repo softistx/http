@@ -3,7 +3,7 @@
 // reach every interface in it; an interface's own override them. Outside an
 // interface, and for any other name, the id is the name as written.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

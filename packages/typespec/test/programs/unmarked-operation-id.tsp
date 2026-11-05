@@ -2,7 +2,7 @@
 // Pets.listPets.
 import "@typespec/http";
 import "@typespec/openapi";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using OpenAPI;

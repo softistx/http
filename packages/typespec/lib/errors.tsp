@@ -8,7 +8,7 @@ using Http;
 namespace Nxgt;
 
 /**
- * Where `@nxgt/openapi-hono` found a request value wrong: a request location,
+ * Where `@softistx/openapi-hono` found a request value wrong: a request location,
  * or `response` for a reply the spec does not declare.
  */
 @friendlyName("ValidationTarget")
@@ -22,7 +22,7 @@ union ValidationTarget {
   "response",
 }
 
-/** One value `@nxgt/openapi-hono` refused, and why. */
+/** One value `@softistx/openapi-hono` refused, and why. */
 @friendlyName("ValidationIssue")
 model ValidationIssue {
   target: ValidationTarget;
@@ -40,7 +40,7 @@ model ValidationIssue {
   message: string;
 }
 
-/** The body of an error reply, as `@nxgt/openapi-hono` sends it. */
+/** The body of an error reply, as `@softistx/openapi-hono` sends it. */
 model ErrorBody<Status extends integer> {
   /** The reply's status, repeated in the body. */
   status: Status;
@@ -53,7 +53,7 @@ model ErrorBody<Status extends integer> {
 }
 
 /**
- * The 400. `@nxgt/openapi-hono` sends it with the `issues` when its
+ * The 400. `@softistx/openapi-hono` sends it with the `issues` when its
  * validators refuse a request; a handler sends it without them.
  */
 @friendlyName("BadRequestBody")
@@ -154,7 +154,7 @@ model IdempotencyKeyReused {
 }
 
 /**
- * The server failed. With `validateResponses`, `@nxgt/openapi-hono` answers
+ * The server failed. With `validateResponses`, `@softistx/openapi-hono` answers
  * it too when a reply breaks the spec, with `errors.response-validation-failed`.
  */
 @error

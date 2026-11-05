@@ -1,5 +1,5 @@
 /**
- * An error reply's body is the envelope `@nxgt/openapi-hono` sends: a
+ * An error reply's body is the envelope `@softistx/openapi-hono` sends: a
  * `status`, a `message` and a `timestamp`, as `ErrorBody<Status>` declares
  * them. A reply without a body passes: `AuthenticationRequired` has none. So
  * does a reply served as `application/problem+json`: an RFC 9457 problem

@@ -10,18 +10,18 @@ function linted(path: string) {
 	const main = fileURLToPath(new URL(path, import.meta.url));
 	return compile(NodeHost, main, {
 		noEmit: true,
-		linterRuleSet: { extends: ['@nxgt/typespec/recommended'] },
+		linterRuleSet: { extends: ['@softistx/typespec/recommended'] },
 	});
 }
 
 const list = (operation: string) => ({
-	code: '@nxgt/typespec/list-returns-page',
+	code: '@softistx/typespec/list-returns-page',
 	severity: 'warning' as const,
 	message: `${operation} returns an array: return Page<Item> or CursorPage<Item>, which can carry a total or a next cursor.`,
 });
 
 const body = (operation: string, status: string) => ({
-	code: '@nxgt/typespec/error-body-shape',
+	code: '@softistx/typespec/error-body-shape',
 	severity: 'warning' as const,
 	message: `${operation} answers ${status} with a body that is not the nxgt envelope: declare BadRequest, NotFound or another of the library's errors, a body that spreads or extends ErrorBody<Status>, or a problem served as application/problem+json (ProblemResponse<Status>).`,
 });
@@ -42,7 +42,7 @@ it('warns of each rule the recommended set enables', async () => {
 		body('any', '*'),
 		list('list'),
 		{
-			code: '@nxgt/typespec/service-operation-ids',
+			code: '@softistx/typespec/service-operation-ids',
 			severity: 'warning',
 			message:
 				"The service Legacy has no @operationIds: its ids are the emitter's, such as Users_list. Mark the namespace with @operationIds.",

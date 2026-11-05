@@ -2,7 +2,7 @@
 // components.responses and components.headers, with a $ref at each use;
 // @pathServer puts `servers` on one path item. /plain uses none of them.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

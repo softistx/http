@@ -32,7 +32,7 @@ export interface Printing {
 	/** What `expr` needs declared: the date codec. */
 	codecs: Set<string>;
 	/**
-	 * The `@nxgt/zod` exports the schemas call, and `z` when one calls it:
+	 * The `@softistx/zod` exports the schemas call, and `z` when one calls it:
 	 * recorded where the call is printed, never read back from the text, as a
 	 * default or a pattern may hold `z.` too.
 	 */

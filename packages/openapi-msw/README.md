@@ -1,14 +1,23 @@
-# @nxgt/openapi-msw
+# @softistx/openapi-msw
+
+> `@softistx/openapi-msw` is a private package on GitHub Packages; it moved from `@nxgt/openapi-msw` on npm,
+> which gets no new version. Map the scope in `bunfig.toml` and give Bun a token with
+> `read:packages` (`export GITHUB_TOKEN=$(gh auth token)`):
+>
+> ```toml
+> [install.scopes]
+> "@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
+> ```
 
 [MSW](https://mswjs.io) handlers for the operations
-[`@nxgt/openapi-codegen`](https://www.npmjs.com/package/@nxgt/openapi-codegen)
+[`@softistx/openapi-codegen`](../openapi-codegen/README.md)
 generates, bound to the same `operations` table as the client:
 
 - **Typed by their operation.** A handler exists only for a method and a
   path the spec has, and its resolver receives the request's parameters and
   body with their types.
 - **The server's refusals.** A request the spec refuses gets the 400 that
-  [`@nxgt/openapi-hono`](https://www.npmjs.com/package/@nxgt/openapi-hono)
+  [`@softistx/openapi-hono`](../openapi-hono/README.md)
   answers, with the same issues.
 - **Responses typed by their status.** In `response.ok({ … })` or
   `response(201).json({ … })`, the status comes first and types the body, so
@@ -17,7 +26,7 @@ generates, bound to the same `operations` table as the client:
   throws, and the test fails instead of passing on a stale mock.
 
 ```ts
-import { createOpenApiMsw } from '@nxgt/openapi-msw';
+import { createOpenApiMsw } from '@softistx/openapi-msw';
 import { setupServer } from 'msw/node';
 import { operations } from './generated/operations';
 
@@ -36,10 +45,10 @@ export const server = setupServer(...handlers);
 ## Install
 
 ```sh
-bun add -d @nxgt/openapi-msw msw @nxgt/openapi-httpyz @nxgt/httpyz
+bun add -d @softistx/openapi-msw msw @softistx/openapi-httpyz @softistx/httpyz
 ```
 
-`msw` 2, `@nxgt/openapi-httpyz`, `@nxgt/httpyz` and `typescript` 6 or 7
+`msw` 2, `@softistx/openapi-httpyz`, `@softistx/httpyz` and `typescript` 6 or 7
 (`^6.0.3 || ^7.0.0`) are peers. The mock reads
 the `operations` table through the binding's types, and checks with the
 client's schema checker.
@@ -47,11 +56,11 @@ client's schema checker.
 ## Setup
 
 Generate the spec's code with
-[`@nxgt/openapi-codegen`](https://www.npmjs.com/package/@nxgt/openapi-codegen),
+[`@softistx/openapi-codegen`](../openapi-codegen/README.md),
 then bind its `operations` table:
 
 ```ts
-import { createOpenApiMsw } from '@nxgt/openapi-msw';
+import { createOpenApiMsw } from '@softistx/openapi-msw';
 import { operations } from './generated/operations';
 
 export const mock = createOpenApiMsw(operations, {
@@ -61,7 +70,7 @@ export const mock = createOpenApiMsw(operations, {
 
 `baseUrl` is where the app calls the API. Without it, the paths match on any
 origin. Every type is inferred from the table, as
-[`createOpenApiClient`](https://www.npmjs.com/package/@nxgt/openapi-httpyz)
+[`createOpenApiClient`](../openapi-httpyz/README.md)
 infers it.
 
 ## Handlers
@@ -180,7 +189,7 @@ the network's `Response`.
 
 ## Validation
 
-- **The request.** It is read and checked as `@nxgt/openapi-hono` reads and
+- **The request.** It is read and checked as `@softistx/openapi-hono` reads and
   checks it, with the validators of the same `operations` table. A request
   the server would refuse is answered with its 400, and the resolver does
   not run:

@@ -10,7 +10,7 @@ list with `PageParameters` and `SortParameters`:
 
 ```tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

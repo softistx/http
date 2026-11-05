@@ -1,6 +1,6 @@
 /**
  * The error replies of `lib/errors.tsp`, compiled from the `errors` fixture,
- * generated, and served by `@nxgt/openapi-hono` with its reply checks on:
+ * generated, and served by `@softistx/openapi-hono` with its reply checks on:
  * what the engine and a handler send must be what the library declares.
  */
 import { describe, expect, it } from 'bun:test';

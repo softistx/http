@@ -45,10 +45,10 @@ it('lists files that exist, and the packages they import', async () => {
 	for (const { path } of files) {
 		await access(new URL(path, templates));
 	}
-	expect(libraries).toContain('@nxgt/typespec');
-	expect(libraries).toContain('@nxgt/openapi-codegen');
+	expect(libraries).toContain('@softistx/typespec');
+	expect(libraries).toContain('@softistx/openapi-codegen');
 	expect(libraries).toContain('@typespec/openapi3');
-	expect(Object.keys(emitters)).toEqual(['@nxgt/typespec']);
+	expect(Object.keys(emitters)).toEqual(['@softistx/typespec']);
 });
 
 it('scaffolds a spec that compiles and passes the linter', async () => {

@@ -1,6 +1,6 @@
 /**
  * `SortParameters`, from `lib/sorting.tsp`, on the blog fixture's authors,
- * served by `@nxgt/openapi-hono` with its checks on: the filters the spec
+ * served by `@softistx/openapi-hono` with its checks on: the filters the spec
  * writes, a sort by one of the fields it names, and the author's other
  * operations.
  */

@@ -43,7 +43,7 @@ const isRegExp = (pattern: string): boolean =>
 		}
 	});
 
-/** A scalar name `@nxgt/typespec` does not declare is checked by its `pattern` (a string) or bounds (a number) alone. */
+/** A scalar name `@softistx/typespec` does not declare is checked by its `pattern` (a string) or bounds (a number) alone. */
 function warnUnknownScalar(
 	state: ScalarState,
 	scalar: string,
@@ -55,7 +55,7 @@ function warnUnknownScalar(
 	state.warnedFormats.add(key);
 	state.diagnostics.warning(
 		'unknown_scalar',
-		`\`x-nxgt-scalar: ${scalar}\` is not a scalar of @nxgt/typespec; it is checked by its \`${rule}\` alone`,
+		`\`x-nxgt-scalar: ${scalar}\` is not a scalar of @softistx/typespec; it is checked by its \`${rule}\` alone`,
 		child(at, 'x-nxgt-scalar'),
 	);
 }
@@ -77,7 +77,7 @@ export function stringNode(
 		return { kind: 'binary' };
 	}
 	const node: StringNode = { kind: 'string' };
-	// A scalar of @nxgt/typespec names its own rule: its `pattern` is that rule,
+	// A scalar of @softistx/typespec names its own rule: its `pattern` is that rule,
 	// and a Zod format validator would only second-guess it (`z.url()` trims,
 	// `z.email()` refuses a punycode top-level label). Its format is no surprise
 	// worth a warning either. `date-time` stays: the `dates: 'date'` option

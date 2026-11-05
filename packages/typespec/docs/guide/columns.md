@@ -9,7 +9,7 @@ with, as models to spread. The other scalars, by category, are in
 
 ```tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

@@ -98,7 +98,7 @@ export function pathServer(
 }
 
 /**
- * Each marked target must be emitted by `@nxgt/typespec`: `@typespec/openapi3`
+ * Each marked target must be emitted by `@softistx/typespec`: `@typespec/openapi3`
  * would write the copies, or drop the servers, without a word.
  */
 export function validateComponents(program: Program): void {

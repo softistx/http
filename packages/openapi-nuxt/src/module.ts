@@ -1,5 +1,5 @@
 /**
- * `@nxgt/openapi-nuxt`: the Nuxt module. It mounts a Hono app in Nitro under
+ * `@softistx/openapi-nuxt`: the Nuxt module. It mounts a Hono app in Nitro under
  * a prefix, and gives the app a client bound to the spec, `useApi()`, which
  * during SSR calls that app in process.
  */
@@ -56,7 +56,7 @@ export interface ModuleOptions {
 	/**
 	 * TanStack Query for the client: `useApiQueries()`, `useApiQuery()` and
 	 * `useApiMutation()`, auto-imported, over Vue Query. Needs
-	 * `@tanstack/vue-query` and `@nxgt/httpyz-query` installed.
+	 * `@tanstack/vue-query` and `@softistx/httpyz-query` installed.
 	 */
 	query?: boolean | QueryOptions;
 }
@@ -78,7 +78,7 @@ export interface QueryOptions {
 }
 
 /** What `query` needs installed in the app. */
-const QUERY_PACKAGES = ['@tanstack/vue-query', '@nxgt/httpyz-query'];
+const QUERY_PACKAGES = ['@tanstack/vue-query', '@softistx/httpyz-query'];
 
 /** The Nitro handler's module id. */
 const HANDLER = '#nxgt/openapi-nuxt/handler.mjs';
@@ -88,7 +88,7 @@ export function normalizePrefix(prefix: string): string {
 	const trimmed = `/${prefix}`.replace(/\/+/g, '/').replace(/\/$/, '');
 	if (trimmed === '' || /[?#]/.test(trimmed)) {
 		throw new Error(
-			`@nxgt/openapi-nuxt: prefix ${JSON.stringify(prefix)} names no path to mount the app under, such as /api`,
+			`@softistx/openapi-nuxt: prefix ${JSON.stringify(prefix)} names no path to mount the app under, such as /api`,
 		);
 	}
 	return trimmed;
@@ -96,13 +96,13 @@ export function normalizePrefix(prefix: string): string {
 
 const openapiNuxt: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 	meta: {
-		name: '@nxgt/openapi-nuxt',
+		name: '@softistx/openapi-nuxt',
 		configKey: 'openapi',
 		compatibility: { nuxt: '>=4.0.0' },
 	},
 	defaults: { prefix: '/api' },
 	async setup(options, nuxt) {
-		const logger = useLogger('@nxgt/openapi-nuxt');
+		const logger = useLogger('@softistx/openapi-nuxt');
 		const prefix = normalizePrefix(options.prefix ?? '/api');
 		const resolver = createResolver(import.meta.url);
 		const runtime = await resolvePath(resolver.resolve('./runtime/index'));
@@ -175,7 +175,7 @@ const openapiNuxt: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 				for (const id of QUERY_PACKAGES) {
 					if ((await tryResolveModule(id, from)) === undefined) {
 						throw new Error(
-							`@nxgt/openapi-nuxt: \`openapi.query\` needs ${id}. Install it, or leave \`query\` out.`,
+							`@softistx/openapi-nuxt: \`openapi.query\` needs ${id}. Install it, or leave \`query\` out.`,
 						);
 					}
 				}

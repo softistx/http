@@ -65,16 +65,16 @@ it('checks its verb as a QUERY, and refuses it off a POST', async () => {
 		})),
 	).toEqual([
 		{
-			code: '@nxgt/typespec/query-method-not-post',
+			code: '@softistx/typespec/query-method-not-post',
 			severity: 'error',
 			message:
-				'list is marked @queryMethod and sent with GET: @queryMethod marks a @post, which @nxgt/typespec writes as a QUERY in OpenAPI 3.2. Make it a @post.',
+				'list is marked @queryMethod and sent with GET: @queryMethod marks a @post, which @softistx/typespec writes as a QUERY in OpenAPI 3.2. Make it a @post.',
 		},
 		...[
 			['findById', 'find', 'GET or HEAD'],
 			['create', 'create', 'POST'],
 		].map(([operation, verb, expected]) => ({
-			code: '@nxgt/typespec/verb-method-mismatch',
+			code: '@softistx/typespec/verb-method-mismatch',
 			severity: 'warning' as const,
 			message: `${operation} is sent with QUERY, where its verb ${verb} is sent with ${expected}. Give it that method, or a name that is not a verb.`,
 		})),

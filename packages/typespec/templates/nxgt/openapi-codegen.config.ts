@@ -1,4 +1,4 @@
-import { defineConfig } from '@nxgt/openapi-codegen';
+import { defineConfig } from '@softistx/openapi-codegen';
 
 export default defineConfig({
 	input: 'openapi/openapi.yaml',

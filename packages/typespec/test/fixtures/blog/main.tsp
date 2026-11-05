@@ -2,7 +2,7 @@
 // and its interface, and this file, which only assembles them.
 // @operationIds on the namespace: each operation's id is its name.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 import "./authors.tsp";
 import "./posts.tsp";
 import "./comments.tsp";

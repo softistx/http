@@ -10,7 +10,7 @@ export type Enums = 'object' | 'union';
 /** A `date-time` as the string JSON carries, or decoded to a `Date`. */
 export type Dates = 'string' | 'date';
 
-/** How a scalar of `@nxgt/typespec` is validated: by its `pattern`, or by the schema of `@nxgt/zod`. */
+/** How a scalar of `@softistx/typespec` is validated: by its `pattern`, or by the schema of `@softistx/zod`. */
 export type Scalars = 'pattern' | 'exact';
 
 /** What an object does with undeclared keys once the `unknownKeys` default is applied. */
@@ -32,8 +32,8 @@ export interface EmitOptions {
 	/** `date-time` as a string (the default), or decoded to a `Date` by a codec. */
 	dates?: Dates;
 	/**
-	 * A scalar of `@nxgt/typespec` by its pattern (the default), or by its
-	 * `@nxgt/zod` schema, the spec's `pattern` and length bounds kept on top as
+	 * A scalar of `@softistx/typespec` by its pattern (the default), or by its
+	 * `@softistx/zod` schema, the spec's `pattern` and length bounds kept on top as
 	 * `.check()`s.
 	 */
 	scalars?: Scalars;

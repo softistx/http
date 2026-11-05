@@ -8,8 +8,8 @@
  * Two outputs, from two tools:
  *
  *   - JavaScript, from `Bun.build` with `packages: 'external'`. A library must
- *     not bundle its dependencies: `@nxgt/openapi-httpyz` bundling its own
- *     copy of `@nxgt/httpyz` would give an app two `ValidationError` classes,
+ *     not bundle its dependencies: `@softistx/openapi-httpyz` bundling its own
+ *     copy of `@softistx/httpyz` would give an app two `ValidationError` classes,
  *     and an `instanceof` that fails for one of them.
  *   - Declarations, from `tsc --emitDeclarationOnly` against
  *     `tsconfig.build.json`, which excludes the `*.spec.ts` files that
@@ -70,7 +70,7 @@ const result = await Bun.build({
 	packages: 'external',
 	// Shared modules become ONE chunk every entry point imports, instead of being
 	// inlined into each. Without it a package with several entry points hands an
-	// app two copies of its OWN classes: `@nxgt/httpyz` was defining
+	// app two copies of its OWN classes: `@softistx/httpyz` was defining
 	// `ValidationError`, `NetworkError`, `TimeoutError`, `ReplyStatusError`,
 	// `ClientError` and `UndeclaredStatusError` once in `dist/index.js` and again
 	// in `dist/integration/index.js`, because `/integration` re-exports `METHODS`

@@ -2,22 +2,25 @@ import { describe, expect, test } from 'bun:test';
 import { accessProblems, manifestShapeProblems } from './manifest';
 
 describe('manifestShapeProblems', () => {
-	const httpyz = { name: '@nxgt/httpyz', version: '0.4.0' };
+	const httpyz = { name: '@softistx/httpyz', version: '0.4.0' };
 	const binding = (peerDependencies: Record<string, string>) => ({
-		name: '@nxgt/openapi-httpyz',
+		name: '@softistx/openapi-httpyz',
 		version: '0.3.0',
 		peerDependencies,
 	});
 
 	test('accepts a caret range on a sibling that includes it', () => {
 		expect(
-			manifestShapeProblems([httpyz, binding({ '@nxgt/httpyz': '^0.4.0' })]),
+			manifestShapeProblems([
+				httpyz,
+				binding({ '@softistx/httpyz': '^0.4.0' }),
+			]),
 		).toEqual([]);
 	});
 
 	test('refuses an exact pin on a sibling: two copies, two ValidationError classes', () => {
 		expect(
-			manifestShapeProblems([httpyz, binding({ '@nxgt/httpyz': '0.4.0' })]),
+			manifestShapeProblems([httpyz, binding({ '@softistx/httpyz': '0.4.0' })]),
 		).toEqual([expect.stringContaining('pins a sibling exactly')]);
 	});
 
@@ -25,7 +28,7 @@ describe('manifestShapeProblems', () => {
 		expect(
 			manifestShapeProblems([
 				{
-					name: '@nxgt/httpyz',
+					name: '@softistx/httpyz',
 					dependencies: { a: 'workspace:^' },
 					devDependencies: { b: 'workspace:*' },
 				},
@@ -36,7 +39,7 @@ describe('manifestShapeProblems', () => {
 	test('refuses a package that lists itself', () => {
 		expect(
 			manifestShapeProblems([
-				{ ...httpyz, dependencies: { '@nxgt/httpyz': '.' } },
+				{ ...httpyz, dependencies: { '@softistx/httpyz': '.' } },
 			]),
 		).toEqual([expect.stringContaining('lists itself')]);
 	});
@@ -45,45 +48,47 @@ describe('manifestShapeProblems', () => {
 		expect(
 			manifestShapeProblems([
 				{
-					name: '@nxgt/httpyz',
+					name: '@softistx/httpyz',
 					dependencies: { a: 'link:../a' },
 					optionalDependencies: { b: 'file:../b' },
 					devDependencies: { c: 'link:../c' },
 				},
 			]),
 		).toEqual([
-			'@nxgt/httpyz: dependencies.a = link:../a',
-			'@nxgt/httpyz: optionalDependencies.b = file:../b',
+			'@softistx/httpyz: dependencies.a = link:../a',
+			'@softistx/httpyz: optionalDependencies.b = file:../b',
 		]);
 	});
 });
 
 describe('accessProblems', () => {
-	test('accepts a scoped package published as public', () => {
+	test('accepts a package published restricted to GitHub Packages', () => {
 		expect(
 			accessProblems({
-				name: '@nxgt/httpyz',
-				publishConfig: { access: 'public' },
+				name: '@softistx/httpyz',
+				publishConfig: {
+					registry: 'https://npm.pkg.github.com',
+					access: 'restricted',
+				},
 			}),
 		).toEqual([]);
 	});
 
-	test('passes an unscoped package, which npm publishes as public', () => {
-		expect(accessProblems({ name: 'nxgt-tool' })).toEqual([]);
-	});
-
-	test('refuses a scoped package published as restricted', () => {
+	test('refuses a package left on npmjs, public', () => {
 		expect(
 			accessProblems({
-				name: '@nxgt/httpyz',
-				publishConfig: { access: 'restricted' },
+				name: '@softistx/httpyz',
+				publishConfig: {
+					registry: 'https://registry.npmjs.org',
+					access: 'public',
+				},
 			}),
 		).toHaveLength(1);
 	});
 
-	test('refuses a scoped package with no publishConfig', () => {
-		expect(accessProblems({ name: '@nxgt/httpyz' })).toEqual([
-			'@nxgt/httpyz: publishConfig.access is not "public"; bun publish would publish this scoped package as restricted',
+	test('refuses a package with no publishConfig', () => {
+		expect(accessProblems({ name: '@softistx/httpyz' })).toEqual([
+			expect.stringContaining('publishConfig must be'),
 		]);
 	});
 });

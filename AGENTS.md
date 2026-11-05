@@ -4,32 +4,34 @@ Instructions for any coding agent working in `nxgt-http`.
 
 ## What this repository is
 
-The `@nxgt/*` packages for HTTP APIs, published to the public npm registry:
+The `@softistx/*` packages for HTTP APIs, published to GitHub Packages (private).
+They were `@nxgt/*` on public npm until 2026-11-04, when the owner approved the
+move; the old `@nxgt/*` versions on npm are deprecated and get no new release:
 
 | package | what it is |
 | --- | --- |
-| `@nxgt/httpyz` | a typed HTTP client over the standard `fetch`, standalone: typed paths, replies checked with any Standard Schema, middleware, auth, retries |
-| `@nxgt/openapi-codegen` | the generator: an OpenAPI 3.1/3.2 spec in, TypeScript types and Zod 4 schemas out, from one intermediate representation |
-| `@nxgt/openapi-hono` | the runtime the generated `hono.ts` binds to its spec: typed Hono routes that validate, then call the handler |
-| `@nxgt/openapi-httpyz` | the binding of the generated operations onto `@nxgt/httpyz` |
-| `@nxgt/httpyz-query` | TanStack Query options for the calls of an `@nxgt/httpyz` client |
-| `@nxgt/datasource-rest` | a REST service called from a GraphQL resolver through the bound client: token forwarding, a shared cache, its own `DataSourceError` |
-| `@nxgt/openapi-msw` | MSW handlers for the generated operations: the request read and refused as the server does, replies typed and checked against the spec |
-| `@nxgt/openapi-nuxt` | a Nuxt module: the Hono app served by Nitro under a prefix, and `useApi()`, the bound client, which calls it in process during SSR |
-| `@nxgt/typespec` | a TypeSpec library of nxgt's HTTP conventions, which a spec is written with before it is compiled to OpenAPI 3.1 or 3.2 and generated |
+| `@softistx/httpyz` | a typed HTTP client over the standard `fetch`, standalone: typed paths, replies checked with any Standard Schema, middleware, auth, retries |
+| `@softistx/openapi-codegen` | the generator: an OpenAPI 3.1/3.2 spec in, TypeScript types and Zod 4 schemas out, from one intermediate representation |
+| `@softistx/openapi-hono` | the runtime the generated `hono.ts` binds to its spec: typed Hono routes that validate, then call the handler |
+| `@softistx/openapi-httpyz` | the binding of the generated operations onto `@softistx/httpyz` |
+| `@softistx/httpyz-query` | TanStack Query options for the calls of an `@softistx/httpyz` client |
+| `@softistx/datasource-rest` | a REST service called from a GraphQL resolver through the bound client: token forwarding, a shared cache, its own `DataSourceError` |
+| `@softistx/openapi-msw` | MSW handlers for the generated operations: the request read and refused as the server does, replies typed and checked against the spec |
+| `@softistx/openapi-nuxt` | a Nuxt module: the Hono app served by Nitro under a prefix, and `useApi()`, the bound client, which calls it in process during SSR |
+| `@softistx/typespec` | a TypeSpec library of nxgt's HTTP conventions, which a spec is written with before it is compiled to OpenAPI 3.1 or 3.2 and generated |
 
 They were extracted from `softistx/nxgt-core` on 2026-09-13 with their
 history (`git filter-repo`). Before that, the client was `@nxgt/openapi-client`
 and then `@nxgt/http-client`, and the Hono runtime was the
-`@nxgt/openapi-codegen/hono` subpath. Codegen 0.1.0, with that subpath, was
+`@softistx/openapi-codegen/hono` subpath. Codegen 0.1.0, with that subpath, was
 published from nxgt-core; everything after it comes from here.
-`@nxgt/datasource-rest` followed on 2026-09-14, after its 1.0.3, with its
+`@softistx/datasource-rest` followed on 2026-09-14, after its 1.0.3, with its
 history: it is an integration of the generated operations, so it lives with
 them.
 
 The client is **standalone first**: everything it does works without a spec
 or generated code. OpenAPI is one integration, in its own package. A feature
-lands in `@nxgt/httpyz` first, and in the binding second.
+lands in `@softistx/httpyz` first, and in the binding second.
 
 ## Layering
 
@@ -51,46 +53,46 @@ resolves through `node_modules` to the sibling's `dist/`. `bun run --filter`
 builds in that dependency order. There is no tsconfig `paths` to a sibling and
 no relative import into one.
 
-- `@nxgt/openapi-httpyz` has `@nxgt/httpyz` as a peer, and as a
+- `@softistx/openapi-httpyz` has `@softistx/httpyz` as a peer, and as a
   devDependency to build against. The generator and the Hono runtime are
   devDependencies: its specs serve the fixture they generate.
-- `@nxgt/httpyz-query` has `@nxgt/httpyz` and `@tanstack/query-core` as
+- `@softistx/httpyz-query` has `@softistx/httpyz` and `@tanstack/query-core` as
   peers. It imports nothing of TanStack's at runtime, only its types, so any
   adapter takes what it returns; its specs run query-core's own `QueryClient`.
-  Its `./openapi` subpath imports `@nxgt/openapi-httpyz`'s types only, an
+  Its `./openapi` subpath imports `@softistx/openapi-httpyz`'s types only, an
   optional peer; the generator is a devDependency, for its fixtures.
-- `@nxgt/datasource-rest` has `@nxgt/httpyz` and `@nxgt/openapi-httpyz` as
+- `@softistx/datasource-rest` has `@softistx/httpyz` and `@softistx/openapi-httpyz` as
   peers, and as devDependencies to build against; the generator is a
   devDependency, for its fixtures. It depends on no exception package: its
   `DataSourceError` is its own, as each package here keeps its errors.
-- `@nxgt/openapi-msw` has `@nxgt/httpyz`, `@nxgt/openapi-httpyz` and `msw`
+- `@softistx/openapi-msw` has `@softistx/httpyz`, `@softistx/openapi-httpyz` and `msw`
   as peers, and as devDependencies to build against. It reads the
   `operations` table through openapi-httpyz's types and checks with httpyz's
-  `check`; it does not depend on `@nxgt/openapi-hono`, which would pull in
+  `check`; it does not depend on `@softistx/openapi-hono`, which would pull in
   Hono. The generator is a devDependency, for its fixtures.
-- `@nxgt/openapi-nuxt` has `@nxgt/httpyz`, `@nxgt/openapi-httpyz` and `nuxt`
+- `@softistx/openapi-nuxt` has `@softistx/httpyz`, `@softistx/openapi-httpyz` and `nuxt`
   as peers: the client it writes into the app imports them. `hono` is an
-  optional peer, for its `./hono` subpath. `@nxgt/httpyz-query`,
+  optional peer, for its `./hono` subpath. `@softistx/httpyz-query`,
   `@tanstack/vue-query` and `vue` are optional peers too, for its `./query`
   subpath: the module imports it only with `query` set. `@nuxt/kit`, `@nuxt/schema` and
   `h3`, for the event's type, are its only dependencies. It does not depend on
-  `@nxgt/openapi-hono`: it serves any app with a `fetch(request)`. The
+  `@softistx/openapi-hono`: it serves any app with a `fetch(request)`. The
   generator, openapi-hono and Nuxt are devDependencies, for `test/app`, a
   Nuxt app its specs build with `nuxi` under Node, serve and call over HTTP.
   That is why CI sets up Node 22 beside Bun. Its `typecheck` runs
   `nuxi prepare`, then checks the app's `.ts` with the app's own tsconfig.
-- `@nxgt/typespec` has `@typespec/compiler`, `@typespec/http` and
+- `@softistx/typespec` has `@typespec/compiler`, `@typespec/http` and
   `@typespec/openapi` as peers:
   its conventions are `.tsp` files under `lib/`, reached through `tspMain` and
   the `typespec` export condition. `lib/main.tsp` imports `../dist/index.js`,
   the build of `src/`: the library's `$lib` and its decorators, which the
   compiler loads only through that import. So a fixture compiles only once the
-  package is built, as CI does. The generator, `@nxgt/openapi-hono` and
-  `@nxgt/zod` (from outside the repository: `src/scalars.spec.ts` runs the
+  package is built, as CI does. The generator, `@softistx/openapi-hono` and
+  `@softistx/zod` (from outside the repository: `src/scalars.spec.ts` runs the
   numeric scalars through the schemas the generated code imports)
   are devDependencies: `test/generate.ts` compiles each fixture's `.tsp`,
   generates it, and its specs serve it. A fixture imports the package by its
-  own name, `import "@nxgt/typespec"`, as an app does; TypeSpec resolves the
+  own name, `import "@softistx/typespec"`, as an app does; TypeSpec resolves the
   self-reference through the package's `exports`. Each fixture compiles to
   OpenAPI 3.1 and 3.2 alike, `<case>/3.1.0/openapi.yaml` and
   `<case>/3.2.0/openapi.yaml`, generated and served both ways; both are
@@ -110,7 +112,7 @@ no relative import into one.
   spec. `lib/scalars/<category>/<kebab-name>.tsp` holds one scalar per file,
   each category imported by `lib/scalars/<category>.tsp`. `test/scalars/` is
   the registry that `src/scalars.spec.ts` holds them to (names, files,
-  imports, emitted component, samples served through `@nxgt/openapi-hono`). A
+  imports, emitted component, samples served through `@softistx/openapi-hono`). A
   scalar added to `@nxgt/graphql-scalars` goes into `GRAPHQL_SCALARS`, then its
   category. `templates/` is the `tsp init` template, shipped in the tarball:
   `src/template.spec.ts` fills in its placeholders into the gitignored
@@ -118,17 +120,17 @@ no relative import into one.
   inside the repository: it writes `package.json`, `main.tsp` and the rest
   into the current directory, over the package's own; try it from a scratch
   directory.
-- `@nxgt/openapi-hono` has the generator as a devDependency, for its
+- `@softistx/openapi-hono` has the generator as a devDependency, for its
   fixtures. The one `paths` entry left is its own name, so that the
   generated `hono.ts` in its fixtures runs the engine the specs import from
   `src`, not a build of it.
-- `@nxgt/openapi-codegen` depends on no sibling. `@nxgt/zod` (`^0.1.3`), from outside the repository, is its optional peer
+- `@softistx/openapi-codegen` depends on no sibling. `@softistx/zod` (`^0.1.3`), from outside the repository, is its optional peer
   and a devDependency: the code generated with `scalars: 'exact'` imports it,
   the generator never does. `src/ir/schema/nxgt-scalars.ts` hardcodes the scalar-name to export table
   (the IR reads it for the `unknown_scalar` warning, so the table sits below
   the emitter that prints it, `src/emit/nxgt-zod.ts`), and `nxgt-scalars.spec.ts`
-  holds it to `@nxgt/zod`'s `scalarSchemas`. Its fixtures' `hono.ts` is
-  excluded from its typecheck, and `@nxgt/openapi-hono` type-checks and runs
+  holds it to `@softistx/zod`'s `scalarSchemas`. Its fixtures' `hono.ts` is
+  excluded from its typecheck, and `@softistx/openapi-hono` type-checks and runs
   the same files against itself. `typecheck:generated` checks them all, the
   conformance ones included, against the runtime's built declarations; `hono`
   is a devDependency of the generator for that. It does not depend on alxia
@@ -149,8 +151,8 @@ the package that sits above.
 Every package is built by the root `build.ts`, as `bun run ../../build.ts`:
 
 - **JavaScript**, from `Bun.build` with `packages: 'external'`. A library must
-  never bundle its dependencies: `@nxgt/openapi-httpyz` bundling a copy of
-  `@nxgt/httpyz` would give an app two `ValidationError` classes.
+  never bundle its dependencies: `@softistx/openapi-httpyz` bundling a copy of
+  `@softistx/httpyz` would give an app two `ValidationError` classes.
 - **Declarations**, from `tsc --emitDeclarationOnly` against
   `tsconfig.build.json`, which excludes `*.spec.ts`.
 
@@ -179,11 +181,11 @@ Rules carried over from nxgt-core, each learned from a shipped defect:
   `tsconfig.build.json` excludes only `test/` and `**/*.spec.ts`; the only
   other kind under a `src/` is openapi-codegen's `__snapshots__/*.snap`,
   which `tsc` does not emit and `files` does not list, so no tarball holds
-  any today. This check is what holds that. It refuses a scoped package
-  without `publishConfig.access: "public"` (`<package>: publishConfig.access
-  is not "public"; …`): `scripts/publish.ts` runs `bun publish`, which never
-  reads the changeset config's `access`, and npm publishes a scoped package
-  as restricted by default. And once the tarballs are installed, it reads
+  any today. This check is what holds that. It refuses a package whose
+  `publishConfig` is not exactly `{ "registry": "https://npm.pkg.github.com",
+  "access": "restricted" }` (`<package>: publishConfig must be …`):
+  `scripts/publish.ts` runs `bun publish`, which never reads the changeset
+  config's `access`. And once the tarballs are installed, it reads
   every built import, the `.js` through Bun's own scanner and the `.d.ts`
   through `declarations.ts`, since a declaration file's imports are
   type-only and Bun's scanner drops those. It fails one that names a package
@@ -243,7 +245,7 @@ Rules carried over from nxgt-core, each learned from a shipped defect:
   `verify:artifacts` hold it: `emit.ts` emits each declaration fixture under
   `bundler` and under `nodenext`, and the last stage, `nodenext.ts`, compiles
   a consumer under `module: nodenext` with `skipLibCheck: false` that imports
-  every subpath of every package from the install, and for `@nxgt/httpyz`
+  every subpath of every package from the install, and for `@softistx/httpyz`
   expects an unknown `createHttpClient` option to be an error (an `any` would
   make the `@ts-expect-error` unused). Only errors in `node_modules/@nxgt/`
   and in the fixture count: a dependency's own declarations are not ours.
@@ -253,21 +255,21 @@ Rules carried over from nxgt-core, each learned from a shipped defect:
   can be proposed to the others. Hand-written `.d.ts` files are copied
   untouched, so none may import a sibling without its extension.
 - **Build before typecheck and tests.** `exports` points at `dist/`, so on a
-  clean checkout `@nxgt/httpyz` resolves to nothing for the binding. CI builds
+  clean checkout `@softistx/httpyz` resolves to nothing for the binding. CI builds
   first. `bun run build`, `typecheck` and `test` run the packages through
   `scripts/workspace.ts`, alxia's, which starts a package only once every
   sibling it names in any dependency field has finished, and the ones of
   one wave in parallel: `bun run --filter` started dependents beside their
-  dependencies on a clean checkout in alxia. Five waves here: `@nxgt/httpyz`
-  and the generator, then `@nxgt/openapi-hono`, then `@nxgt/openapi-httpyz`
-  and `@nxgt/typespec`, then `@nxgt/datasource-rest`, `@nxgt/httpyz-query`
-  and `@nxgt/openapi-msw`, then `@nxgt/openapi-nuxt`.
+  dependencies on a clean checkout in alxia. Five waves here: `@softistx/httpyz`
+  and the generator, then `@softistx/openapi-hono`, then `@softistx/openapi-httpyz`
+  and `@softistx/typespec`, then `@softistx/datasource-rest`, `@softistx/httpyz-query`
+  and `@softistx/openapi-msw`, then `@softistx/openapi-nuxt`.
 - **CI's "Newest peers" job tests the newest end of every peer range**, as
   of the day it runs. It comes from alxia, not from a defect here. The CI
   job runs the lockfile: whatever each package's devDependency range, a
   caret here, resolved to at the last install, which grows older with the
   lockfile. No job tests the lower bound of a peer range — `msw` 2.0.0,
-  `nuxt` 4.0.0, `hono` 4.0.0 for `@nxgt/openapi-nuxt`, TanStack Query
+  `nuxt` 4.0.0, `hono` 4.0.0 for `@softistx/openapi-nuxt`, TanStack Query
   5.90.0, `vue` 3.5.0 — so that floor is a claim, not a measurement.
   `scripts/newest-peers.ts`, after alxia's and nxgt-data's, rewrites every manifest that installs a
   peer to the newest end of the range: the last alternative of an `a || b`
@@ -280,8 +282,8 @@ Rules carried over from nxgt-core, each learned from a shipped defect:
   `overrides`. One range is one version in the tree, and two zods would be
   two schemas no `instanceof` survives. A peer that nobody installs fails
   the script, and so do two packages that disagree on a range — except two
-  carets of one major, which end at the same version: `@nxgt/openapi-hono`
-  peers on `hono` `^4.13.4` and `@nxgt/openapi-nuxt` on `^4.0.0`, and both
+  carets of one major, which end at the same version: `@softistx/openapi-hono`
+  peers on `hono` `^4.13.4` and `@softistx/openapi-nuxt` on `^4.0.0`, and both
   get `^4.13.4`, the narrower, which both accept. The job is informational,
   as alxia's and nxgt-data's are: an upstream release can turn it red with
   no change here, so read it, and do not make it a required check. Run by
@@ -304,14 +306,14 @@ Rules carried over from nxgt-core, each learned from a shipped defect:
   CI with a newer Biome than anyone ran locally. Raising Biome is a lock bump
   that moves the `$schema` with it: 2.5.15 today, as alxia's and nxgt-data's.
   `biome.json` is alxia's too. Beyond the recommended rules it turns
-  `noConfusingVoidType` off — `@nxgt/httpyz-query`'s `OperationVariables`
+  `noConfusingVoidType` off — `@softistx/httpyz-query`'s `OperationVariables`
   and `mutationFn` take `void`, not `undefined`, so `mutate()` can be called
-  with nothing, and `@nxgt/openapi-msw`'s `MockResult` is
+  with nothing, and `@softistx/openapi-msw`'s `MockResult` is
   `MockResponse | undefined | void` — `useLiteralKeys` off, since it would
   turn the bracket reads `noPropertyAccessFromIndexSignature` asks for back
   into dots, and `noBannedTypes` up to an error; the `{}` that mean "adds no
-  field", in `@nxgt/openapi-msw`'s `mock/types.ts` and as the default `Env`
-  of `@nxgt/openapi-nuxt`'s `createHonoApp`, carry their own `biome-ignore`.
+  field", in `@softistx/openapi-msw`'s `mock/types.ts` and as the default `Env`
+  of `@softistx/openapi-nuxt`'s `createHonoApp`, carry their own `biome-ignore`.
 - **Every job has a `timeout-minutes`**, sized from the runs measured up to
   2026-09-27: 8 for CI, whose job took 1 to 2 minutes, and 10 for the
   release, which took under a minute and a half — generous, since a publish
@@ -348,8 +350,8 @@ now the packages' own source holds them too.
 - **An option a caller is likely to hold as a maybe-missing value, and whose
   `undefined` the package treats as left out, is typed `?: T | undefined`**,
   so a caller under `exactOptionalPropertyTypes` can pass it as it is. So far:
-  `@nxgt/httpyz`'s `fetch`, the generator's `lint` and `loadDocument`'s
-  `fs`, and `@nxgt/datasource-rest`'s `Paginated` `data` and `metadata`. A field the package itself writes as
+  `@softistx/httpyz`'s `fetch`, the generator's `lint` and `loadDocument`'s
+  `fs`, and `@softistx/datasource-rest`'s `Paginated` `data` and `metadata`. A field the package itself writes as
   `undefined` is typed so too, since it is there: the IR's `title`,
   `apiVersion`, `summary`, `description`, `body`, a media's `schema` and a
   parameter's `deprecated`, `Resolved`'s `summary` and `description`, and
@@ -358,14 +360,14 @@ now the packages' own source holds them too.
   options are still `?: T`, stricter than the run time; widen one when it is
   met. A third party's options, the web's `Request` and `Response` or
   Redocly's `loadConfig`, are given only the keys that have a value
-  (`@nxgt/openapi-msw`'s `initOf`, `configPath === undefined ? {} : { configPath }`):
+  (`@softistx/openapi-msw`'s `initOf`, `configPath === undefined ? {} : { configPath }`):
   an absent key and an `undefined` one are the same to them, but not to the
   types. A `Request`'s `signal` is the exception: `null` means none, and is
-  what `@nxgt/httpyz` passes when a call has none, so that a client-level
+  what `@softistx/httpyz` passes when a call has none, so that a client-level
   `init` never carries one in.
 - **A Hono middleware that returns a response on one path returns on the
   others too**: `await next(); return undefined;`, as `noImplicitReturns`
-  asks, in `@nxgt/openapi-hono`'s validation middleware and its specs.
+  asks, in `@softistx/openapi-hono`'s validation middleware and its specs.
 - **`useDefineForClassFields` is an emit setting, not a check**: `Bun.build`
   reads it, so a class field is defined as JavaScript defines it, an own
   property from construction, in declaration order. Every error class here
@@ -377,14 +379,14 @@ now the packages' own source holds them too.
   `noPropertyAccessFromIndexSignature` and `exactOptionalPropertyTypes`. The
   repository scripts read manifests and the environment, whose keys are
   open, and alxia and nxgt-data copy them from here as they are.
-- `@nxgt/openapi-nuxt`'s `test/app` is checked against the tsconfigs
+- `@softistx/openapi-nuxt`'s `test/app` is checked against the tsconfigs
   `nuxi prepare` writes, not this one: they are Nuxt's.
 - **The checker is `tsc`, not Bun's `bun check`.** Bun 1.4.3 ships a type
   checker, `bun check` (there is no `bun tsc`: that runs `node_modules`'
   `tsc`). Measured on Bun 1.4.3 against `tsc` 6.0.3 on the 13 projects
   `typecheck` covers, from a clean build: the same result everywhere (no
   error, and the same seven errors at the same positions when some were
-  planted in `@nxgt/httpyz`), and 7 to 70 times faster (`@nxgt/openapi-hono`
+  planted in `@softistx/httpyz`), and 7 to 70 times faster (`@softistx/openapi-hono`
   9.0 s → 1.0 s, `tsconfig.generated.json` 5.4 s → 0.1 s). It still does
   not replace `tsc`, for three reasons:
   - it embeds its own TypeScript (6.0.3), so the Newest peers job, which
@@ -404,18 +406,28 @@ now the packages' own source holds them too.
 
 Changesets, with independent versions. `bun changeset` describes a change.
 Merging to `develop` opens a "Version packages" PR, and merging that PR
-publishes to npm.
+publishes to GitHub Packages.
 
 - **A change under `packages/` needs a changeset.** CI runs
   `changeset:status`, except on `changeset-release/develop`.
 - **`bun publish`, not `changeset publish`.** `scripts/publish.ts` publishes in
-  dependency order and skips versions already on the registry. It writes the
+  dependency order and skips versions already on the registry
+  (`isPublished`: a 404 from GitHub Packages means not published, a 401 or 403
+  throws). It writes the
   `git-tag` events `changesets/action@v2` reads from `$CHANGESETS_OUTPUT`.
 - **Registry configuration lives in `bunfig.toml`, never in `.npmrc`.**
-  Installing needs no token. Publishing reads `$NPM_TOKEN`, which must be a
-  **granular** access token covering the `@nxgt` scope, not selected
-  packages. The `NPM_TOKEN` secret holds it for CI. The only test of whether a
-  token can publish is a publish.
+  `[install.scopes] "@softistx"` points at `https://npm.pkg.github.com/` with
+  `token = "$GITHUB_TOKEN"`: an unset variable in an `.npmrc` sends an empty
+  token and a 401. The release job has `permissions: packages: write` and
+  publishes with the job's `GITHUB_TOKEN`; there is no npm environment and no
+  `NPM_TOKEN`. Every install step (the `setup` composite action takes it as its
+  `token` input, since a composite action cannot read secrets) and
+  `verify:artifacts` get `GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}`, an org
+  secret reaching private repositories, to read `@softistx/zod`. Locally,
+  `export GITHUB_TOKEN=$(gh auth token)` before `bun install`.
+  Workflows run on `${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}`.
+  After a first publish, `gh api /orgs/softistx/packages/npm/<name> -q .visibility`
+  must answer `private`.
 - **The release PR needs the repository's switch.** Settings → Actions →
   General → Workflow permissions: *Read and write*, plus *Allow GitHub Actions
   to create and approve pull requests*. The organisation's switch does not
@@ -427,7 +439,8 @@ publishes to npm.
   matches alxia's, which an alxia app installs beside the generator; nxgt-core
   and nxgt-data still say `^6.0.3`. Do not change it in one package alone:
   `scripts/newest-peers.ts` fails on two ranges of different majors.
-- **Every package is public**, like the repository. Never `private: true`,
+- **Every package is published, private on GitHub Packages** (`publishConfig`
+  restricted). Never `"private": true` in a manifest,
   not even for a package that is not ready: `changeset:status` and
   `verify:artifacts` already keep a half-finished package from shipping.
 - **Every package is MIT**, `"license": "MIT"`, with `LICENSE` in its `files`
@@ -440,9 +453,9 @@ publishes to npm.
 | `unroutable`, in `openapi-hono/src/routable.ts` and `openapi-codegen/src/emit/routable.ts` | the runtime refuses the route and the generator warns. Importing one from the other would make the runtime a dependency of the generator. Change both together |
 | `tsconfig.base.json`, `scripts/tsconfig.json` and `biome.json`, beside alxia and nxgt-data | one skeleton, the strictest, chosen by the owner on 2026-10-02 (softistx/nxgt-data#143, then this copy). Each repository releases on its own, so the files are copied, not shared: the compiler options and the rules are alxia's, byte for byte; only the comment in `scripts/tsconfig.json` names its own repository. Change all three copies together. The one local addition is `packages/openapi-nuxt/biome.json` (`"root": false`, `extends` the root), which turns off `noUnusedVariables` and `noUnusedImports` for `**/*.vue` because Biome cannot see a binding used only in `<template>`; the root stays identical |
 | `LICENSE`, at the root and in each `packages/*/` | npm ships only the `LICENSE` in the package's own directory. `verify:artifacts` fails a tarball without one. Change them all together |
-| `scripts/verify-artifacts.ts` and `scripts/artifacts/`, beside nxgt-janus, nxgt-data and nxgt-core, and `scripts/workspace.ts` and `scripts/newest-peers.ts`, beside alxia and nxgt-data | each repository releases on its own, so the skeleton is copied, not shared. The four copies of `verify-artifacts.ts` are split module for module and hold the same three checks: the test-code check, the guard that reports an unbuilt package as `no dist/`, and `missingFiles`, whose spec holds that a `files` entry `dis` is not covered by `dist/`. This copy, nxgt-data's, alxia's and bumail's hold two more, which alxia took from bumail (softistx/alxia#32), nxgt-data from alxia (softistx/nxgt-data#144) and this copy from nxgt-data: `imports.ts` with `declarations.ts`, the undeclared-import check, and `accessProblems` in `manifest.ts`. nxgt-janus, nxgt-core and nxgt-telemetry hold them too. The four files, `imports.ts`, `imports.spec.ts`, `declarations.ts` and `declarations.spec.ts`, are byte copies of nxgt-data's (softistx/nxgt-data#192): the `#!` skip (softistx/alxia#79, softistx/nxgt-data#146), `scanFailure` and the bin spec are nxgt-data's, and this copy's earlier drift (its own fixtures) is gone. `scripts/workspace.ts` and `scripts/newest-peers.ts`, with their specs and the "Newest peers" job in `ci.yml`, are alxia's, by way of nxgt-data's. `workspace.ts` is unchanged except for its comment. This `newest-peers.ts` is nxgt-data's with two changes: it reads no `examples/*`, which this repository has none of, and two carets of one major count as one range, the narrower (`agreed`), where nxgt-data's and alxia's fail on any two ranges that differ. `workspace.ts` prints a package's output only once it exits, as alxia's does, where `bun run --filter` streamed it: a package that hangs leaves nothing in the log for its wave. `emit.ts`, the declaration-emit check over `test/declarations/`, comes from softistx/alxia#87; this copy takes the tsc run as a parameter and has `emit.spec.ts`, and compiles with Bun's types where alxia's #87 had `types: []`; alxia's copy takes all of it back in softistx/alxia#94, and nxgt-data (softistx/nxgt-data#146), nxgt-janus (softistx/nxgt-janus#186) and nxgt-core (softistx/nxgt-core#173) carry the same module and spec, so the copies were in step until the `nodenext` pass below, which nxgt-data and this copy hold and nxgt-janus and nxgt-core do not yet. This copy lacks nxgt-core's `browser.ts`, a check for the `browser` export condition, which no package here declares. `siblings.ts` and its spec are byte copies of nxgt-data's (softistx/nxgt-data#193, #194): `siblings.ts` reads each source `package.json` for the spec, and is exact rather than `Bun.semver.satisfies`, because a lock stale within one minor packs `^0.19.0` beside 0.19.1, which satisfies it and lets a consumer keep 0.19.0, and `satisfies` answers `true` for `garbage!!`, `latest` and `''`. `manifest.ts` also refuses a `workspace:` left in a packed field. Outside `scripts/artifacts/`, `check-changesets.ts` is nxgt-janus's alone, and `check-nxgt-versions.ts` with its weekly `nxgt versions` workflow is nxgt-janus's, copied into nxgt-data and nxgt-core by softistx/nxgt-data#139 and softistx/nxgt-core#158, and here since `@nxgt/openapi-codegen` took `@nxgt/zod` from outside, as an optional peer and a devDependency (softistx/nxgt-http, "exact scalar validation"): `scripts/check-nxgt-versions.ts`, its spec and `.github/workflows/nxgt-versions.yml` are copies of nxgt-janus's, with the root script `nxgt:outdated`; the spec differs by the one package its `read` test expects (`@nxgt/zod` here, as nxgt-core's expects `@nxgt/ory-sdk`), and the script's header and the workflow's comments and issue text say what this repository peers (`@nxgt/zod` by `^0.1.3`, so a new minor needs the peer widened with a changeset), as nxgt-core's and nxgt-data's copies adapt theirs. It tracks `@nxgt/*` devDependencies from outside the repository; the siblings, by `workspace:^`, it leaves out. A package that takes one from outside brings the check with it. `types.ts`, `resolve-types.ts` and their specs, the check that each `.d.ts` import's types reach a consumer, are byte copies of nxgt-data's (softistx/nxgt-data#195) in all six repositories, with nxgt-data's `imports.ts`, which exports `RUNTIME_FIELDS` and `isRuntime` for it, and a `typesReachConsumer` stage after `importsDeclared` in `verify-artifacts.ts`. A check added to one copy is a check to port to the others. `build.ts`'s rewrite of the emitted declarations (the `withExtensions` loop and the `declarationSpecifiers` check that it missed nothing), `dts-imports.ts` with its spec, and `emit.ts` (a second pass under `nodenext`) are byte copies of nxgt-data's 0895cc1, itself from nxgt-graphql#53 and nxgt-zod#6; `emit.spec.ts` differs from it only in its temp-directory prefix. nxgt-data's AGENTS.md lists nxgt-janus, nxgt-core, nxgt-telemetry, nxgt-di and alxia as still emitting extensionless declarations (as of 2026-10-09, not re-measured here). `nodenext.ts` and its spec, the consumer compiled under `module: nodenext` with `skipLibCheck: false`, are this repository's own (softistx/nxgt-http#132) and owed to the others |
+| `scripts/verify-artifacts.ts` and `scripts/artifacts/`, beside nxgt-janus, nxgt-data and nxgt-core, and `scripts/workspace.ts` and `scripts/newest-peers.ts`, beside alxia and nxgt-data | each repository releases on its own, so the skeleton is copied, not shared. The four copies of `verify-artifacts.ts` are split module for module and hold the same three checks: the test-code check, the guard that reports an unbuilt package as `no dist/`, and `missingFiles`, whose spec holds that a `files` entry `dis` is not covered by `dist/`. This copy, nxgt-data's, alxia's and bumail's hold two more, which alxia took from bumail (softistx/alxia#32), nxgt-data from alxia (softistx/nxgt-data#144) and this copy from nxgt-data: `imports.ts` with `declarations.ts`, the undeclared-import check, and `accessProblems` in `manifest.ts`. nxgt-janus, nxgt-core and nxgt-telemetry hold them too. The four files, `imports.ts`, `imports.spec.ts`, `declarations.ts` and `declarations.spec.ts`, are byte copies of nxgt-data's (softistx/nxgt-data#192): the `#!` skip (softistx/alxia#79, softistx/nxgt-data#146), `scanFailure` and the bin spec are nxgt-data's, and this copy's earlier drift (its own fixtures) is gone. `scripts/workspace.ts` and `scripts/newest-peers.ts`, with their specs and the "Newest peers" job in `ci.yml`, are alxia's, by way of nxgt-data's. `workspace.ts` is unchanged except for its comment. This `newest-peers.ts` is nxgt-data's with two changes: it reads no `examples/*`, which this repository has none of, and two carets of one major count as one range, the narrower (`agreed`), where nxgt-data's and alxia's fail on any two ranges that differ. `workspace.ts` prints a package's output only once it exits, as alxia's does, where `bun run --filter` streamed it: a package that hangs leaves nothing in the log for its wave. `emit.ts`, the declaration-emit check over `test/declarations/`, comes from softistx/alxia#87; this copy takes the tsc run as a parameter and has `emit.spec.ts`, and compiles with Bun's types where alxia's #87 had `types: []`; alxia's copy takes all of it back in softistx/alxia#94, and nxgt-data (softistx/nxgt-data#146), nxgt-janus (softistx/nxgt-janus#186) and nxgt-core (softistx/nxgt-core#173) carry the same module and spec, so the copies were in step until the `nodenext` pass below, which nxgt-data and this copy hold and nxgt-janus and nxgt-core do not yet. This copy lacks nxgt-core's `browser.ts`, a check for the `browser` export condition, which no package here declares. `siblings.ts` and its spec are byte copies of nxgt-data's (softistx/nxgt-data#193, #194): `siblings.ts` reads each source `package.json` for the spec, and is exact rather than `Bun.semver.satisfies`, because a lock stale within one minor packs `^0.19.0` beside 0.19.1, which satisfies it and lets a consumer keep 0.19.0, and `satisfies` answers `true` for `garbage!!`, `latest` and `''`. `manifest.ts` also refuses a `workspace:` left in a packed field. Outside `scripts/artifacts/`, `check-changesets.ts` is nxgt-janus's alone, and `check-nxgt-versions.ts` with its weekly `nxgt versions` workflow is nxgt-janus's, copied into nxgt-data and nxgt-core by softistx/nxgt-data#139 and softistx/nxgt-core#158, and here since `@softistx/openapi-codegen` took `@softistx/zod` from outside, as an optional peer and a devDependency (softistx/nxgt-http, "exact scalar validation"): `scripts/check-nxgt-versions.ts`, its spec and `.github/workflows/nxgt-versions.yml` are copies of nxgt-janus's, with the root script `nxgt:outdated`; the spec differs by the one package its `read` test expects (`@softistx/zod` here, as nxgt-core's expects `@nxgt/ory-sdk`), and the script's header and the workflow's comments and issue text say what this repository peers (`@softistx/zod` by `^0.1.3`, so a new minor needs the peer widened with a changeset), as nxgt-core's and nxgt-data's copies adapt theirs. It tracks `@nxgt/*` devDependencies from outside the repository; the siblings, by `workspace:^`, it leaves out. A package that takes one from outside brings the check with it. `types.ts`, `resolve-types.ts` and their specs, the check that each `.d.ts` import's types reach a consumer, are byte copies of nxgt-data's (softistx/nxgt-data#195) in all six repositories, with nxgt-data's `imports.ts`, which exports `RUNTIME_FIELDS` and `isRuntime` for it, and a `typesReachConsumer` stage after `importsDeclared` in `verify-artifacts.ts`. A check added to one copy is a check to port to the others. `build.ts`'s rewrite of the emitted declarations (the `withExtensions` loop and the `declarationSpecifiers` check that it missed nothing), `dts-imports.ts` with its spec, and `emit.ts` (a second pass under `nodenext`) are byte copies of nxgt-data's 0895cc1, itself from nxgt-graphql#53 and nxgt-zod#6; `emit.spec.ts` differs from it only in its temp-directory prefix. nxgt-data's AGENTS.md lists nxgt-janus, nxgt-core, nxgt-telemetry, nxgt-di and alxia as still emitting extensionless declarations (as of 2026-10-09, not re-measured here). `nodenext.ts` and its spec, the consumer compiled under `module: nodenext` with `skipLibCheck: false`, are this repository's own (softistx/nxgt-http#132) and owed to the others |
 | How a request is read and refused, in `openapi-hono/src/route/` (`validate.ts`, `parameters.ts`, `body.ts`) and `openapi-msw/src/request/read-request.ts` | the mock answers with the server's 400, with the same issues in the same order. The engine reads through Hono's `Context`, which the mock has no use for, and the mock depending on the runtime would pull in Hono. Change both together |
-| The pinned `tsp compile` and its drift check, in `openapi-codegen/test/typespec.ts` and `typespec/test/generate.ts` | neither can import the other: `@nxgt/typespec` reaching into the generator's `test/` is a relative import into a sibling, and the generator depending on `@nxgt/typespec` is a cycle. Change both together |
+| The pinned `tsp compile` and its drift check, in `openapi-codegen/test/typespec.ts` and `typespec/test/generate.ts` | neither can import the other: `@softistx/typespec` reaching into the generator's `test/` is a relative import into a sibling, and the generator depending on `@softistx/typespec` is a cycle. Change both together |
 | alxia's `RouteOperation`, `StatusCode` and `eventStream` (one schema, or one per event name), in `openapi-codegen/test/alxia/core.ts`; its router's rules, in `openapi-codegen/src/emit/alxia/routable.ts`; and its `ValidationErrorBody`, `{ error: 'validation', issues }`, in `openapi-codegen/src/ir/validation-errors.ts` | alxia lives in `softistx/alxia`, and the generator depends on no framework it writes for: the stand-in types the fixtures' `alxia.ts` is checked against, the warning for a path alxia's `compilePath` would refuse, and the 400 the client files declare with `alxia` alone. Change them when alxia's `app/route-operation.ts`, `types/status.ts`, `sse/event-stream.ts`, `sse/named-events.ts`, `errors/errors.ts` or `router/router.ts` change |
 | `GRAPHQL_SCALARS`, in `packages/typespec/test/scalars/index.ts` | the names `@nxgt/graphql-scalars` ships, beside its `ScalarName`: the parity the registry spec holds `lib/scalars/` to. Importing the package would make a devDependency of a repository outside this one. Change it when that package adds or renames a scalar |
 | `scripts/close-released-issues.ts`, `close-released-issues-lib.ts`, `close-released-issues-git.ts` and `close-released-issues.spec.ts`, from nxgt-core | canonical copies of nxgt-core's `plugins/nxgt-issues/scripts/release/` (the library-repository recipe in that plugin's README), byte for byte: they close the issues a release fixed. The `close-issues` job of `release.yml` runs them after `release` publishes, with `issues: write` alone, and `continue-on-error` so a failure never reddens the release. Do not edit them here: re-copy all four with `git show origin/develop:plugins/nxgt-issues/scripts/release/<file>` when nxgt-core changes them. They read the `git-tag` events `scripts/publish.ts` writes to `$CHANGESETS_OUTPUT`, through the action's hyphenated `published-packages` output |
@@ -462,7 +475,7 @@ publishes to npm.
   generated code follows it too: `importExtension` defaults to `''`, and an
   app under `nodenext` sets `'.js'`. The READMEs' examples carry none.
   The one place an extension is added is the built `.d.ts`, by `build.ts`.
-- **A package's `README.md` is its page on npmjs.** It is read by someone who
+- **A package's `README.md` is its package page.** It is read by someone who
   has never seen this repository: organize it by section, with a copy-paste
   example each, and never name a private application.
 - Specs live next to the code they test (`*.spec.ts`), and files are

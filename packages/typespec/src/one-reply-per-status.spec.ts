@@ -13,7 +13,7 @@ function checked(path: string) {
 }
 
 const lost = (operation: string, status: string) => ({
-	code: '@nxgt/typespec/duplicate-status-reply',
+	code: '@softistx/typespec/duplicate-status-reply',
 	severity: 'error' as const,
 	message: `${operation} declares a reply without a body and one with a body of status ${status}: the emitter merges them into one, and the reply without a body is lost. Declare the one the route sends.`,
 });
@@ -30,7 +30,7 @@ it('refuses a reply without a body beside one with a body, and warns of two bodi
 		lost('stock', '400-499'),
 		lost('list', '401'),
 		{
-			code: '@nxgt/typespec/merged-status-reply',
+			code: '@softistx/typespec/merged-status-reply',
 			severity: 'warning' as const,
 			message:
 				"create declares two replies with a body of status 409: the emitter merges their bodies under the first one's description. Declare the one the route sends.",

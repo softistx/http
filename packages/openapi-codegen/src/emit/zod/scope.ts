@@ -13,7 +13,7 @@ export interface Scope {
 	helpers: Set<string>;
 	/**
 	 * Collects what a file imports for its schemas: `z` when a schema calls it,
-	 * else the `@nxgt/zod` exports. A file that imports `z` and never calls it
+	 * else the `@softistx/zod` exports. A file that imports `z` and never calls it
 	 * fails an app's `noUnusedLocals`.
 	 */
 	imports: Set<string>;

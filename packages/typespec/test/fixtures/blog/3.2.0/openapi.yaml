@@ -766,7 +766,7 @@ components:
             $ref: '#/components/schemas/ValidationIssue'
           description: Every value the validators refused, from every target at once.
       description: |-
-        The 400. `@nxgt/openapi-hono` sends it with the `issues` when its
+        The 400. `@softistx/openapi-hono` sends it with the `issues` when its
         validators refuse a request; a handler sends it without them.
     Comment:
       type: object
@@ -841,7 +841,7 @@ components:
           type: string
           format: date-time
           description: When the error was answered.
-      description: The body of an error reply, as `@nxgt/openapi-hono` sends it.
+      description: The body of an error reply, as `@softistx/openapi-hono` sends it.
     CreateAuthorRequest:
       type: object
       required:
@@ -920,7 +920,7 @@ components:
           type: string
           format: date-time
           description: When the error was answered.
-      description: The body of an error reply, as `@nxgt/openapi-hono` sends it.
+      description: The body of an error reply, as `@softistx/openapi-hono` sends it.
     NotFoundBody:
       type: object
       required:
@@ -940,7 +940,7 @@ components:
           type: string
           format: date-time
           description: When the error was answered.
-      description: The body of an error reply, as `@nxgt/openapi-hono` sends it.
+      description: The body of an error reply, as `@softistx/openapi-hono` sends it.
     PatchAuthorRequest:
       type: object
       properties:
@@ -1091,7 +1091,7 @@ components:
           type: string
           format: date-time
           description: When the error was answered.
-      description: The body of an error reply, as `@nxgt/openapi-hono` sends it.
+      description: The body of an error reply, as `@softistx/openapi-hono` sends it.
     UUID:
       type: string
       pattern: ^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|0{8}-0{4}-0{4}-0{4}-0{12}|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$
@@ -1121,7 +1121,7 @@ components:
           type: string
           format: date-time
           description: When the error was answered.
-      description: The body of an error reply, as `@nxgt/openapi-hono` sends it.
+      description: The body of an error reply, as `@softistx/openapi-hono` sends it.
     UpdateAuthorRequest:
       type: object
       required:
@@ -1187,7 +1187,7 @@ components:
             `repeated_parameter`, `undeclared_status`.
         message:
           type: string
-      description: One value `@nxgt/openapi-hono` refused, and why.
+      description: One value `@softistx/openapi-hono` refused, and why.
     ValidationTarget:
       type: string
       enum:
@@ -1199,7 +1199,7 @@ components:
         - body
         - response
       description: |-
-        Where `@nxgt/openapi-hono` found a request value wrong: a request location,
+        Where `@softistx/openapi-hono` found a request value wrong: a request location,
         or `response` for a reply the spec does not declare.
   securitySchemes:
     BearerAuth:
@@ -1210,14 +1210,14 @@ components:
       in: header
       name: X-Session-Token
       description: |-
-        A session token in the `X-Session-Token` header, as `@nxgt/janus` reads it
+        A session token in the `X-Session-Token` header, as `@softistx/janus` reads it
         after `Authorization: Bearer`.
     SessionCookieAuth:
       type: apiKey
       in: cookie
       name: janus-session
       description: |-
-        A session token in the `janus-session` cookie, as `@nxgt/janus` sets it for
+        A session token in the `janus-session` cookie, as `@softistx/janus` sets it for
         a browser.
 servers:
   - url: https://api.example.com

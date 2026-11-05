@@ -1,15 +1,24 @@
-# @nxgt/openapi-nuxt
+# @softistx/openapi-nuxt
+
+> `@softistx/openapi-nuxt` is a private package on GitHub Packages; it moved from `@nxgt/openapi-nuxt` on npm,
+> which gets no new version. Map the scope in `bunfig.toml` and give Bun a token with
+> `read:packages` (`export GITHUB_TOKEN=$(gh auth token)`):
+>
+> ```toml
+> [install.scopes]
+> "@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
+> ```
 
 A [Nuxt](https://nuxt.com) module for the operations
-[`@nxgt/openapi-codegen`](https://www.npmjs.com/package/@nxgt/openapi-codegen)
+[`@softistx/openapi-codegen`](../openapi-codegen/README.md)
 generates, with one spec for both ends of the app:
 
 - **The server.** Your [Hono](https://hono.dev) app, typically built with
-  [`@nxgt/openapi-hono`](https://www.npmjs.com/package/@nxgt/openapi-hono),
+  [`@softistx/openapi-hono`](../openapi-hono/README.md),
   is served by Nitro under a prefix, `/api` by default.
 - **The client.** `useApi()` is auto-imported. It is a client bound to the
   spec through
-  [`@nxgt/openapi-httpyz`](https://www.npmjs.com/package/@nxgt/openapi-httpyz),
+  [`@softistx/openapi-httpyz`](../openapi-httpyz/README.md),
   so its paths, inputs and replies are typed.
 - **SSR in process.** While a page renders on the server, `useApi()` calls
   the Hono app without leaving the process, with the incoming request's
@@ -23,7 +32,7 @@ generates, with one spec for both ends of the app:
 ```ts
 // nuxt.config.ts
 export default defineNuxtConfig({
-	modules: ['@nxgt/openapi-nuxt'],
+	modules: ['@softistx/openapi-nuxt'],
 	openapi: {
 		server: 'server/app.ts',
 		operations: 'server/generated/operations.ts',
@@ -46,16 +55,16 @@ const { data: reply } = await useApiData((api) =>
 ## Install
 
 ```sh
-bun add @nxgt/openapi-nuxt @nxgt/openapi-httpyz @nxgt/httpyz
-bun add @nxgt/openapi-hono hono zod   # for the server
-bun add -d @nxgt/openapi-codegen
-bun add @tanstack/vue-query @nxgt/httpyz-query   # for query: true
+bun add @softistx/openapi-nuxt @softistx/openapi-httpyz @softistx/httpyz
+bun add @softistx/openapi-hono hono zod   # for the server
+bun add -d @softistx/openapi-codegen
+bun add @tanstack/vue-query @softistx/httpyz-query   # for query: true
 ```
 
-`nuxt` 4, `@nxgt/openapi-httpyz` and `@nxgt/httpyz` are peers: the module
+`nuxt` 4, `@softistx/openapi-httpyz` and `@softistx/httpyz` are peers: the module
 writes a client that imports them into your app. `typescript` 6 or 7
 (`^6.0.3 || ^7.0.0`) is a required peer, as in every `@nxgt` package. `hono` is an optional peer,
-for `createHonoApp`. `@tanstack/vue-query` and `@nxgt/httpyz-query` are
+for `createHonoApp`. `@tanstack/vue-query` and `@softistx/httpyz-query` are
 optional peers, for `query`. The module refuses to start with `query` set if
 either is missing.
 
@@ -66,7 +75,7 @@ either is missing.
 
    ```ts
    // openapi-codegen.config.ts
-   import { defineConfig } from '@nxgt/openapi-codegen';
+   import { defineConfig } from '@softistx/openapi-codegen';
 
    export default defineConfig({
    	input: 'openapi/openapi.yaml',
@@ -107,7 +116,7 @@ everything under the prefix, its own 404 included.
 The app's `env` holds the h3 event, for what Nitro and its middleware keep on
 it. `createHonoApp()` types it: it is
 `new Hono<{ Bindings: { event: H3Event } }>()`, auto-imported in the
-server's files, and importable from `@nxgt/openapi-nuxt/hono` elsewhere:
+server's files, and importable from `@softistx/openapi-nuxt/hono` elsewhere:
 
 ```ts
 const app = createHonoApp();
@@ -126,7 +135,7 @@ const typed = createHonoApp<{ Variables: { user: User } }>({ strict: false });
 ### The client
 
 `useApi()` is the client
-[`createOpenApiClient`](https://www.npmjs.com/package/@nxgt/openapi-httpyz)
+[`createOpenApiClient`](../openapi-httpyz/README.md)
 returns, bound to the generated table: `api.get('/employees/{id}', …)`,
 `api.op('getEmployee', …)`, and the rest of its API.
 
@@ -193,7 +202,7 @@ rename.mutate({ param: { id: id.value }, json: { name: 'Ada' } });
 
 - **A query resolves to the data of a 2xx reply**, and fails with a
   `ReplyStatusError` for any other, as
-  [`@nxgt/httpyz-query`](https://www.npmjs.com/package/@nxgt/httpyz-query)
+  [`@softistx/httpyz-query`](../httpyz-query/README.md)
   does.
 - **The options come last:** `useQuery`'s own, `enabled`, `staleTime`,
   `placeholderData` and the rest, plus `init`, what the call is sent with:
@@ -219,7 +228,7 @@ module's adds it for every call, on both sides:
 ```ts
 // app/plugins/api-auth.ts
 export default defineNuxtPlugin({
-	dependsOn: ['@nxgt/openapi-nuxt'],
+	dependsOn: ['@softistx/openapi-nuxt'],
 	setup() {
 		useApi().use(async (request, next) => {
 			request.headers.set('x-app', 'shop');
@@ -338,7 +347,7 @@ its input.
 function useApiQueries(): OpenApiQueries<…>;
 ```
 
-`createOpenApiQueries(useApi())`, from `@nxgt/httpyz-query/openapi`:
+`createOpenApiQueries(useApi())`, from `@softistx/httpyz-query/openapi`:
 `queryOptions`, `infiniteQueryOptions`, `mutationOptions` and `queryKey`.
 
 ### Server
@@ -352,12 +361,12 @@ interface NuxtBindings { event: H3Event }
 ```
 
 A Hono app whose `c.env.event` is the request's h3 event, auto-imported in
-the server's files, and exported by `@nxgt/openapi-nuxt/hono`. `E` adds to
+the server's files, and exported by `@softistx/openapi-nuxt/hono`. `E` adds to
 its `Env`; `options` are Hono's.
 
 ### Query
 
-What `@nxgt/openapi-nuxt/query` exports. The module writes the composables
+What `@softistx/openapi-nuxt/query` exports. The module writes the composables
 into the app from it. It also re-exports `QueryClient`, `VueQueryPlugin`,
 `dehydrate`, `hydrate` and `DehydratedState` from `@tanstack/vue-query`,
 so the app and the module share one copy of Vue Query.
@@ -411,7 +420,7 @@ Throws for a prefix that names no path, such as `/`.
 
 ### Runtime
 
-`@nxgt/openapi-nuxt/runtime` holds what the files the module writes call.
+`@softistx/openapi-nuxt/runtime` holds what the files the module writes call.
 It imports neither Nuxt nor h3.
 
 #### serveUnder
@@ -429,7 +438,7 @@ the prefix, `/apis` under `/api`, reaches it unchanged.
 function apiHttpOptions(target: ApiTarget): HttpClientOptions;
 ```
 
-The `@nxgt/httpyz` options for one client: `baseUrl` when there is one, else
+The `@softistx/httpyz` options for one client: `baseUrl` when there is one, else
 the event's `fetch` on the server, else the page's origin. Throws with none
 of them.
 

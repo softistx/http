@@ -3,7 +3,7 @@
 [TypeSpec](https://typespec.io) is a language for writing API specs: models,
 templates and decorators instead of hand-written YAML. It does not replace the
 generator. It sits upstream of it: TypeSpec compiles the spec to OpenAPI 3.1,
-and the generator reads that file like any other. `@nxgt/typespec` has its
+and the generator reads that file like any other. `@softistx/typespec` has its
 own emitter too, which runs `@typespec/openapi3` and writes a `@queryMethod`
 as an OpenAPI 3.2 `query` operation ([its guide](https://github.com/softistx/nxgt-http/blob/develop/packages/typespec/docs/guide/emitter.md); see
 [A QUERY](#a-query-real-in-32-a-marked-post-by-hand)).
@@ -13,22 +13,22 @@ main.tsp ──tsp compile──▶ openapi.yaml (3.1) ──nxgt-openapi genera
 ```
 
 Everything after the spec stays the same: the generated code,
-[`@nxgt/openapi-hono`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/README.md),
-[`@nxgt/openapi-httpyz`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-httpyz/README.md),
-[`@nxgt/openapi-msw`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-msw/README.md)
+[`@softistx/openapi-hono`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/README.md),
+[`@softistx/openapi-httpyz`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-httpyz/README.md),
+[`@softistx/openapi-msw`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-msw/README.md)
 and the rest. The generator's own CI holds this path. It compiles a TypeSpec
 project with `@typespec/openapi3`, then generates from it. It type-checks the
-result under the strictest settings, and serves it with `@nxgt/openapi-hono`.
+result under the strictest settings, and serves it with `@softistx/openapi-hono`.
 
 ## Install
 
 ```sh
 bun add -d @typespec/compiler @typespec/http @typespec/openapi @typespec/openapi3
-bun add -d @nxgt/openapi-codegen
-bun add zod hono @nxgt/openapi-hono
+bun add -d @softistx/openapi-codegen
+bun add zod hono @softistx/openapi-hono
 ```
 
-`hono` and `@nxgt/openapi-hono` are for the `hono.ts` that `hono: true`
+`hono` and `@softistx/openapi-hono` are for the `hono.ts` that `hono: true`
 generates below. Leave them out, with the option, if you do not serve the
 spec with Hono.
 
@@ -125,7 +125,7 @@ Point the generator at the emitted file, as at any spec:
 
 ```ts
 // openapi-codegen.config.ts
-import { defineConfig } from '@nxgt/openapi-codegen';
+import { defineConfig } from '@softistx/openapi-codegen';
 
 export default defineConfig({
 	input: 'openapi/openapi.yaml',
@@ -170,7 +170,7 @@ row is in the CI fixture.
 | `@query(#{ explode: true }) tags?: string[]` | `explode: true` | `?tags=a&tags=b` |
 | `@error` model behind `@statusCode _: 404` | a `404` response with that schema | a `404` reply, typed |
 | `Pet \| NotFound` as a return type | one response per status | one typed reply per status |
-| `Nxgt.iban`, a scalar of `@nxgt/typespec` | a string schema with its `pattern` and `x-nxgt-scalar: IBAN` | `z.string().regex(…)`, or `ibanSchema` from `@nxgt/zod` with [`scalars: 'exact'`](options.md#scalars) |
+| `Nxgt.iban`, a scalar of `@softistx/typespec` | a string schema with its `pattern` and `x-nxgt-scalar: IBAN` | `z.string().regex(…)`, or `ibanSchema` from `@softistx/zod` with [`scalars: 'exact'`](options.md#scalars) |
 
 ## Request bodies
 
@@ -195,7 +195,7 @@ its own name:
   after its interface: `Pets_list`. That id becomes the client's method and
   the prefix of its types (`PetsListQuery`). Give each operation an
   `@operationId`, or put
-  [`@nxgt/typespec`](https://github.com/softistx/nxgt-http/blob/develop/packages/typespec/docs/guide/operation-ids.md)'s
+  [`@softistx/typespec`](https://github.com/softistx/nxgt-http/blob/develop/packages/typespec/docs/guide/operation-ids.md)'s
   `@operationIds` on the interface or the service namespace, which names
   each operation as written: `@get listPets()` is `listPets`.
 - **Template instances.** `Page<Pet>` is emitted inline, and the generator
@@ -215,13 +215,13 @@ its own name:
 ## A QUERY: real in 3.2, a marked POST by hand
 
 `QUERY` is the HTTP method for a safe request with a body.
-`@typespec/http` 1.17 declares none, so `@nxgt/typespec`'s `@queryMethod`
-marks a `@post`, and its emitter (`emit: ["@nxgt/typespec"]`,
+`@typespec/http` 1.17 declares none, so `@softistx/typespec`'s `@queryMethod`
+marks a `@post`, and its emitter (`emit: ["@softistx/typespec"]`,
 `openapi-versions: ['3.2.0']`) writes it as a real 3.2 `query` operation:
 
 ```tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

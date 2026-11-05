@@ -1,4 +1,4 @@
-# @nxgt/typespec
+# @softistx/typespec
 
 ## 0.16.0
 

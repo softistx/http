@@ -1,4 +1,4 @@
-import type { ValidationFailure } from '@nxgt/httpyz';
+import type { ValidationFailure } from '@softistx/httpyz';
 
 /**
  * A mock that replies as the spec does not declare: a status, a media type or

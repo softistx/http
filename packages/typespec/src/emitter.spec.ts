@@ -1,5 +1,5 @@
 /**
- * The emitter `@nxgt/typespec`, run by the compiler on the queries fixture
+ * The emitter `@softistx/typespec`, run by the compiler on the queries fixture
  * into a scratch folder: what it refuses before `@typespec/openapi3` writes
  * anything, and that a dry run passes through.
  */
@@ -17,7 +17,7 @@ afterAll(() =>
 
 async function emit(
 	options: Record<string, unknown>,
-	emitter = '@nxgt/typespec',
+	emitter = '@softistx/typespec',
 	dryRun = false,
 ) {
 	const output = await mkdtemp(join(tmpdir(), 'nxgt-emitter-'));
@@ -46,14 +46,14 @@ it('refuses an older version beside a @queryMethod, and writes nothing', async (
 	const { codes, messages, files } = await emit({
 		'openapi-versions': ['3.1.0', '3.2.0'],
 	});
-	expect(codes).toEqual(['@nxgt/typespec/query-method-needs-openapi-3.2']);
+	expect(codes).toEqual(['@softistx/typespec/query-method-needs-openapi-3.2']);
 	expect(messages).toEqual([
 		'search is marked @queryMethod: only OpenAPI 3.2 has a QUERY operation, and openapi-versions asks for 3.1.0. Emit 3.2 only, or take off @queryMethod.',
 	]);
 	expect(files).toEqual([]);
 	// Unset, `@typespec/openapi3` emits 3.0.0.
 	expect((await emit({})).codes).toEqual([
-		'@nxgt/typespec/query-method-needs-openapi-3.2',
+		'@softistx/typespec/query-method-needs-openapi-3.2',
 	]);
 });
 
@@ -72,9 +72,9 @@ it('refuses a @queryMethod emitted by @typespec/openapi3, which would write a PO
 		{ 'openapi-versions': ['3.2.0'] },
 		'@typespec/openapi3',
 	);
-	expect(codes).toContain('@nxgt/typespec/query-method-needs-nxgt-emitter');
+	expect(codes).toContain('@softistx/typespec/query-method-needs-nxgt-emitter');
 	expect(messages).toContain(
-		'search is marked @queryMethod: emit with @nxgt/typespec, which writes it as a QUERY; @typespec/openapi3 would write a POST.',
+		'search is marked @queryMethod: emit with @softistx/typespec, which writes it as a QUERY; @typespec/openapi3 would write a POST.',
 	);
 });
 

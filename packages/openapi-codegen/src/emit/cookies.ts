@@ -2,7 +2,7 @@
  * What becomes of a cookie parameter outside `alxia.ts`, which validates it.
  * The client files leave it out: a client does not set cookies, the browser
  * or its cookie jar sends them. `hono.ts` routes the operation without
- * validating it: `@nxgt/openapi-hono` does not read cookies.
+ * validating it: `@softistx/openapi-hono` does not read cookies.
  */
 import type { OperationIR } from '../ir/types';
 import type { EmitContext } from './context';

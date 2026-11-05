@@ -4,7 +4,7 @@
 // unmarked interface are not checked. `#suppress` silences one.
 import "@typespec/http";
 import "@typespec/openapi";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using OpenAPI;
@@ -29,7 +29,7 @@ namespace Shop {
     @put @route("/{id}") patch(@path id: string): string;
     @post @route("/active") listActive(): string[];
     @operationId("legacyLookup") @post @route("/lookup") find(@body id: string): string;
-    #suppress "@nxgt/typespec/verb-method-mismatch" "a legacy route"
+    #suppress "@softistx/typespec/verb-method-mismatch" "a legacy route"
     @post @route("/legacy") get(): string;
   }
 

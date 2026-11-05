@@ -1,5 +1,5 @@
 {
-	"name": "@nxgt/openapi-nuxt",
+	"name": "@softistx/openapi-nuxt",
 	"version": "0.3.4",
 	"license": "MIT",
 	"type": "module",
@@ -48,8 +48,8 @@
 		"directory": "packages/openapi-nuxt"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",
@@ -63,11 +63,11 @@
 		"h3": "^1.15.0"
 	},
 	"devDependencies": {
-		"@nxgt/httpyz": "workspace:^",
-		"@nxgt/httpyz-query": "workspace:^",
-		"@nxgt/openapi-codegen": "workspace:^",
-		"@nxgt/openapi-hono": "workspace:^",
-		"@nxgt/openapi-httpyz": "workspace:^",
+		"@softistx/httpyz": "workspace:^",
+		"@softistx/httpyz-query": "workspace:^",
+		"@softistx/openapi-codegen": "workspace:^",
+		"@softistx/openapi-hono": "workspace:^",
+		"@softistx/openapi-httpyz": "workspace:^",
 		"@tanstack/vue-query": "^5.102.8",
 		"@types/bun": "^1.4.0",
 		"hono": "^4.13.4",
@@ -76,9 +76,9 @@
 		"zod": "^4.5.4"
 	},
 	"peerDependencies": {
-		"@nxgt/httpyz": "workspace:^",
-		"@nxgt/httpyz-query": "workspace:^",
-		"@nxgt/openapi-httpyz": "workspace:^",
+		"@softistx/httpyz": "workspace:^",
+		"@softistx/httpyz-query": "workspace:^",
+		"@softistx/openapi-httpyz": "workspace:^",
 		"@tanstack/vue-query": "^5.90.0",
 		"hono": "^4.0.0",
 		"nuxt": "^4.0.0",
@@ -86,7 +86,7 @@
 		"vue": "^3.5.0"
 	},
 	"peerDependenciesMeta": {
-		"@nxgt/httpyz-query": {
+		"@softistx/httpyz-query": {
 			"optional": true
 		},
 		"@tanstack/vue-query": {

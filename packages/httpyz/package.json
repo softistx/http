@@ -1,5 +1,5 @@
 {
-	"name": "@nxgt/httpyz",
+	"name": "@softistx/httpyz",
 	"version": "0.5.0",
 	"license": "MIT",
 	"type": "module",
@@ -30,8 +30,8 @@
 		"directory": "packages/httpyz"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",

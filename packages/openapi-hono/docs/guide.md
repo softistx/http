@@ -1,8 +1,8 @@
 # Typed Hono routes
 
-With the `hono` option, [`@nxgt/openapi-codegen`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-codegen/README.md)
+With the `hono` option, [`@softistx/openapi-codegen`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-codegen/README.md)
 also writes `hono.ts`: the routes of the spec, typed for a Hono app and
-validated with the generated validators. `@nxgt/openapi-hono` is the runtime
+validated with the generated validators. `@softistx/openapi-hono` is the runtime
 it binds to the spec.
 
 - A handler gets its parameters and body already validated.
@@ -11,19 +11,19 @@ it binds to the spec.
 
 ## Setup
 
-`hono.ts` imports `@nxgt/openapi-hono` at runtime and `hono`'s types,
+`hono.ts` imports `@softistx/openapi-hono` at runtime and `hono`'s types,
 `operations.ts` imports `zod`, and your app builds its own `Hono`, so all
 three are dependencies of your app.
 The generator stays a dev dependency:
 
 ```sh
-bun add @nxgt/openapi-hono hono zod
-bun add -d @nxgt/openapi-codegen
+bun add @softistx/openapi-hono hono zod
+bun add -d @softistx/openapi-codegen
 ```
 
 ```ts
 // openapi-codegen.config.ts
-import { defineConfig } from '@nxgt/openapi-codegen';
+import { defineConfig } from '@softistx/openapi-codegen';
 
 export default defineConfig({
 	input: 'openapi/openapi.yaml',

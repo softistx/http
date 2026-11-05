@@ -1,6 +1,6 @@
 // Each verb's error alias, used in an operation's return type.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

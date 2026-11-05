@@ -6,7 +6,7 @@ once and every generator and validator downstream agrees on it.
 
 ```tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;
@@ -67,9 +67,9 @@ components:
 | `description` | The rule in words, and what the pattern leaves out. |
 
 A generator that knows nothing of `x-nxgt-scalar` still validates the pattern
-and the bounds. `@nxgt/openapi-codegen` with
+and the bounds. `@softistx/openapi-codegen` with
 [`scalars: 'exact'`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-codegen/docs/guide/options.md#scalars) maps it to the exact Zod
-schema from `@nxgt/zod`, the checksum, the list or the `Intl` rule included;
+schema from `@softistx/zod`, the checksum, the list or the `Intl` rule included;
 with the default `'pattern'`, what a scalar leaves out is not checked. The
 codecs (`dateTime`, `timestamp`, `bigInt`, `long`) keep their pattern under
 `'exact'` too.
@@ -251,7 +251,7 @@ The scalars work anywhere a type does: a path, a query, a header, a body.
 
 ```tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;
@@ -284,7 +284,7 @@ The pattern is an approximation. Three things a consumer meets:
 - An integer scalar accepts `-0`.
 - A scalar that depends on a list (`countryCode`, `currency`, `timeZone`, the
   `iban` checksum, the `locale` registry) accepts a well-shaped unknown value
-  until the generator maps `x-nxgt-scalar` to `@nxgt/zod`.
+  until the generator maps `x-nxgt-scalar` to `@softistx/zod`.
 - A declaration named like a scalar shadows it: write `Nxgt.locale`.
 
 See also [Scalars and columns](columns.md) for `uuid`, `email` and the columns,

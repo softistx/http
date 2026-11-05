@@ -1,5 +1,5 @@
 /** The options `createOpenApiQueries()` returns, typed by the generated spec. */
-import type { Method, Success } from '@nxgt/httpyz';
+import type { Method, Success } from '@softistx/httpyz';
 import type {
 	Args,
 	IdOf,
@@ -8,7 +8,7 @@ import type {
 	OperationReply,
 	OperationsShape,
 	PathsOf,
-} from '@nxgt/openapi-httpyz';
+} from '@softistx/openapi-httpyz';
 import type {
 	HttpInfiniteQueryOptions,
 	HttpQueryOptions,

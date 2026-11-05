@@ -1,6 +1,6 @@
 /**
  * `dates: 'date'`, run: the `dates` fixture's validators decode date-times to
- * `Date`s, and encode them back. Its Hono routes are `@nxgt/openapi-hono`'s
+ * `Date`s, and encode them back. Its Hono routes are `@softistx/openapi-hono`'s
  * to run, in its `src/dates.spec.ts`.
  */
 import { describe, expect, it } from 'bun:test';

@@ -1,10 +1,10 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`scalars: pattern checks a scalar by its pattern and imports nothing of @nxgt/zod: pattern/zod.ts 1`] = `
+exports[`scalars: pattern checks a scalar by its pattern and imports nothing of @softistx/zod: pattern/zod.ts 1`] = `
 "
 import { z } from 'zod';
 
-/** The 400 \`@nxgt/openapi-hono\` or alxia answers a request with when its validators refuse it: the spec is served by either. */
+/** The 400 \`@softistx/openapi-hono\` or alxia answers a request with when its validators refuse it: the spec is served by either. */
 export const zValidationErrorBody = z.union([
 	z.object({
 		status: z.literal(400),
@@ -86,7 +86,7 @@ export const zAddPlaceBody = z.object({
 "
 `;
 
-exports[`scalars: exact prints the schema of @nxgt/zod, imported by name where it is used: exact/zod.ts 1`] = `
+exports[`scalars: exact prints the schema of @softistx/zod, imported by name where it is used: exact/zod.ts 1`] = `
 "
 import { z } from 'zod';
 import {
@@ -101,9 +101,9 @@ import {
 	positiveIntSchema,
 	safeIntSchema,
 	uuidSchema,
-} from '@nxgt/zod';
+} from '@softistx/zod';
 
-/** The 400 \`@nxgt/openapi-hono\` or alxia answers a request with when its validators refuse it: the spec is served by either. */
+/** The 400 \`@softistx/openapi-hono\` or alxia answers a request with when its validators refuse it: the spec is served by either. */
 export const zValidationErrorBody = z.union([
 	z.object({
 		status: z.literal(400),

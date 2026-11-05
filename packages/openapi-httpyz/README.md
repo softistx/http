@@ -1,8 +1,17 @@
-# @nxgt/openapi-httpyz
+# @softistx/openapi-httpyz
 
-Binds the operations [`@nxgt/openapi-codegen`](https://www.npmjs.com/package/@nxgt/openapi-codegen)
+> `@softistx/openapi-httpyz` is a private package on GitHub Packages; it moved from `@nxgt/openapi-httpyz` on npm,
+> which gets no new version. Map the scope in `bunfig.toml` and give Bun a token with
+> `read:packages` (`export GITHUB_TOKEN=$(gh auth token)`):
+>
+> ```toml
+> [install.scopes]
+> "@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
+> ```
+
+Binds the operations [`@softistx/openapi-codegen`](../openapi-codegen/README.md)
 generates from an OpenAPI spec onto a client of
-[`@nxgt/httpyz`](https://www.npmjs.com/package/@nxgt/httpyz). Every call is
+[`@softistx/httpyz`](../httpyz/README.md). Every call is
 checked against the spec at compile time: the path, the parameters, the body
 and each reply the operation declares. A reply is a union narrowed on its
 status, so nothing throws for a status the spec declares.
@@ -17,11 +26,11 @@ validators.
 ## Install
 
 ```sh
-bun add @nxgt/httpyz @nxgt/openapi-httpyz zod
-bun add -d @nxgt/openapi-codegen typescript
+bun add @softistx/httpyz @softistx/openapi-httpyz zod
+bun add -d @softistx/openapi-codegen typescript
 ```
 
-Both peers are required: `@nxgt/httpyz`, since the binding uses your client,
+Both peers are required: `@softistx/httpyz`, since the binding uses your client,
 not a copy of its own, and `typescript` 6 or 7, for the types. The generated
 `operations.ts` imports `zod`, so the app needs it too.
 
@@ -37,8 +46,8 @@ bunx nxgt-openapi generate -i openapi.yaml
 Then bind them:
 
 ```ts
-import { createHttpClient } from '@nxgt/httpyz';
-import { createOpenApiClient } from '@nxgt/openapi-httpyz';
+import { createHttpClient } from '@softistx/httpyz';
+import { createOpenApiClient } from '@softistx/openapi-httpyz';
 import { operations } from './generated/openapi/operations';
 
 const http = createHttpClient({
@@ -61,15 +70,15 @@ typed from the table alone:
   on a spec without a TRACE operation, in its types or at runtime.
 
 The types may also be given, as a table generated before
-`@nxgt/openapi-codegen` carried them requires:
+`@softistx/openapi-codegen` carried them requires:
 `createOpenApiClient<ClientOperations, OperationsByRoute>(http, operations)`.
 `OperationsByRoute` may be left out: it is worked out of `ClientOperations`.
 
 The client keeps that table as `api.operations`, for a package built over it,
-such as [`@nxgt/httpyz-query/openapi`](https://www.npmjs.com/package/@nxgt/httpyz-query).
+such as [`@softistx/httpyz-query/openapi`](../httpyz-query/README.md).
 
 The client's options are the client's own: see
-[`@nxgt/httpyz`](https://www.npmjs.com/package/@nxgt/httpyz#setup). The
+[`@softistx/httpyz`](../httpyz/README.md#setup). The
 binding's, `validate` and `decode`, are listed under
 [`createOpenApiClient`](#createopenapiclient).
 
@@ -122,14 +131,14 @@ page.cancel(); // on leaving the page: its calls and streams still running abort
 A cancelled call rejects with an `AbortError`, never a `ClientError`: tell
 it from a failure with the client's `isAbortError()`. The group goes on
 after `cancel()`, and `page.signal` aborts on the next one. The details are
-in [the client's README](https://www.npmjs.com/package/@nxgt/httpyz#cancelling).
+in [the client's README](../httpyz/README.md#cancelling).
 
 ## Replies
 
 A call resolves to one of the replies the spec declares:
 
 ```ts
-import { unwrap } from '@nxgt/httpyz';
+import { unwrap } from '@softistx/httpyz';
 
 const reply = await api.get('/employees/{id}', { param: { id } });
 reply.status; // 200 | 404
@@ -143,7 +152,7 @@ const employee = unwrap(reply, 200); // or a ReplyStatusError
 A form reply's `data` is its `FormData`, and a binary one's a `Blob`. A
 status the spec does not declare for the operation throws the client's
 `UndeclaredStatusError`; errors are the client's own, listed in
-[its README](https://www.npmjs.com/package/@nxgt/httpyz#errors).
+[its README](../httpyz/README.md#errors).
 
 ## Streams
 
@@ -177,7 +186,7 @@ for await (const item of api.stream('exportItems', { json: { limit: 100 } })) {
 
 An event the spec does not declare is not yielded: it goes to
 `onUnknownEvent`. The stream API is the client's, described in
-[its README](https://www.npmjs.com/package/@nxgt/httpyz#streams).
+[its README](../httpyz/README.md#streams).
 
 ## Validating and decoding
 
@@ -190,7 +199,7 @@ where the spec says `minimum: 1`, or a reply from a server that drifted.
   JSON as it parses, a form as its fields. A request the server would refuse
   throws a `ValidationError` with the same issues, and is never sent.
 - **The reply**, before it is returned: a JSON or text reply against its
-  schema, as [`@nxgt/openapi-hono`](https://www.npmjs.com/package/@nxgt/openapi-hono)
+  schema, as [`@softistx/openapi-hono`](../openapi-hono/README.md)
   checks its own with `validateResponses`.
 
 Both are checked by default, as a plain call of the client checks a declared
@@ -339,7 +348,7 @@ api.use(...middlewares: Middleware[]): this;
 ```
 
 Adds middleware to the core client, in place, as its
-[`http.use()`](https://www.npmjs.com/package/@nxgt/httpyz#middleware) does, and
+[`http.use()`](../httpyz/README.md#middleware) does, and
 returns this client: `api.use(timing)`. Every client bound to the same core
 client goes through it. On a group, it is the group's alone.
 
@@ -351,7 +360,7 @@ readonly api.operations: OperationTable<Ops>;
 
 The generated `operations` table the client was bound to, for a package
 built over it that reads the spec as the client does, such as
-[`@nxgt/httpyz-query/openapi`](https://www.npmjs.com/package/@nxgt/httpyz-query).
+[`@softistx/httpyz-query/openapi`](../httpyz-query/README.md).
 
 ### Types
 
@@ -398,7 +407,7 @@ type PathMethods<Ops, Routes = RoutesOf<Ops>, Decoded extends boolean = true> = 
 ```
 
 The [path methods](#path-methods) alone, for a package that offers them on an
-object of its own, as [`@nxgt/datasource-rest`](https://www.npmjs.com/package/@nxgt/datasource-rest)
+object of its own, as [`@softistx/datasource-rest`](../datasource-rest/README.md)
 does. `PathMethods<ClientOperations>` has `get` and `post` on the example spec.
 
 #### OpenApiOptions
@@ -600,8 +609,8 @@ A media type of a `RuntimeOperation`'s `body` or `responses`.
   with `validate: false`. `decode: false` takes the reply at its word.
 - **An error reply is checked too.** A reply whose body the spec does not
   describe throws a `ValidationError` instead of returning. The 400 that
-  `@nxgt/openapi-hono` answers a refused request with is declared by
-  `@nxgt/openapi-codegen`, as `ValidationErrorBody`, unless it ran with
+  `@softistx/openapi-hono` answers a refused request with is declared by
+  `@softistx/openapi-codegen`, as `ValidationErrorBody`, unless it ran with
   `validationErrors: false`. Any other body the server sends, declare it, or
   pass `decode: false` and `validate: { response: false }`.
 - **With `decode: false`, a reply is typed as JSON carries it**: with

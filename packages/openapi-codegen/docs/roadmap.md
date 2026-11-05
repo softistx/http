@@ -11,7 +11,7 @@ Nothing in progress.
 ## Next
 
 - **Exact codecs.** `DateTime`, `Timestamp`, `BigInt` and `Long` under
-  `scalars: 'exact'`, once `@nxgt/zod` offers their wire schemas
+  `scalars: 'exact'`, once `@softistx/zod` offers their wire schemas
   ([nxgt-zod#12](https://github.com/softistx/nxgt-zod/issues/12)). They keep
   their pattern until then.
 
@@ -52,12 +52,12 @@ Nothing in progress.
   sends back; `'keep'` restores the schema as written — 0.11.0.
 
 - **Exact scalars.** `scalars: 'exact'` validates a string or numeric scalar
-  of `@nxgt/typespec` (`x-nxgt-scalar`) by its schema from `@nxgt/zod`, such
+  of `@softistx/typespec` (`x-nxgt-scalar`) by its schema from `@softistx/zod`, such
   as `ibanSchema` or `portSchema`, with the spec's own pattern and bounds
-  kept on top, and an `unknown_scalar` warning for a name `@nxgt/typespec`
+  kept on top, and an `unknown_scalar` warning for a name `@softistx/typespec`
   does not declare — 0.10.0.
 - **A `QUERY` sent as a `POST`.** `x-nxgt-method: query` on a `post`
-  operation, which `@nxgt/typespec`'s `@queryMethod` writes, marks the
+  operation, which `@softistx/typespec`'s `@queryMethod` writes, marks the
   operation's entry in the `operations` table, `queryMethod: true`, and its
   JSDoc; elsewhere it is ignored with a warning — 0.9.0.
 - **`alxia.ts` for `@alxia/core` 0.4's middleware model** —
@@ -71,14 +71,14 @@ Nothing in progress.
 - **`alxia.ts`, every operation as the data an alxia app's `app.route()`
   takes** (`alxia` option): its method, its `:name` path and its schemas,
   with concrete Zod types — 0.6.0.
-- **`@nxgt/typespec`, as its own package** — the decorators and templates for
+- **`@softistx/typespec`, as its own package** — the decorators and templates for
   authoring a spec in TypeSpec ship apart from the generator, first released
   as 0.1.0; its roadmap lives in
   `packages/typespec/docs/roadmap.md`.
 - **Specs authored in TypeSpec** — a spec written in TypeSpec and compiled to
   OpenAPI 3.1 by `@typespec/openapi3` generates types, validators and routes
   like any other: such a project is one of the generator's fixtures, compiled,
-  generated, type-checked and served by `@nxgt/openapi-hono` in CI, and
+  generated, type-checked and served by `@softistx/openapi-hono` in CI, and
   [`guide/typespec.md`](guide/typespec.md) walks through the pipeline. A
   schema-valued `unevaluatedProperties`, which is how TypeSpec's `Record<T>`
   reaches OpenAPI 3.1, is read as `additionalProperties` — 0.5.0.
@@ -94,6 +94,6 @@ Nothing in progress.
 - **An `operations` table that types a client on its own** — 0.2.0.
 - **Streamed replies an item at a time**, from OpenAPI 3.2's `itemSchema`
   (server-sent events and JSON Lines) — 0.2.0.
-- **The Hono runtime in its own package**, `@nxgt/openapi-hono` — 0.2.0.
+- **The Hono runtime in its own package**, `@softistx/openapi-hono` — 0.2.0.
 - **Types, Zod 4 validators, an operations table and a `paths` type from an
   OpenAPI 3.1 or 3.2 document** — 0.1.0.

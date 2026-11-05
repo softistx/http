@@ -1,6 +1,6 @@
 /**
- * `@nxgt/openapi-nuxt/query`: TanStack Query for the bound client, through
- * `@tanstack/vue-query` and `@nxgt/httpyz-query`. With `query` set, the module
+ * `@softistx/openapi-nuxt/query`: TanStack Query for the bound client, through
+ * `@tanstack/vue-query` and `@softistx/httpyz-query`. With `query` set, the module
  * writes `useApiQueries`, `useApiQuery` and `useApiMutation` into the app
  * from `apiQueryComposables`, and installs Vue Query with what is re-exported
  * here, so the app and this module share one copy of it.
@@ -11,7 +11,7 @@ import {
 	type OpenApiQueries,
 	type OperationData,
 	type OperationVariables,
-} from '@nxgt/httpyz-query/openapi';
+} from '@softistx/httpyz-query/openapi';
 import type {
 	IdOf,
 	MethodsOf,
@@ -19,7 +19,7 @@ import type {
 	OperationInit,
 	OperationsShape,
 	PathsOf,
-} from '@nxgt/openapi-httpyz';
+} from '@softistx/openapi-httpyz';
 import {
 	type DefaultError,
 	type MutationOptions,

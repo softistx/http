@@ -36,7 +36,7 @@ export interface GenerateOptions extends IROptions {
 	enums?: Enums;
 	/**
 	 * Also emit `hono.ts`: typed routes for a Hono app. It imports `hono`
-	 * and `@nxgt/openapi-hono`, so both become runtime dependencies.
+	 * and `@softistx/openapi-hono`, so both become runtime dependencies.
 	 */
 	hono?: boolean;
 	/**
@@ -55,8 +55,8 @@ export interface GenerateOptions extends IROptions {
 	 */
 	dates?: Dates;
 	/**
-	 * A scalar of `@nxgt/typespec` (`x-nxgt-scalar`): checked by its `pattern`
-	 * (`pattern`, the default), or by its own schema from `@nxgt/zod`
+	 * A scalar of `@softistx/typespec` (`x-nxgt-scalar`): checked by its `pattern`
+	 * (`pattern`, the default), or by its own schema from `@softistx/zod`
 	 * (`exact`), imported by the generated code, which then needs that
 	 * optional peer. The spec's own `pattern`, length bounds and, for a
 	 * number, the bounds and `multipleOf` the schema does not already
@@ -95,7 +95,7 @@ export interface GenerateOptions extends IROptions {
 	 * Declare, on each operation that takes a parameter or a body, the 400
 	 * the server answers a request its validators refuse with, as
 	 * `ValidationErrorBody`: a client that checks its replies then reads it
-	 * rather than refusing it. `@nxgt/openapi-hono`'s `{ status, message,
+	 * rather than refusing it. `@softistx/openapi-hono`'s `{ status, message,
 	 * timestamp, issues }` by default; alxia's `{ error: 'validation',
 	 * issues }` with `alxia` and not `hono`; a union of the two with both.
 	 * `alxia.ts` never declares it. Default `true`; `false` for an app that
@@ -122,7 +122,7 @@ export const DEFAULT_OUTPUT = 'generated/openapi';
 /**
  * Whose 400 `validationErrors` declares: alxia's with `alxia` alone, either
  * with `hono` beside it, since a client cannot tell which one serves the
- * spec, and `@nxgt/openapi-hono`'s otherwise.
+ * spec, and `@softistx/openapi-hono`'s otherwise.
  */
 const validationServer = (hono: boolean, alxia: boolean): ValidationServer =>
 	alxia ? (hono ? 'both' : 'alxia') : 'hono';

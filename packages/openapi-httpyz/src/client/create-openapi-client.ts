@@ -1,5 +1,5 @@
 /**
- * `createOpenApiClient`: the operations `@nxgt/openapi-codegen` generates,
+ * `createOpenApiClient`: the operations `@softistx/openapi-codegen` generates,
  * bound onto a client of `createHttpClient`. The client sends; the binding
  * adds what the spec knows: how each parameter and body is written, the
  * replies each operation declares, and checks by the server's own schemas.
@@ -11,8 +11,8 @@ import {
 	type Middleware,
 	type Responses,
 	ValidationError,
-} from '@nxgt/httpyz';
-import { METHODS } from '@nxgt/httpyz/integration';
+} from '@softistx/httpyz';
+import { METHODS } from '@softistx/httpyz/integration';
 import { checkRequest } from '../request/check-request';
 import { type Input, toRequest } from '../request/to-request';
 import type {

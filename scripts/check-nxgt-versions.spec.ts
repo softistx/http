@@ -196,6 +196,22 @@ describe('latestOf', () => {
 		);
 	});
 
+	test('reads a @softistx package from GitHub Packages, with the token', async () => {
+		const before = process.env.GITHUB_TOKEN;
+		process.env.GITHUB_TOKEN = 't';
+		try {
+			const spy = answer({ 'dist-tags': { latest: '0.3.1' } });
+			expect(await latestOf('@softistx/zod')).toBe('0.3.1');
+			expect(spy).toHaveBeenCalledWith(
+				'https://npm.pkg.github.com/@softistx%2Fzod',
+				{ headers: { authorization: 'Bearer t' } },
+			);
+		} finally {
+			if (before === undefined) delete process.env.GITHUB_TOKEN;
+			else process.env.GITHUB_TOKEN = before;
+		}
+	});
+
 	test('throws when the registry does not answer 2xx, rather than calling it current', async () => {
 		answer({ error: 'Not found' }, 404);
 		await expect(latestOf('@nxgt/x')).rejects.toThrow(
@@ -215,7 +231,7 @@ describe('read', () => {
 	test("reads this repository's manifests and bun.lock, trailing commas included", async () => {
 		const { manifests: found, lockPackages } = await read(ROOT);
 		const packages = tracked(found, lockPackages);
-		expect(packages.map((one) => one.name)).toContain('@nxgt/zod');
+		expect(packages.map((one) => one.name)).toContain('@softistx/zod');
 		for (const one of packages) expect(one.locked.length).toBeGreaterThan(0);
 	});
 });

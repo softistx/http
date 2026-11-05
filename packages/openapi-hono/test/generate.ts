@@ -1,7 +1,7 @@
 /**
  * Writes what the specs serve under `test/generated/`, which git ignores:
  * the generator's own fixtures, generated with `hono: true`, and the perf
- * case. The fixtures' specs are `@nxgt/openapi-codegen`'s, read where they
+ * case. The fixtures' specs are `@softistx/openapi-codegen`'s, read where they
  * sit, so both packages test the same code. The package's `test` and
  * `typecheck` scripts run this first.
  */
@@ -13,7 +13,7 @@ import {
 	type Dates,
 	type GeneratedFile,
 	generateFiles,
-} from '@nxgt/openapi-codegen';
+} from '@softistx/openapi-codegen';
 import { PERF_SIZE, perfRoutes, perfSpec } from './perf';
 
 const TEST_DIR = fileURLToPath(new URL('./', import.meta.url));

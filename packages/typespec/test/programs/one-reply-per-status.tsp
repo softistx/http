@@ -4,7 +4,7 @@
 // two bodyless replies, and bodies under `*`. A service nested in another is
 // checked once.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

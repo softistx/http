@@ -1,6 +1,6 @@
 /**
  * `RESTDataSource`: a REST service, called from a GraphQL resolver or any
- * server code, through the client `@nxgt/openapi-httpyz` binds to its spec.
+ * server code, through the client `@softistx/openapi-httpyz` binds to its spec.
  * The caller's token is forwarded, reads are cached, and a call that fails
  * becomes one `DataSourceError`.
  */
@@ -13,8 +13,8 @@ import {
 	cache as replies,
 	type Success,
 	UndeclaredStatusError,
-} from '@nxgt/httpyz';
-import { METHODS } from '@nxgt/httpyz/integration';
+} from '@softistx/httpyz';
+import { METHODS } from '@softistx/httpyz/integration';
 import {
 	createOpenApiClient,
 	type OpenApiArgs,
@@ -24,7 +24,7 @@ import {
 	type OperationTable,
 	type PathMethods,
 	type RoutesOf,
-} from '@nxgt/openapi-httpyz';
+} from '@softistx/openapi-httpyz';
 import { toDataSourceError } from '../errors/data-source-error';
 
 type Token = string | null | undefined;

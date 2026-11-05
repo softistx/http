@@ -80,7 +80,7 @@ export function announce(settings: StreamSettings, response: Response): void {
 	try {
 		settings.onOpen?.(response);
 	} catch (error) {
-		console.error('@nxgt/httpyz: onOpen threw', error);
+		console.error('@softistx/httpyz: onOpen threw', error);
 	}
 }
 

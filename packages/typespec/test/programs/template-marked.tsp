@@ -1,7 +1,7 @@
 // @operationIds on an interface template: each interface extending an
 // instance names the operations as written; the instances themselves never.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

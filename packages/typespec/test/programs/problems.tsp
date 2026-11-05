@@ -1,7 +1,7 @@
 // RFC 9457 problem replies, which the recommended rules accept beside the
 // nxgt envelope.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

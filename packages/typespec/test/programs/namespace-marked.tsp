@@ -6,7 +6,7 @@
 // outside every service is in no document: its names never collide.
 import "@typespec/http";
 import "@typespec/openapi";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using OpenAPI;

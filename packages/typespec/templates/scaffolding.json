@@ -1,22 +1,22 @@
 {
 	"nxgt": {
 		"title": "nxgt REST API",
-		"description": "A REST API with the @nxgt conventions: ids as written, pages, the error envelope and the linter, generated with @nxgt/openapi-codegen.",
+		"description": "A REST API with the @nxgt conventions: ids as written, pages, the error envelope and the linter, generated with @softistx/openapi-codegen.",
 		"compilerVersion": "1.16.0",
 		"libraries": [
 			"@typespec/http",
 			"@typespec/openapi",
 			"@typespec/openapi3",
-			"@nxgt/typespec",
-			"@nxgt/openapi-codegen"
+			"@softistx/typespec",
+			"@softistx/openapi-codegen"
 		],
 		"config": {
 			"linter": {
-				"extends": ["@nxgt/typespec/recommended"]
+				"extends": ["@softistx/typespec/recommended"]
 			}
 		},
 		"emitters": {
-			"@nxgt/typespec": {
+			"@softistx/typespec": {
 				"selected": true,
 				"label": "OpenAPI 3.1 document (@typespec/openapi3; in 3.2, a @queryMethod is a QUERY)",
 				"options": {

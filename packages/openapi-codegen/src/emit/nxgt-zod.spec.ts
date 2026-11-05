@@ -170,11 +170,11 @@ describe('patternChecks', () => {
 });
 
 describe('nxgtImport', () => {
-	it('is one sorted import of the @nxgt/zod exports, without z, and nothing otherwise', () => {
+	it('is one sorted import of the @softistx/zod exports, without z, and nothing otherwise', () => {
 		expect(nxgtImport(['z'])).toEqual([]);
 		expect(nxgtImport([])).toEqual([]);
 		expect(nxgtImport(['z', 'ipSchema', 'ibanSchema', 'ipSchema'])).toEqual([
-			"import { ibanSchema, ipSchema } from '@nxgt/zod';",
+			"import { ibanSchema, ipSchema } from '@softistx/zod';",
 		]);
 	});
 });

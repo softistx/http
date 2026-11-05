@@ -1,12 +1,12 @@
 /**
  * A request checked before it is sent, by the validators the server runs, on
- * what `@nxgt/openapi-hono` will read from it: each parameter as the
+ * what `@softistx/openapi-hono` will read from it: each parameter as the
  * text it travels as, the JSON as it parses, a form as its fields. What the
  * server would refuse is refused here with the same issues, and nothing is
  * sent.
  */
-import type { StandardSchemaV1, ValidationIssue } from '@nxgt/httpyz';
-import { absent, check, fields, text } from '@nxgt/httpyz/integration';
+import type { StandardSchemaV1, ValidationIssue } from '@softistx/httpyz';
+import { absent, check, fields, text } from '@softistx/httpyz/integration';
 import type { RuntimeMedia, RuntimeOperation } from '../client/types';
 import type { Input } from './to-request';
 

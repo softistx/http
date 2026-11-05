@@ -108,7 +108,7 @@ it.each([
 			program.diagnostics.map(({ code, message }) => ({ code, message })),
 		).toEqual([
 			{
-				code: '@nxgt/typespec/duplicate-operation-id',
+				code: '@softistx/typespec/duplicate-operation-id',
 				message: `Two operations are named ${id}: an OpenAPI operation id must be unique.`,
 			},
 		]);
@@ -161,7 +161,7 @@ it("completes a known verb with the interface's resource, and leaves any other n
 it('refuses a resource name on a namespace', async () => {
 	const program = await checked('namespace-resource');
 	expect(program.diagnostics.map(({ code }) => code)).toEqual([
-		'@nxgt/typespec/resource-name-on-namespace',
+		'@softistx/typespec/resource-name-on-namespace',
 	]);
 }, 30_000);
 
@@ -171,7 +171,7 @@ it('inherits verbs, inner over outer, but names only its own resource', async ()
 		program.diagnostics.map(({ code, message }) => ({ code, message })),
 	).toEqual([
 		{
-			code: '@nxgt/typespec/duplicate-operation-id',
+			code: '@softistx/typespec/duplicate-operation-id',
 			message:
 				'Two operations are named listUsers: an OpenAPI operation id must be unique.',
 		},

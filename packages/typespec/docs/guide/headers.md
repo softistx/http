@@ -10,7 +10,7 @@ server writes once, and answers a retry with the first answer.
 
 ```tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;
@@ -78,7 +78,7 @@ alias. The group then sits in the file of the tag that owns it.
 ```tsp
 // items.tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

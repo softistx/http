@@ -1,7 +1,7 @@
 // Drafts extends Posts: extends copies each operation, and its name, so both
 // would be readPost.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

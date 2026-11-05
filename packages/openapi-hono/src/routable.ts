@@ -1,6 +1,6 @@
 /**
  * Why `routes` cannot register an operation on Hono, if it cannot: the
- * runtime refuses the route. `@nxgt/openapi-codegen` keeps a deliberate copy
+ * runtime refuses the route. `@softistx/openapi-codegen` keeps a deliberate copy
  * in `src/emit/routable.ts`, and warns at generation. Change both together.
  */
 export function unroutable(operation: {

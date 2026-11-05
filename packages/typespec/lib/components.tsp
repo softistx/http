@@ -9,7 +9,7 @@ namespace Nxgt;
  * at each operation that returns it, instead of a full copy at each. The
  * name is the model's unless one is given. Two shared responses of one name
  * that differ are the error `shared-component-conflict`. Only
- * `@nxgt/typespec` writes it: `@typespec/openapi3` would write the copies.
+ * `@softistx/typespec` writes it: `@typespec/openapi3` would write the copies.
  *
  * @example
  * ```typespec

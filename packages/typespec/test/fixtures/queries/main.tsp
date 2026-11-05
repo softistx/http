@@ -1,7 +1,7 @@
 // A search too long for a query string, marked @queryMethod and emitted by
-// the emitter @nxgt/typespec as a real QUERY, in OpenAPI 3.2 only.
+// the emitter @softistx/typespec as a real QUERY, in OpenAPI 3.2 only.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

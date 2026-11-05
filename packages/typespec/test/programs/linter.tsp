@@ -2,7 +2,7 @@
 // without the nxgt envelope, and a service without @operationIds. Pages,
 // the library's errors, a reply without a body and a marked service pass.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

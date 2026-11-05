@@ -32,7 +32,7 @@ const pkg = (name: string, manifest: Manifest = {}): Manifest => ({
 
 describe('rewrite', () => {
 	test('a package’s own devDependency, the root’s, and every override', () => {
-		const hono = pkg('@nxgt/openapi-hono', {
+		const hono = pkg('@softistx/openapi-hono', {
 			peerDependencies: { hono: '^4.13.4', typescript: '^6.0.3' },
 			devDependencies: { hono: '4.13.4' },
 		});
@@ -46,14 +46,14 @@ describe('rewrite', () => {
 	});
 
 	test('every manifest that installs a peer gets its range: one version in the tree', () => {
-		const codegen = pkg('@nxgt/openapi-codegen', {
+		const codegen = pkg('@softistx/openapi-codegen', {
 			peerDependencies: { typescript: '^6.0.3', zod: '^4.5.4' },
 			devDependencies: { zod: '4.5.4' },
 		});
 		// A binding installs zod for its fixtures without peering on it.
-		const binding = pkg('@nxgt/openapi-httpyz', {
-			peerDependencies: { '@nxgt/httpyz': 'workspace:^' },
-			devDependencies: { '@nxgt/httpyz': 'workspace:^', zod: '4.5.4' },
+		const binding = pkg('@softistx/openapi-httpyz', {
+			peerDependencies: { '@softistx/httpyz': 'workspace:^' },
+			devDependencies: { '@softistx/httpyz': 'workspace:^', zod: '4.5.4' },
 		});
 		const result = rewrite(
 			root,
@@ -63,17 +63,17 @@ describe('rewrite', () => {
 			]),
 		);
 		expect(result.packages.get('b')?.devDependencies).toEqual({
-			'@nxgt/httpyz': 'workspace:^',
+			'@softistx/httpyz': 'workspace:^',
 			zod: '^4.5.4',
 		});
 	});
 
 	test('two carets of one major are one range, the narrower', () => {
-		const hono = pkg('@nxgt/openapi-hono', {
+		const hono = pkg('@softistx/openapi-hono', {
 			peerDependencies: { hono: '^4.13.4' },
 			devDependencies: { hono: '^4.13.4' },
 		});
-		const nuxt = pkg('@nxgt/openapi-nuxt', {
+		const nuxt = pkg('@softistx/openapi-nuxt', {
 			peerDependencies: { hono: '^4.0.0' },
 			devDependencies: { hono: '^4.13.4' },
 		});
@@ -114,7 +114,7 @@ describe('rewrite', () => {
 	});
 
 	test('a package’s dependencies that install a peer get its range too', () => {
-		const nuxt = pkg('@nxgt/openapi-nuxt', {
+		const nuxt = pkg('@softistx/openapi-nuxt', {
 			peerDependencies: { nuxt: '^4.0.0' },
 			dependencies: { '@nuxt/kit': '^4.0.0', nuxt: '4.5.2' },
 			devDependencies: { nuxt: '4.5.2' },
@@ -153,7 +153,7 @@ describe('rewrite', () => {
 	test('no peer but siblings: nothing newer to test', () => {
 		const binding = {
 			name: '@nxgt/z',
-			peerDependencies: { '@nxgt/httpyz': 'workspace:^' },
+			peerDependencies: { '@softistx/httpyz': 'workspace:^' },
 		};
 		expect(() => rewrite(root, new Map([['z', binding]]))).toThrow(
 			'nothing newer to test',

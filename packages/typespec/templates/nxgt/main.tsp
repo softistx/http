@@ -1,7 +1,7 @@
 // The API's spec. `tsp compile .` writes openapi/openapi.yaml, and
 // `nxgt-openapi generate` the types, validators and routes from it.
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;

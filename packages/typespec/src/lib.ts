@@ -2,7 +2,7 @@
 import { createTypeSpecLibrary, paramMessage } from '@typespec/compiler';
 
 export const $lib = createTypeSpecLibrary({
-	name: '@nxgt/typespec',
+	name: '@softistx/typespec',
 	diagnostics: {
 		'duplicate-operation-id': {
 			severity: 'error',
@@ -26,7 +26,7 @@ export const $lib = createTypeSpecLibrary({
 		'query-method-not-post': {
 			severity: 'error',
 			messages: {
-				default: paramMessage`${'operation'} is marked @queryMethod and sent with ${'method'}: @queryMethod marks a @post, which @nxgt/typespec writes as a QUERY in OpenAPI 3.2. Make it a @post.`,
+				default: paramMessage`${'operation'} is marked @queryMethod and sent with ${'method'}: @queryMethod marks a @post, which @softistx/typespec writes as a QUERY in OpenAPI 3.2. Make it a @post.`,
 			},
 		},
 		'query-method-needs-openapi-3.2': {
@@ -38,7 +38,7 @@ export const $lib = createTypeSpecLibrary({
 		'query-method-needs-nxgt-emitter': {
 			severity: 'error',
 			messages: {
-				default: paramMessage`${'operation'} is marked @queryMethod: emit with @nxgt/typespec, which writes it as a QUERY; @typespec/openapi3 would write a POST.`,
+				default: paramMessage`${'operation'} is marked @queryMethod: emit with @softistx/typespec, which writes it as a QUERY; @typespec/openapi3 would write a POST.`,
 			},
 		},
 		'shared-component-conflict': {
@@ -86,14 +86,14 @@ export const $lib = createTypeSpecLibrary({
 		'shared-needs-nxgt-emitter': {
 			severity: 'error',
 			messages: {
-				default: paramMessage`${'target'} is marked ${'decorator'}: emit with @nxgt/typespec, which writes it; @typespec/openapi3 would write it inline or drop it.`,
+				default: paramMessage`${'target'} is marked ${'decorator'}: emit with @softistx/typespec, which writes it; @typespec/openapi3 would write it inline or drop it.`,
 			},
 		},
 		'openapi3-missing': {
 			severity: 'error',
 			messages: {
 				default:
-					'The emitter @nxgt/typespec runs @typespec/openapi3, which is not installed: add it beside @nxgt/typespec.',
+					'The emitter @softistx/typespec runs @typespec/openapi3, which is not installed: add it beside @softistx/typespec.',
 			},
 		},
 		'duplicate-status-reply': {

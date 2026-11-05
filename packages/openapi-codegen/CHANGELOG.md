@@ -1,4 +1,4 @@
-# @nxgt/openapi-codegen
+# @softistx/openapi-codegen
 
 ## 0.11.1
 

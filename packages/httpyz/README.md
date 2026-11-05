@@ -1,4 +1,13 @@
-# @nxgt/httpyz
+# @softistx/httpyz
+
+> `@softistx/httpyz` is a private package on GitHub Packages; it moved from `@nxgt/httpyz` on npm,
+> which gets no new version. Map the scope in `bunfig.toml` and give Bun a token with
+> `read:packages` (`export GITHUB_TOKEN=$(gh auth token)`):
+>
+> ```toml
+> [install.scopes]
+> "@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
+> ```
 
 A typed HTTP client over the standard `fetch`. A call's path parameters are
 typed from the path it names, and its replies from the schemas it declares.
@@ -9,8 +18,8 @@ dependencies, so it runs the same in a browser, in Bun and in Node.
 It needs no spec and no generated code: give it paths and any
 [Standard Schema](https://standardschema.dev) (Zod, Valibot, ArkType…). For
 a client driven by an OpenAPI spec, bind the generated operations onto it
-with [`@nxgt/openapi-httpyz`](https://www.npmjs.com/package/@nxgt/openapi-httpyz).
-For TanStack Query, [`@nxgt/httpyz-query`](https://www.npmjs.com/package/@nxgt/httpyz-query)
+with [`@softistx/openapi-httpyz`](../openapi-httpyz/README.md).
+For TanStack Query, [`@softistx/httpyz-query`](../httpyz-query/README.md)
 turns its calls into query options.
 
 > **0.x.** The API is still settling.
@@ -18,7 +27,7 @@ turns its calls into query options.
 ## Install
 
 ```sh
-bun add @nxgt/httpyz
+bun add @softistx/httpyz
 ```
 
 - `typescript` 6 or 7: required peer, `^6.0.3 || ^7.0.0`, the range every
@@ -29,7 +38,7 @@ bun add @nxgt/httpyz
 ## Setup
 
 ```ts
-import { createHttpClient } from '@nxgt/httpyz';
+import { createHttpClient } from '@softistx/httpyz';
 
 export const http = createHttpClient({
 	baseUrl: 'https://api.example.com',
@@ -54,8 +63,8 @@ export const http = createHttpClient({
 
 | Import | For |
 | --- | --- |
-| `@nxgt/httpyz` | the client, its types and its errors |
-| `@nxgt/httpyz/integration` | the helpers that write and check requests exactly as the client does, for bindings such as `@nxgt/openapi-httpyz`; and `createSseParser`, which an app uses to read the events of an error reply's body |
+| `@softistx/httpyz` | the client, its types and its errors |
+| `@softistx/httpyz/integration` | the helpers that write and check requests exactly as the client does, for bindings such as `@softistx/openapi-httpyz`; and `createSseParser`, which an app uses to read the events of an error reply's body |
 
 ## Calls
 
@@ -195,7 +204,7 @@ throws a `ReplyStatusError` for any other reply. `ok` returns the data of
 any 2xx reply, narrowed to the success statuses the call declares:
 
 ```ts
-import { ok, unwrap } from '@nxgt/httpyz';
+import { ok, unwrap } from '@softistx/httpyz';
 
 const responses = { 200: Employee, 404: Problem };
 const employee = unwrap(await http.get('/employees/{id}', { param: { id }, responses }), 200);
@@ -260,7 +269,7 @@ A call ends early in three ways, and each rejects with an abort, never a
 `ClientError`:
 
 ```ts
-import { isAbortError } from '@nxgt/httpyz';
+import { isAbortError } from '@softistx/httpyz';
 
 // Its own signal
 await http.get('/items', { signal: controller.signal });
@@ -375,7 +384,7 @@ A middleware runs around each request. It can change the request or the
 response, or answer on its own, in which case `fetch` is never called:
 
 ```ts
-import { createHttpClient, type Middleware } from '@nxgt/httpyz';
+import { createHttpClient, type Middleware } from '@softistx/httpyz';
 
 const timing: Middleware = async (request, next, call) => {
 	const start = performance.now();
@@ -420,7 +429,7 @@ again while its reply is fresh is answered from memory, and `fetch` is never
 called:
 
 ```ts
-import { cache, createHttpClient } from '@nxgt/httpyz';
+import { cache, createHttpClient } from '@softistx/httpyz';
 
 const replies = cache({ ttl: 30_000 });
 createHttpClient({ baseUrl, auth, use: [replies] });
@@ -529,7 +538,7 @@ second `for await` throws a `TypeError`.
 
 ## API
 
-### `@nxgt/httpyz`
+### `@softistx/httpyz`
 
 #### Functions
 
@@ -1243,7 +1252,7 @@ What a schema gives back.
 type Out = InferOutput<typeof Item>; // { createdAt: Date }
 ```
 
-### `@nxgt/httpyz/integration`
+### `@softistx/httpyz/integration`
 
 The pieces a binding reuses so that the requests it writes and checks match
 the client's own, and `createSseParser`, which an app can use too.
@@ -1276,7 +1285,7 @@ interface SseParser {
 
 The parser `events()` reads a stream with, parsed as `EventSource` does. It
 yields [`ServerEvent`](#serverevent), a type you can import from both
-`@nxgt/httpyz` and `@nxgt/httpyz/integration`.
+`@softistx/httpyz` and `@softistx/httpyz/integration`.
 
 - `push(chunk)` takes a chunk of text and returns only the events a blank
   line ended. A body that stops after `data: {...}\n` completes nothing yet.
@@ -1294,8 +1303,8 @@ whose stream holds a `next` event for an unknown persisted query). Read the
 body from the error's `response`, then `push` and `end` it:
 
 ```ts
-import { UndeclaredStatusError } from '@nxgt/httpyz';
-import { createSseParser } from '@nxgt/httpyz/integration';
+import { UndeclaredStatusError } from '@softistx/httpyz';
+import { createSseParser } from '@softistx/httpyz/integration';
 
 try {
 	for await (const event of http.events('/graphql', { body })) {

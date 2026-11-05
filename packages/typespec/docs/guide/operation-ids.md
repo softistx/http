@@ -5,7 +5,7 @@ should call it by: a known verb in an interface takes the interface's
 resource, `list` in `Posts` is `listPosts`, and any other name is the id
 exactly as written.
 
-An operation id is what `@nxgt/openapi-codegen` names everything after: the
+An operation id is what `@softistx/openapi-codegen` names everything after: the
 client's method, the `operations` entry, and the prefix of the operation's
 types (`ListPostsQuery`, `zGetPostParam`).
 
@@ -15,7 +15,7 @@ Mark the namespace once, and every operation in it is named:
 
 ```tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;
@@ -139,8 +139,8 @@ interface Users {
 ```
 
 ```text
-warning @nxgt/typespec/verb-method-mismatch: update is sent with POST, where its verb update is sent with PUT or PATCH. Give it that method, or a name that is not a verb.
-warning @nxgt/typespec/verb-method-mismatch: findById is sent with POST, where its verb find is sent with GET or HEAD. Give it that method, or a name that is not a verb.
+warning @softistx/typespec/verb-method-mismatch: update is sent with POST, where its verb update is sent with PUT or PATCH. Give it that method, or a name that is not a verb.
+warning @softistx/typespec/verb-method-mismatch: findById is sent with POST, where its verb find is sent with GET or HEAD. Give it that method, or a name that is not a verb.
 ```
 
 Give the operation its verb's method, or a name that is not a verb, which
@@ -155,7 +155,7 @@ When the route cannot change, silence that one operation with `#suppress`
 and a reason; the id is unchanged:
 
 ```tsp
-#suppress "@nxgt/typespec/verb-method-mismatch" "an older client posts its lookups"
+#suppress "@softistx/typespec/verb-method-mismatch" "an older client posts its lookups"
 @post @route("/lookup") getByEmail(@body email: email): User; // getUserByEmail
 ```
 
@@ -179,7 +179,7 @@ and `HEAD`. `@queryMethod` marks a `@post` as the `QUERY` it stands for:
 
 ```tsp
 import "@typespec/http";
-import "@nxgt/typespec";
+import "@softistx/typespec";
 
 using Http;
 using Nxgt;
@@ -199,7 +199,7 @@ interface Users {
 }
 ```
 
-With the emitter `@nxgt/typespec` and OpenAPI 3.2 the document gets a real
+With the emitter `@softistx/typespec` and OpenAPI 3.2 the document gets a real
 `QUERY`, the only version that has one:
 
 ```yaml
@@ -211,7 +211,7 @@ With the emitter `@nxgt/typespec` and OpenAPI 3.2 the document gets a real
 Anything else is an error, not a `POST` with a mark: an older version in
 `openapi-versions` (or none, which defaults to 3.0) is `query-method-needs-openapi-3.2`, and the plain
 `@typespec/openapi3` emitter is `query-method-needs-nxgt-emitter`
-([troubleshooting](../troubleshooting.md)). `@nxgt/openapi-codegen`
+([troubleshooting](../troubleshooting.md)). `@softistx/openapi-codegen`
 generates `method: 'query'` from it
 ([TypeSpec](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-codegen/docs/guide/typespec.md)).
 The emitter and what a real `QUERY` needs are in [The emitter](emitter.md).
@@ -226,7 +226,7 @@ your spec ([roadmap](../roadmap.md#later)).
 | marked and not a `@post` | the error `query-method-not-post` |
 
 ```text
-error @nxgt/typespec/query-method-not-post: list is marked @queryMethod and sent with GET: @queryMethod marks a @post, which @nxgt/typespec writes as a QUERY in OpenAPI 3.2. Make it a @post.
+error @softistx/typespec/query-method-not-post: list is marked @queryMethod and sent with GET: @queryMethod marks a @post, which @softistx/typespec writes as a QUERY in OpenAPI 3.2. Make it a @post.
 ```
 
 A search that answers an array also meets the linter's `list-returns-page`;
@@ -322,7 +322,7 @@ interfaces, and has no resource of its own
 ([troubleshooting](../troubleshooting.md#singular-and-plural-name-an-interfaces-resource-a-namespace-has-none)).
 
 ```text
-error @nxgt/typespec/resource-name-on-namespace: `singular` and `plural` name an interface's resource: a namespace has none. Put them on the interface.
+error @softistx/typespec/resource-name-on-namespace: `singular` and `plural` name an interface's resource: a namespace has none. Put them on the interface.
 ```
 
 ## Precedence
@@ -469,7 +469,7 @@ operations of one id, one of them named by it, with `duplicate-operation-id`,
 where `@typespec/openapi3` would emit both without a word:
 
 ```text
-error @nxgt/typespec/duplicate-operation-id: Two operations are named listPets: an OpenAPI operation id must be unique.
+error @softistx/typespec/duplicate-operation-id: Two operations are named listPets: an OpenAPI operation id must be unique.
 ```
 
 It happens when:

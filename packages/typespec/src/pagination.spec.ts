@@ -1,6 +1,6 @@
 /**
  * The pagination of `lib/pagination.tsp`, on the blog fixture's post list
- * (offset) and comment list (cursor), served by `@nxgt/openapi-hono` with
+ * (offset) and comment list (cursor), served by `@softistx/openapi-hono` with
  * reply checks on: the query arrives checked and with its defaults, and a
  * page is what `@nxgt/drizzle` returns.
  */
