@@ -32,7 +32,7 @@ Peers:
 - `zod` 4.5.4 or later, **required**. The generated validators import it.
   Earlier releases refuse valid values in some intersections. With
   `scalars: 'exact'`, `zod` 4.6.5 or later: see the next peer.
-- `@softistx/zod` `^0.1.3`, **optional**: only for
+- `@softistx/zod` `^0.3.0`, **optional**: only for
   [`scalars: 'exact'`](docs/guide/options.md#scalars), whose generated code
   imports it. It peers on `zod` `>=4.6.5`. Add it with `bun add`.
 - `typescript` 6 or 7, **required**: `^6.0.3 || ^7.0.0`, the range every
@@ -1490,7 +1490,7 @@ export const operations = { getPet, watchTicks /* , … */ } as const;
   alxia's body with `alxia` alone, and a union of it and
   `@softistx/openapi-hono`'s with `hono` too.
 - **`scalars: 'exact'` imports `@softistx/zod` at runtime.** Install it
-  (`^0.1.3`) and `zod` 4.6.5 or later as dependencies of the app that holds
+  (`^0.3.0`) and `zod` 4.6.5 or later as dependencies of the app that holds
   the generated code. An older `zod` fails when `@softistx/zod` loads, not at
   your first `parse()`
   ([troubleshooting](docs/troubleshooting.md#typeerror-z22currencycode-is-not-a-function)).
