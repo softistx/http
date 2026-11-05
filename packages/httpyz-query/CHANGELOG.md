@@ -1,5 +1,17 @@
 # @softistx/httpyz-query
 
+## 0.3.0
+
+### Minor Changes
+
+- [#188](https://github.com/softistx/nxgt-http/pull/188) [`4ff65e7`](https://github.com/softistx/nxgt-http/commit/4ff65e73fa074a439cc9b920e910dc1605d65f7d) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The package moved from `@nxgt/httpyz-query` (npm) to `@softistx/httpyz-query` on GitHub Packages, private. Nothing in the API changed: replace `@nxgt/httpyz-query` with `@softistx/httpyz-query` in your imports and `package.json`, and add the `@softistx` scope to `bunfig.toml` with a token that has `read:packages`. `@nxgt/httpyz-query` gets no new version.
+
+### Patch Changes
+
+- Updated dependencies [[`4ff65e7`](https://github.com/softistx/nxgt-http/commit/4ff65e73fa074a439cc9b920e910dc1605d65f7d), [`4ff65e7`](https://github.com/softistx/nxgt-http/commit/4ff65e73fa074a439cc9b920e910dc1605d65f7d)]:
+  - @softistx/httpyz@0.6.0
+  - @softistx/openapi-httpyz@0.4.0
+
 ## 0.2.6
 
 ### Patch Changes
