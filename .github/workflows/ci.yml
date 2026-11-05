@@ -7,32 +7,35 @@ on:
     # are merged without waiting for a human. Without this they merged with no
     # CI at all — no tests, no artifact check.
     branches: [develop, main, 'feat/**']
-  # On `develop` as well, as nxgt-data does: a merge into `develop` gets a run
-  # of its own. The Version PR's merge, and two pull requests merged back to
-  # back, are otherwise never tested together. (nxgt-data's other reason, its
-  # caches, does not apply: this workflow caches nothing.) The minutes are
-  # free here, as the `runs-on` comment says.
-  push:
-    branches: [develop]
+  # Pull requests only (owner's rule of 2026-11-02): a push run on `develop`
+  # re-checked the commit its pull request had just checked. The Bun cache a
+  # pull request reads is the one the nightly `Full` job saves on develop
+  # (nightly.yml); a cache a pull request writes is scoped to its own
+  # `refs/pull/<N>/merge`.
 
-# A pull request's new push supersedes its run in progress. A push to
-# `develop` never does: each one is in a group of its own, by run id, so a
-# merge right after another does not cancel the first one's run.
-# The same group as nxgt-janus's.
+# A pull request's new push supersedes its run in progress.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref != 'refs/heads/develop' && github.ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# ONE light job per pull request (owner's rule of 2026-11-05, "CI stays
+# light"): Biome, build, type checking, and the tests of the packages the
+# change touches and of those that depend on them (`scripts/affected.ts`),
+# never the whole workspace, and `verify:artifacts` when a package is selected.
+# What the old job also ran moved to nightly.yml: the whole workspace's tests,
+# the artifacts check and the newest-peers matrix.
 jobs:
   ci:
     name: CI
     # The runner comes from the org variable CI_RUNNER_LIBS, JSON: a string or a
     # label array; ubuntu-latest when unset.
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
-    # Measured on the 50 runs up to 2026-09-27: the job took 1 to 2 minutes,
-    # typecheck the longest step. Past 8 it is hung, and the six-hour default
-    # would hold the runner for nothing.
-    timeout-minutes: 8
+    # Measured on the laptop, 2026-11-05 (see the numbers in AGENTS.md): a
+    # change to scripts/ or a root file selects every package, the worst case.
+    # The CPU-capped vps runner can take 2.5 times the laptop's time, plus the
+    # install. A change to one package with its dependents is far shorter. Past
+    # 15, it is hung, and the six-hour default would hold the runner for nothing.
+    timeout-minutes: 15
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -56,16 +59,42 @@ jobs:
       # building from nothing works.
       - name: Build packages
         run: bun run build
+      # The packages holding a changed file, plus every package that needs one
+      # of them. A change outside packages/ that can alter any result (the
+      # lockfile, root manifests, tsconfigs, Biome, build.ts, .github/,
+      # scripts/) selects them all; docs select none. `packages` counts the
+      # selected packages.
+      - name: Select the affected packages
+        run: bun scripts/affected.ts --since="origin/$BASE" --github-output
+        id: affected
+        env:
+          BASE: ${{ github.base_ref }}
       - name: Type checking
-        run: bun run typecheck
+        run: |
+          bun run typecheck:scripts
+          bun scripts/affected.ts --since="origin/$BASE" --run typecheck
+        env:
+          BASE: ${{ github.base_ref }}
+      # The generated fixtures exist only once a package is selected: with
+      # none, tsc finds no input (TS18003).
+      - name: Type checking of the generated fixtures
+        if: steps.affected.outputs.packages != '0'
+        run: bun run typecheck:generated
       # Per package, not one `bun test` for the whole workspace: each package's
       # `test` script writes the generated fixtures its specs import first.
+      # Then the scripts' own specs. No spec starts a server.
       - name: Run tests
-        run: bun run test
+        run: |
+          bun scripts/affected.ts --since="origin/$BASE" --run test
+          bun test ./scripts/
+        env:
+          BASE: ${{ github.base_ref }}
       # The build exits 0 on packages that throw the instant they are imported —
       # it happened three times in nxgt-core. This packs them, installs them as a consumer
-      # does and imports every declared subpath.
+      # does and imports every declared subpath; skipped when the change selects
+      # no package. Also in nightly.yml and release.yml (`changeset:publish`).
       - name: Verify the built artifacts load
+        if: steps.affected.outputs.packages != '0'
         run: bun run verify:artifacts
         env:
           GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
@@ -78,49 +107,5 @@ jobs:
       # own output. Requiring a changeset there would mean requiring one for
       # the act of releasing.
       - name: Changeset present
-        # Only on a pull request: on a push to `develop` the diff against
-        # origin/develop is empty, so the step could only pass; the changesets
-        # were checked on the way in.
-        if: >-
-          github.event_name == 'pull_request' &&
-          github.head_ref != 'changeset-release/develop'
+        if: github.head_ref != 'changeset-release/develop'
         run: bun run changeset:status
-
-  newest-peers:
-    # The job above runs the lockfile's toolchain: whatever each
-    # devDependency range resolved to at the last install, older as the
-    # lockfile ages. This one runs the newest end of each peer range — the latest hono, msw, nuxt, vue, TanStack Query,
-    # TypeSpec, Redocly and zod each range accepts, and TypeScript 7, the
-    # last of `^6.0.3 || ^7.0.0` — so a range stays true after the release
-    # that would break it.
-    # It resolves without a lockfile, so an upstream release can turn it red
-    # with no change here: read it, do not make it a required check.
-    name: Newest peers
-    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
-    # The job above's, which it repeats after an install without a lockfile;
-    # revisit once its own runs are measured.
-    timeout-minutes: 8
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Setup
-        uses: ./.github/actions/setup
-        with:
-          token: ${{ secrets.PACKAGES_TOKEN }}
-      # Rewrites the manifests in this checkout only, then installs what they
-      # now name. The lockfile goes: its versions satisfy the rewritten
-      # ranges, so an install that kept it would test the oldest end again.
-      - name: Use the newest peers
-        run: bun scripts/newest-peers.ts && rm bun.lock && bun install
-        env:
-          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
-      - name: Build packages
-        run: bun run build
-      - name: Type checking
-        run: bun run typecheck
-      - name: Run tests
-        run: bun run test
-      - name: Verify the built artifacts load
-        run: bun run verify:artifacts
-        env:
-          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
