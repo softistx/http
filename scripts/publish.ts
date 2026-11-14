@@ -189,7 +189,7 @@ async function publishTo(
 		await writeFile(manifestPath, `${JSON.stringify(manifest, null, '\t')}\n`);
 		const flags = dryRun ? ['--dry-run'] : [];
 		const result =
-			await $`bun publish --config ${config} --registry ${target.registry} ${flags}`
+			await $`bun publish --config=${config} --registry=${target.registry} ${flags}`
 				.cwd(pkg.dir)
 				.quiet()
 				.nothrow();
