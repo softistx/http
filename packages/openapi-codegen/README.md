@@ -1,12 +1,12 @@
 # @softistx/openapi-codegen
 
-> `@softistx/openapi-codegen` is a private package on GitHub Packages; it moved from `@nxgt/openapi-codegen` on npm,
-> which gets no new version. Map the scope in `bunfig.toml` and give Bun a token with
-> `read:packages` (`export GITHUB_TOKEN=$(gh auth token)`):
+> `@softistx/openapi-codegen` is a private package on the registry npm.softistx.com; it moved from `@nxgt/openapi-codegen` on npm,
+> which gets no new version. Map the scope in `bunfig.toml` and give Bun the registry token
+> (`NPM_REGISTRY_TOKEN`):
 >
 > ```toml
 > [install.scopes]
-> "@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
+> "@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }
 > ```
 
 Generates TypeScript types, Zod 4 validators and a typed map of every

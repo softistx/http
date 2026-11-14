@@ -119,18 +119,20 @@ export function report(found: readonly Behind[]): string[] {
 }
 
 /**
- * The `latest` dist-tag of a package: npm's for `@nxgt/*`, GitHub Packages'
- * for `@softistx/*`, which needs `$GITHUB_TOKEN`. Throws on anything but an
+ * The `latest` dist-tag of a package: npm's for `@nxgt/*`, npm.softistx.com's
+ * for `@softistx/*`, which needs `$NPM_REGISTRY_TOKEN`. Throws on anything but an
  * answer.
  */
 export async function latestOf(name: string): Promise<string> {
 	const isPrivate = name.startsWith('@softistx/');
-	const token = process.env.GITHUB_TOKEN;
+	const token = process.env.NPM_REGISTRY_TOKEN;
 	if (isPrivate && !token) {
-		throw new Error(`check-nxgt-versions: GITHUB_TOKEN is unset, for ${name}`);
+		throw new Error(
+			`check-nxgt-versions: NPM_REGISTRY_TOKEN is unset, for ${name}`,
+		);
 	}
 	const response = isPrivate
-		? await fetch(`https://npm.pkg.github.com/${name.replace('/', '%2F')}`, {
+		? await fetch(`https://npm.softistx.com/${name.replace('/', '%2F')}`, {
 				headers: { authorization: `Bearer ${token}` },
 			})
 		: await fetch(

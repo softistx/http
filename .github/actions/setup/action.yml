@@ -3,7 +3,7 @@ description: 'Common setup steps for CI jobs'
 
 inputs:
   token:
-    description: 'Token that reads the private @softistx packages (the PACKAGES_TOKEN secret); a composite action cannot read secrets itself.'
+    description: 'Token that reads the private @softistx packages (the NPM_REGISTRY_TOKEN secret); a composite action cannot read secrets itself.'
     required: false
     default: ''
   save-cache:
@@ -45,13 +45,13 @@ runs:
         restore-keys: |
           bun-${{ runner.os }}-
     - name: Install dependencies
-      # bunfig.toml reads GITHUB_TOKEN for the @softistx scope (GitHub
-      # Packages, private). A composite action cannot read `secrets`, so the
-      # job passes PACKAGES_TOKEN (the org secret reaching private
+      # bunfig.toml reads NPM_REGISTRY_TOKEN for the @softistx scope (the
+      # self-hosted registry npm.softistx.com). A composite action cannot read `secrets`, so the
+      # job passes NPM_REGISTRY_TOKEN (the org secret reaching private
       # repositories) in as `token`.
       #
       # No Biome step: ci.yml runs the Biome bun.lock resolved, `bunx biome ci`.
       run: bun i --frozen-lockfile
       shell: bash
       env:
-        GITHUB_TOKEN: ${{ inputs.token }}
+        NPM_REGISTRY_TOKEN: ${{ inputs.token }}

@@ -196,19 +196,19 @@ describe('latestOf', () => {
 		);
 	});
 
-	test('reads a @softistx package from GitHub Packages, with the token', async () => {
-		const before = process.env.GITHUB_TOKEN;
-		process.env.GITHUB_TOKEN = 't';
+	test('reads a @softistx package from npm.softistx.com, with the token', async () => {
+		const before = process.env.NPM_REGISTRY_TOKEN;
+		process.env.NPM_REGISTRY_TOKEN = 't';
 		try {
 			const spy = answer({ 'dist-tags': { latest: '0.3.1' } });
 			expect(await latestOf('@softistx/zod')).toBe('0.3.1');
 			expect(spy).toHaveBeenCalledWith(
-				'https://npm.pkg.github.com/@softistx%2Fzod',
+				'https://npm.softistx.com/@softistx%2Fzod',
 				{ headers: { authorization: 'Bearer t' } },
 			);
 		} finally {
-			if (before === undefined) delete process.env.GITHUB_TOKEN;
-			else process.env.GITHUB_TOKEN = before;
+			if (before === undefined) delete process.env.NPM_REGISTRY_TOKEN;
+			else process.env.NPM_REGISTRY_TOKEN = before;
 		}
 	});
 
