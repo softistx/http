@@ -5,7 +5,7 @@
  * from `node_modules` exactly the way these tests do.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,7 +36,10 @@ describe('the @nxgt/shared-openapi fragments', () => {
 		let dir: string;
 
 		beforeAll(async () => {
-			dir = await mkdtemp(join(tmpdir(), 'openapi-codegen-'));
+			// Real path: a `../` in a `$ref` is followed from the real directory,
+			// so the relative path asserted below must be taken from it too
+			// (`tmpdir()` is under a symlink on macOS: `/var` -> `/private/var`).
+			dir = await realpath(await mkdtemp(join(tmpdir(), 'openapi-codegen-')));
 			const openapi = join(dir, 'node_modules', '@nxgt', 'shared-openapi');
 			await mkdir(join(openapi, 'openapi'), { recursive: true });
 			await symlink(COMPONENTS, join(openapi, 'openapi', 'components'), 'dir');

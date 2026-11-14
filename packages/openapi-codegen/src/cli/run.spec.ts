@@ -1,5 +1,12 @@
 import { afterAll, describe, expect, it } from 'bun:test';
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import {
+	mkdir,
+	mkdtemp,
+	realpath,
+	rm,
+	symlink,
+	writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { run } from './run';
@@ -20,7 +27,9 @@ afterAll(() => Promise.all(dirs.map((dir) => rm(dir, { recursive: true }))));
 
 /** A project holding `openapi.json`, and these files. */
 async function project(files: Record<string, string> = {}): Promise<string> {
-	const dir = await mkdtemp(join(tmpdir(), 'openapi-cli-'));
+	// Real path: the loader names files by theirs, and `process.cwd()` is one,
+	// but `tmpdir()` is not on macOS (`/var` -> `/private/var`).
+	const dir = await realpath(await mkdtemp(join(tmpdir(), 'openapi-cli-')));
 	dirs.push(dir);
 	await writeFile(join(dir, 'openapi.json'), SPEC);
 	for (const [name, content] of Object.entries(files)) {
