@@ -4,7 +4,7 @@ Instructions for any coding agent working in `nxgt-http`.
 
 ## What this repository is
 
-The `@softistx/*` packages for HTTP APIs, published to GitHub Packages (private).
+The `@softistx/*` packages for HTTP APIs, published to the private registry npm.softistx.com, and to GitHub Packages as well until 2026-12-14.
 They were `@nxgt/*` on public npm until 2026-11-04, when the owner approved the
 move; the old `@nxgt/*` versions on npm are deprecated and get no new release:
 
@@ -182,7 +182,7 @@ Rules carried over from nxgt-core, each learned from a shipped defect:
   other kind under a `src/` is openapi-codegen's `__snapshots__/*.snap`,
   which `tsc` does not emit and `files` does not list, so no tarball holds
   any today. This check is what holds that. It refuses a package whose
-  `publishConfig` is not exactly `{ "registry": "https://npm.pkg.github.com",
+  `publishConfig` is not exactly `{ "registry": "https://npm.softistx.com",
   "access": "restricted" }` (`<package>: publishConfig must be …`):
   `scripts/publish.ts` runs `bun publish`, which never reads the changeset
   config's `access`. And once the tarballs are installed, it reads
@@ -441,25 +441,29 @@ now the packages' own source holds them too.
 
 Changesets, with independent versions. `bun changeset` describes a change.
 Merging to `develop` opens a "Version packages" PR, and merging that PR
-publishes to GitHub Packages.
+publishes to npm.softistx.com and GitHub Packages.
 
 - **A change under `packages/` needs a changeset.** CI runs
   `changeset:status`, except on `changeset-release/develop`.
 - **`bun publish`, not `changeset publish`.** `scripts/publish.ts` publishes in
   dependency order and skips versions already on the registry
-  (`isPublished`: a 404 from GitHub Packages means not published, a 401 or 403
-  throws). It writes the
+  (`isPublished`, per registry: a 404 means not published, a 401 or 403
+  throws). Every version goes to two registries for 30 days from 2026-11-14:
+  npm.softistx.com (primary, `NPM_REGISTRY_PUBLISH_TOKEN`) then GitHub Packages
+  (`GITHUB_TOKEN`), each with a temporary bunfig and `publishConfig.registry`
+  pointed at it for the call; `--dry-run` proves it. It writes the
   `git-tag` events `changesets/action@v2` reads from `$CHANGESETS_OUTPUT`.
 - **Registry configuration lives in `bunfig.toml`, never in `.npmrc`.**
-  `[install.scopes] "@softistx"` points at `https://npm.pkg.github.com/` with
-  `token = "$GITHUB_TOKEN"`: an unset variable in an `.npmrc` sends an empty
-  token and a 401. The release job has `permissions: packages: write` and
-  publishes with the job's `GITHUB_TOKEN`; there is no npm environment and no
-  `NPM_TOKEN`. Every install step (the `setup` composite action takes it as its
-  `token` input, since a composite action cannot read secrets) and
-  `verify:artifacts` get `GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}`, an org
-  secret reaching private repositories, to read `@softistx/zod`. Locally,
-  `export GITHUB_TOKEN=$(gh auth token)` before `bun install`.
+  `[install.scopes] "@softistx"` points at `https://npm.softistx.com/` with
+  `token = "$NPM_REGISTRY_TOKEN"`: an unset variable in an `.npmrc` sends an
+  empty token and a 401. The release job has `permissions: packages: write`
+  for the GitHub Packages copy (the job's `GITHUB_TOKEN`) and publishes to
+  npm.softistx.com with the org secret `NPM_REGISTRY_PUBLISH_TOKEN`; there is
+  no npm environment and no `NPM_TOKEN`. Every install step (the `setup`
+  composite action takes it as its `token` input, since a composite action
+  cannot read secrets) and `verify:artifacts` get
+  `NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}`, the org read
+  secret. Locally, `NPM_REGISTRY_TOKEN` comes from `~/.zshenv`.
   Workflows run on `${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}`.
   After a first publish, `gh api /orgs/softistx/packages/npm/<name> -q .visibility`
   must answer `private`.

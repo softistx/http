@@ -21,12 +21,19 @@
  * announcing one without creating it fails the release after every package is
  * already on the registry, which is the worst place to fail.
  *
- * Credentials come from `bunfig.toml`, which reads `$GITHUB_TOKEN` (the
- * release job's `GITHUB_TOKEN`) from the environment. Nothing is written to
- * `~/.npmrc`.
+ * Every version goes to two registries (owner, 2026-11-14, for 30 days, until
+ * every consumer reads npm.softistx.com): the self-hosted registry
+ * npm.softistx.com first, with `$NPM_REGISTRY_PUBLISH_TOKEN`, then GitHub
+ * Packages, with `$GITHUB_TOKEN`. Each publish gets a temporary bunfig that
+ * names the registry and reads its token from the environment, and the
+ * package's `publishConfig.registry` is pointed at that registry for the
+ * duration of the call and restored after. Nothing is written to `~/.npmrc`
+ * and no token is written anywhere. `--dry-run` packs each package for each
+ * registry without publishing.
  */
 
-import { appendFile } from 'node:fs/promises';
+import { appendFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { $ } from 'bun';
 
@@ -47,8 +54,23 @@ export async function appendChangesetsOutput(
 }
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
-/** GitHub Packages: the packages are private, so every read needs a token. */
-const REGISTRY = 'https://npm.pkg.github.com';
+
+/** A registry a version is published to, and the variable holding its token. */
+export type Target = { name: string; registry: string; tokenEnv: string };
+
+/** The primary first: a failure there stops before the GitHub Packages copy. */
+export const TARGETS: readonly Target[] = [
+	{
+		name: 'npm.softistx.com',
+		registry: 'https://npm.softistx.com',
+		tokenEnv: 'NPM_REGISTRY_PUBLISH_TOKEN',
+	},
+	{
+		name: 'GitHub Packages',
+		registry: 'https://npm.pkg.github.com',
+		tokenEnv: 'GITHUB_TOKEN',
+	},
+];
 
 export type Pkg = {
 	name: string;
@@ -104,30 +126,31 @@ export function inDependencyOrder(pkgs: Pkg[]): Pkg[] {
 }
 
 /**
- * Already on the registry at this exact version? Then there is nothing to do.
- * GitHub Packages has no per-version document, so this reads the package's
- * document and looks the version up. Only a 404 means "never published"; a
- * 401 or 403 is a token problem and throws rather than letting `bun publish`
- * try a version that may exist.
+ * Already on this registry at this exact version? Then there is nothing to do.
+ * The packages are private, so this reads the package's document with the
+ * target's token and looks the version up. Only a 404 means "never
+ * published"; a 401 or 403 is a token problem and throws rather than letting
+ * `bun publish` try a version that may exist.
  */
 export async function isPublished(
 	name: string,
 	version: string,
+	target: Target = TARGETS[0] as Target,
 	fetcher: typeof fetch = fetch,
 ): Promise<boolean> {
-	const token = process.env.GITHUB_TOKEN;
+	const token = process.env[target.tokenEnv];
 	if (!token) {
 		throw new Error(
-			'GITHUB_TOKEN is unset: it authenticates the GitHub Packages reads and publishes',
+			`${target.tokenEnv} is unset: it authenticates the ${target.name} reads and publishes`,
 		);
 	}
-	const res = await fetcher(`${REGISTRY}/${name.replace('/', '%2F')}`, {
+	const res = await fetcher(`${target.registry}/${name.replace('/', '%2F')}`, {
 		headers: { authorization: `Bearer ${token}` },
 	});
 	if (res.status === 404) return false;
 	if (!res.ok) {
 		throw new Error(
-			`${name}: GitHub Packages answered ${res.status} (a 401 or 403 means the token lacks packages access)`,
+			`${name}: ${target.name} answered ${res.status} (a 401 or 403 means the token lacks publish access)`,
 		);
 	}
 	const doc = (await res.json().catch(() => null)) as {
@@ -136,24 +159,89 @@ export async function isPublished(
 	return doc?.versions?.[version] !== undefined;
 }
 
+/** The bunfig a publish to this target reads: its URL, its token by reference. */
+export function bunfigFor(target: Target): string {
+	return `[install.scopes]\n"@softistx" = { url = "${target.registry}/", token = "$${target.tokenEnv}" }\n`;
+}
+
+/**
+ * `bun publish` of one package to one target, with `publishConfig.registry`
+ * pointed at it while the call runs. The manifest is restored whatever happens.
+ */
+async function publishTo(
+	pkg: Pkg,
+	target: Target,
+	dryRun: boolean,
+): Promise<{ exitCode: number; output: string }> {
+	const manifestPath = join(pkg.dir, 'package.json');
+	const original = await readFile(manifestPath, 'utf8');
+	const manifest = JSON.parse(original) as {
+		publishConfig?: Record<string, unknown>;
+	};
+	const dir = await mkdtemp(join(tmpdir(), 'publish-'));
+	try {
+		const config = join(dir, 'bunfig.toml');
+		await writeFile(config, bunfigFor(target), { mode: 0o600 });
+		manifest.publishConfig = {
+			...manifest.publishConfig,
+			registry: target.registry,
+		};
+		await writeFile(manifestPath, `${JSON.stringify(manifest, null, '\t')}\n`);
+		const flags = dryRun ? ['--dry-run'] : [];
+		const result =
+			await $`bun publish --config ${config} --registry ${target.registry} ${flags}`
+				.cwd(pkg.dir)
+				.quiet()
+				.nothrow();
+		return {
+			exitCode: result.exitCode,
+			output: `${result.stdout.toString()}${result.stderr.toString()}`,
+		};
+	} finally {
+		await writeFile(manifestPath, original);
+		await rm(dir, { recursive: true, force: true });
+	}
+}
+
 async function main(): Promise<void> {
 	const packages = inDependencyOrder(await readPackages());
 	let published = 0;
 	let failed = 0;
 	const changesetsOutput = process.env.CHANGESETS_OUTPUT;
 
+	const dryRun = process.argv.includes('--dry-run');
+
 	for (const pkg of packages) {
-		if (await isPublished(pkg.name, pkg.version)) {
-			console.log(`  skip      ${pkg.name}@${pkg.version} (already published)`);
-			continue;
+		let sent = false;
+		let broke = false;
+		for (const target of TARGETS) {
+			const label = `${pkg.name}@${pkg.version} on ${target.name}`;
+			if (await isPublished(pkg.name, pkg.version, target)) {
+				console.log(`  skip      ${label} (already published)`);
+				continue;
+			}
+
+			const result = await publishTo(pkg, target, dryRun);
+			if (result.exitCode === 0) {
+				sent = true;
+				console.log(`  ${dryRun ? 'dry-run  ' : 'published'} ${label}`);
+			} else {
+				broke = true;
+				console.error(`  FAILED    ${label}`);
+				console.error(
+					result.output
+						.trim()
+						.split('\n')
+						.map((l) => `            ${l}`)
+						.join('\n'),
+				);
+				// Never copy a version to the second registry when the primary failed.
+				break;
+			}
 		}
-
-		const result = await $`bun publish`.cwd(pkg.dir).quiet().nothrow();
-		const output = `${result.stdout.toString()}${result.stderr.toString()}`;
-
-		if (result.exitCode === 0) {
+		if (broke) failed++;
+		if (sent && !dryRun) {
 			published++;
-			console.log(`  published ${pkg.name}@${pkg.version}`);
 
 			// `changesets/action` pushes this tag straight after, so create it
 			// here the way `changeset publish` would. `--force` because a re-run
@@ -174,16 +262,6 @@ async function main(): Promise<void> {
 			if (changesetsOutput) {
 				await appendChangesetsOutput(changesetsOutput, pkg.name, tag);
 			}
-		} else {
-			failed++;
-			console.error(`  FAILED    ${pkg.name}@${pkg.version}`);
-			console.error(
-				output
-					.trim()
-					.split('\n')
-					.map((l) => `            ${l}`)
-					.join('\n'),
-			);
 		}
 	}
 
@@ -194,8 +272,8 @@ async function main(): Promise<void> {
 
 	if (failed > 0) {
 		console.error(
-			'\nA publish failed. A 401 or 403 means $GITHUB_TOKEN lacks\n' +
-				'`packages: write` on this repository. See AGENTS.md.',
+			'\nA publish failed. A 401 or 403 means $NPM_REGISTRY_PUBLISH_TOKEN (npm.softistx.com)\n' +
+				'or $GITHUB_TOKEN (`packages: write`, GitHub Packages) lacks access. See AGENTS.md.',
 		);
 		process.exit(1);
 	}

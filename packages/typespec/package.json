@@ -30,7 +30,7 @@
 		"directory": "packages/typespec"
 	},
 	"publishConfig": {
-		"registry": "https://npm.pkg.github.com",
+		"registry": "https://npm.softistx.com",
 		"access": "restricted"
 	},
 	"scripts": {

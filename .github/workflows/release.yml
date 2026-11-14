@@ -48,13 +48,14 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
         with:
-          token: ${{ secrets.PACKAGES_TOKEN }}
+          token: ${{ secrets.NPM_REGISTRY_TOKEN }}
       - name: Build packages
         run: bun run build
-      # No npmrc: `bun publish` authenticates with `Bearer $GITHUB_TOKEN` from
-      # the `[install.scopes]` entry of `bunfig.toml`. The install above used
-      # PACKAGES_TOKEN to read @softistx/zod; publishing uses the job's token,
-      # which carries `packages: write`.
+      # No npmrc: scripts/publish.ts writes a temporary bunfig per registry.
+      # The install above read @softistx/zod with NPM_REGISTRY_TOKEN; the
+      # primary publish to npm.softistx.com uses NPM_REGISTRY_PUBLISH_TOKEN, and
+      # the GitHub Packages copy (30 days) the job's token, which carries
+      # `packages: write`.
       - name: Version or publish
         id: changesets
         uses: changesets/action@v2
@@ -66,9 +67,11 @@ jobs:
           # v2 ignores GITHUB_TOKEN in env for its own GitHub API calls.
           github-token: ${{ secrets.GITHUB_TOKEN }}
         env:
-          # changelog-github reads GITHUB_TOKEN while versioning, and `bun publish`
-          # reads it through bunfig.toml to publish to GitHub Packages.
+          # changelog-github reads GITHUB_TOKEN while versioning; publish.ts
+          # uses it for the GitHub Packages copy.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}
+          NPM_REGISTRY_PUBLISH_TOKEN: ${{ secrets.NPM_REGISTRY_PUBLISH_TOKEN }}
 
   # A job of its own, so `issues: write` reaches it alone and not the job that
   # holds the publish token. `!cancelled()` lets it run when the release failed
@@ -92,7 +95,7 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
         with:
-          token: ${{ secrets.PACKAGES_TOKEN }}
+          token: ${{ secrets.NPM_REGISTRY_TOKEN }}
       - name: Close the issues this release fixed
         continue-on-error: true
         env:

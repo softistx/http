@@ -42,7 +42,7 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
         with:
-          token: ${{ secrets.PACKAGES_TOKEN }}
+          token: ${{ secrets.NPM_REGISTRY_TOKEN }}
       # Every package's `exports` points at `./dist/*`: build first.
       - name: Build packages
         run: bun run build
@@ -56,7 +56,7 @@ jobs:
       - name: Verify the built artifacts load
         run: bun run verify:artifacts
         env:
-          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}
 
   # The job above runs the lockfile's toolchain: whatever each devDependency
   # range resolved to at the last install, older as the lockfile ages. This one
@@ -76,7 +76,7 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
         with:
-          token: ${{ secrets.PACKAGES_TOKEN }}
+          token: ${{ secrets.NPM_REGISTRY_TOKEN }}
           # It installs versions bun.lock does not hold, so it restores the
           # Bun cache and never writes it.
           save-cache: 'false'
@@ -86,7 +86,7 @@ jobs:
       - name: Use the newest peers
         run: bun scripts/newest-peers.ts && rm bun.lock && bun install
         env:
-          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}
       - name: Build packages
         run: bun run build
       - name: Type checking
@@ -96,7 +96,7 @@ jobs:
       - name: Verify the built artifacts load
         run: bun run verify:artifacts
         env:
-          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}
 
   # One issue for a red night, opened or updated the way nxgt-versions.yml does,
   # and closed by the next green run.

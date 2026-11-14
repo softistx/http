@@ -67,7 +67,7 @@ describe('accessProblems', () => {
 			accessProblems({
 				name: '@softistx/httpyz',
 				publishConfig: {
-					registry: 'https://npm.pkg.github.com',
+					registry: 'https://npm.softistx.com',
 					access: 'restricted',
 				},
 			}),
