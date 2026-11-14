@@ -239,6 +239,8 @@ async function main(): Promise<void> {
 				break;
 			}
 		}
+		// Deliberate: primary done, GitHub Packages failed, counts as published
+		// (tag created, exit 1); a re-run skips the primary and retries the copy.
 		if (broke) failed++;
 		if (sent && !dryRun) {
 			published++;

@@ -451,7 +451,8 @@ publishes to npm.softistx.com and GitHub Packages.
   throws). Every version goes to two registries for 30 days from 2026-11-14:
   npm.softistx.com (primary, `NPM_REGISTRY_PUBLISH_TOKEN`) then GitHub Packages
   (`GITHUB_TOKEN`), each with a temporary bunfig and `publishConfig.registry`
-  pointed at it for the call; `--dry-run` proves it. It writes the
+  pointed at it for the call; `bun scripts/publish.ts --dry-run` packs without
+  publishing. Locally it needs `NPM_REGISTRY_PUBLISH_TOKEN` and `GITHUB_TOKEN`. It writes the
   `git-tag` events `changesets/action@v2` reads from `$CHANGESETS_OUTPUT`.
 - **Registry configuration lives in `bunfig.toml`, never in `.npmrc`.**
   `[install.scopes] "@softistx"` points at `https://npm.softistx.com/` with
