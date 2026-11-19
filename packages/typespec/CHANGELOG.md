@@ -1,5 +1,11 @@
 # @softistx/typespec
 
+## 0.17.2
+
+### Patch Changes
+
+- [#200](https://github.com/softistx/nxgt-http/pull/200) [`e43872f`](https://github.com/softistx/nxgt-http/commit/e43872f7761b3c47012af363cda641d197a8d652) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `@softistx/zod` is public on npmjs: `bun add @softistx/zod` installs it with no registry setup. The docs no longer say otherwise.
+
 ## 0.17.1
 
 ### Patch Changes

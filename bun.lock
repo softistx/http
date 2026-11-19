@@ -63,7 +63,7 @@
     },
     "packages/openapi-codegen": {
       "name": "@softistx/openapi-codegen",
-      "version": "0.12.1",
+      "version": "0.12.2",
       "bin": {
         "nxgt-openapi": "./dist/cli.js",
       },
@@ -181,7 +181,7 @@
     },
     "packages/typespec": {
       "name": "@softistx/typespec",
-      "version": "0.17.1",
+      "version": "0.17.2",
       "dependencies": {
         "yaml": "^2.9.0",
       },
