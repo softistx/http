@@ -14,7 +14,7 @@
     },
     "packages/datasource-rest": {
       "name": "@softistx/datasource-rest",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "devDependencies": {
         "@softistx/httpyz": "workspace:^",
         "@softistx/openapi-codegen": "workspace:^",
@@ -30,7 +30,7 @@
     },
     "packages/httpyz": {
       "name": "@softistx/httpyz",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "devDependencies": {
         "@types/bun": "^1.4.0",
         "hono": "^4.13.4",
@@ -42,7 +42,7 @@
     },
     "packages/httpyz-query": {
       "name": "@softistx/httpyz-query",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "devDependencies": {
         "@softistx/httpyz": "workspace:^",
         "@softistx/openapi-codegen": "workspace:^",
@@ -63,13 +63,13 @@
     },
     "packages/openapi-codegen": {
       "name": "@softistx/openapi-codegen",
-      "version": "0.12.0",
+      "version": "0.12.1",
       "bin": {
         "nxgt-openapi": "./dist/cli.js",
       },
       "devDependencies": {
         "@redocly/openapi-core": "^2.52.1",
-        "@softistx/zod": "^0.3.0",
+        "@softistx/zod": "^0.3.1",
         "@types/bun": "^1.4.0",
         "@typespec/compiler": "1.17.0",
         "@typespec/http": "1.17.0",
@@ -92,7 +92,7 @@
     },
     "packages/openapi-hono": {
       "name": "@softistx/openapi-hono",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "devDependencies": {
         "@softistx/httpyz": "workspace:^",
         "@softistx/openapi-codegen": "workspace:^",
@@ -108,7 +108,7 @@
     },
     "packages/openapi-httpyz": {
       "name": "@softistx/openapi-httpyz",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "devDependencies": {
         "@softistx/httpyz": "workspace:^",
         "@softistx/openapi-codegen": "workspace:^",
@@ -124,7 +124,7 @@
     },
     "packages/openapi-msw": {
       "name": "@softistx/openapi-msw",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "devDependencies": {
         "@softistx/httpyz": "workspace:^",
         "@softistx/openapi-codegen": "workspace:^",
@@ -143,7 +143,7 @@
     },
     "packages/openapi-nuxt": {
       "name": "@softistx/openapi-nuxt",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
         "@nuxt/kit": "^4.0.0",
         "@nuxt/schema": "^4.0.0",
@@ -181,14 +181,14 @@
     },
     "packages/typespec": {
       "name": "@softistx/typespec",
-      "version": "0.17.0",
+      "version": "0.17.1",
       "dependencies": {
         "yaml": "^2.9.0",
       },
       "devDependencies": {
         "@softistx/openapi-codegen": "workspace:^",
         "@softistx/openapi-hono": "workspace:^",
-        "@softistx/zod": "^0.3.0",
+        "@softistx/zod": "^0.3.1",
         "@types/bun": "^1.4.0",
         "@typespec/compiler": "1.17.0",
         "@typespec/http": "1.17.0",
@@ -629,7 +629,7 @@
 
     "@softistx/typespec": ["@softistx/typespec@workspace:packages/typespec"],
 
-    "@softistx/zod": ["@softistx/zod@0.3.0", "https://npm.softistx.com/@softistx/zod/-/zod-0.3.0.tgz", { "peerDependencies": { "typescript": "^6.0.3 || ^7.0.0", "zod": ">=4.6.5 <5" } }, "sha512-4CvCZvod5LQHJXFtW5aun6muJadaPcECkMXJph384FjuD28WLY1pu/Ex+XRnRh2e3MJ3bYDBX8SKMAlNxDoFOw=="],
+    "@softistx/zod": ["@softistx/zod@0.3.1", "", { "peerDependencies": { "typescript": "^6.0.3 || ^7.0.0", "zod": ">=4.6.5 <5" } }, "sha512-5j6U8UR4wstmKvdRPZrKr8AC4TO11G1vrVjV7d4nVzOOCHQRjQoiOaE0e8WktknLQjyLLj2KLTEyoilsNAqMNA=="],
 
     "@speed-highlight/core": ["@speed-highlight/core@1.2.24", "", {}, "sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw=="],
 

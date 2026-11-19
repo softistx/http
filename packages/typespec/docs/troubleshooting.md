@@ -728,7 +728,7 @@ maps it to the `@softistx/zod` schema only with `scalars: 'exact'`; the default 
 
 **Fix:** generate with
 [`scalars: 'exact'`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-codegen/docs/guide/options.md#scalars)
-(`bun add @softistx/zod`, then `generate({ …, scalars: 'exact' })`; @softistx/zod is not on npmjs yet (Temporary, until softistx/nxgt-zod#28)): `iban` is
+(`bun add @softistx/zod`, then `generate({ …, scalars: 'exact' })`): `iban` is
 checked by `ibanSchema`, `countryCode` by its list of assigned codes. If you
 cannot, check the value in the handler against the exact rule, the list or the
 checksum, from `@softistx/zod` or your own table, and answer `400` as the generated

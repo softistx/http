@@ -63,7 +63,7 @@
 	"devDependencies": {
 		"@softistx/openapi-codegen": "workspace:^",
 		"@softistx/openapi-hono": "workspace:^",
-		"@softistx/zod": "^0.3.0",
+		"@softistx/zod": "^0.3.1",
 		"@types/bun": "^1.4.0",
 		"@typespec/compiler": "1.17.0",
 		"@typespec/http": "1.17.0",

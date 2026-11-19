@@ -2,10 +2,6 @@ name: 'Setup'
 description: 'Common setup steps for CI jobs'
 
 inputs:
-  token:
-    description: 'Read-only token for the @softistx dependency not on npmjs yet, @softistx/zod (the NPM_REGISTRY_TOKEN secret); a composite action cannot read secrets itself. Temporary, until softistx/nxgt-zod#28 publishes it on npmjs.'
-    required: false
-    default: ''
   save-cache:
     description: 'Save the Bun cache at the end of the job. "false" for a job that installs versions bun.lock does not hold: it restores the cache and never writes it.'
     default: 'true'
@@ -45,13 +41,6 @@ runs:
         restore-keys: |
           bun-${{ runner.os }}-
     - name: Install dependencies
-      # bunfig.toml reads NPM_REGISTRY_TOKEN for the @softistx scope, read-only
-      # and only for @softistx/zod (npm.softistx.com). A composite action
-      # cannot read `secrets`, so the job passes NPM_REGISTRY_TOKEN in as
-      # `token`. Temporary, until softistx/nxgt-zod#28 publishes @softistx/zod on npmjs.
-      #
       # No Biome step: ci.yml runs the Biome bun.lock resolved, `bunx biome ci`.
       run: bun i --frozen-lockfile
       shell: bash
-      env:
-        NPM_REGISTRY_TOKEN: ${{ inputs.token }}

@@ -22,7 +22,7 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
-/** `@nxgt/*` come from npm, `@softistx/*` from npm.softistx.com (the dependency @softistx/zod is not on npmjs yet). */
+/** Both scopes are read from npmjs. */
 const SCOPES = ['@nxgt/', '@softistx/'] as const;
 
 export interface Manifest {
@@ -119,35 +119,20 @@ export function report(found: readonly Behind[]): string[] {
 }
 
 /**
- * The `latest` dist-tag of a package: npm's for `@nxgt/*`, npm.softistx.com's
- * for `@softistx/*`, which needs `$NPM_REGISTRY_TOKEN`. Throws on anything but an
- * answer.
+ * The `latest` dist-tag's version of a package, read from npmjs. Throws on
+ * anything but an answer.
  */
 export async function latestOf(name: string): Promise<string> {
-	const isPrivate = name.startsWith('@softistx/');
-	const token = process.env.NPM_REGISTRY_TOKEN;
-	if (isPrivate && !token) {
-		throw new Error(
-			`check-nxgt-versions: NPM_REGISTRY_TOKEN is unset, for ${name}`,
-		);
-	}
-	const response = isPrivate
-		? await fetch(`https://npm.softistx.com/${name.replace('/', '%2F')}`, {
-				headers: { authorization: `Bearer ${token}` },
-			})
-		: await fetch(
-				`https://registry.npmjs.org/${name.replace('/', '%2f')}/latest`,
-			);
+	const response = await fetch(
+		`https://registry.npmjs.org/${name.replace('/', '%2f')}/latest`,
+	);
 	if (!response.ok) {
 		throw new Error(
 			`check-nxgt-versions: the registry answered ${response.status} for ${name}`,
 		);
 	}
-	const body = (await response.json()) as {
-		version?: unknown;
-		'dist-tags'?: { latest?: unknown };
-	};
-	const version = isPrivate ? body['dist-tags']?.latest : body.version;
+	const body = (await response.json()) as { version?: unknown };
+	const version = body.version;
 	if (typeof version !== 'string') {
 		throw new Error(`check-nxgt-versions: no version in ${name}'s latest`);
 	}
