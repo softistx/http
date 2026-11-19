@@ -1,13 +1,6 @@
 # @softistx/openapi-httpyz
 
-> `@softistx/openapi-httpyz` is a private package on the registry npm.softistx.com; it moved from `@nxgt/openapi-httpyz` on npm,
-> which gets no new version. Map the scope in `bunfig.toml` and give Bun the registry token
-> (`NPM_REGISTRY_TOKEN`):
->
-> ```toml
-> [install.scopes]
-> "@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }
-> ```
+> Public on npmjs; a registry that proxies npmjs keeps working.
 
 Binds the operations [`@softistx/openapi-codegen`](../openapi-codegen/README.md)
 generates from an OpenAPI spec onto a client of

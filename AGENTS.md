@@ -4,7 +4,7 @@ Instructions for any coding agent working in `nxgt-http`.
 
 ## What this repository is
 
-The `@softistx/*` packages for HTTP APIs, published to the private registry npm.softistx.com, and to GitHub Packages as well until 2026-12-14.
+The `@softistx/*` packages for HTTP APIs, public on npmjs, published only through `publish.yml`.
 They were `@nxgt/*` on public npm until 2026-11-04, when the owner approved the
 move; the old `@nxgt/*` versions on npm are deprecated and get no new release:
 
@@ -182,8 +182,8 @@ Rules carried over from nxgt-core, each learned from a shipped defect:
   other kind under a `src/` is openapi-codegen's `__snapshots__/*.snap`,
   which `tsc` does not emit and `files` does not list, so no tarball holds
   any today. This check is what holds that. It refuses a package whose
-  `publishConfig` is not exactly `{ "registry": "https://npm.softistx.com",
-  "access": "restricted" }` (`<package>: publishConfig must be …`):
+  `publishConfig` is not exactly `{ "registry": "https://registry.npmjs.org",
+  "access": "public" }` (`<package>: publishConfig must be …`):
   `scripts/publish.ts` runs `bun publish`, which never reads the changeset
   config's `access`. And once the tarballs are installed, it reads
   every built import, the `.js` through Bun's own scanner and the `.d.ts`
@@ -440,34 +440,56 @@ now the packages' own source holds them too.
 ## Releasing
 
 Changesets, with independent versions. `bun changeset` describes a change.
-Merging to `develop` opens a "Version packages" PR, and merging that PR
-publishes to npm.softistx.com and GitHub Packages.
+Merging to `develop` opens a "Version packages" PR (`release.yml`, which
+publishes nothing). **Merging that PR publishes nothing either: a tag does.**
 
 - **A change under `packages/` needs a changeset.** CI runs
   `changeset:status`, except on `changeset-release/develop`.
-- **`bun publish`, not `changeset publish`.** `scripts/publish.ts` publishes in
-  dependency order and skips versions already on the registry
-  (`isPublished`, per registry: a 404 means not published, a 401 or 403
-  throws). Every version goes to two registries for 30 days from 2026-11-14:
-  npm.softistx.com (primary, `NPM_REGISTRY_PUBLISH_TOKEN`) then GitHub Packages
-  (`GITHUB_TOKEN`), each with a temporary bunfig and `publishConfig.registry`
-  pointed at it for the call; `bun scripts/publish.ts --dry-run` packs without
-  publishing. Locally it needs `NPM_REGISTRY_PUBLISH_TOKEN` and `GITHUB_TOKEN`. It writes the
-  `git-tag` events `changesets/action@v2` reads from `$CHANGESETS_OUTPUT`.
-- **Registry configuration lives in `bunfig.toml`, never in `.npmrc`.**
-  `[install.scopes] "@softistx"` points at `https://npm.softistx.com/` with
-  `token = "$NPM_REGISTRY_TOKEN"`: an unset variable in an `.npmrc` sends an
-  empty token and a 401. The release job has `permissions: packages: write`
-  for the GitHub Packages copy (the job's `GITHUB_TOKEN`) and publishes to
-  npm.softistx.com with the org secret `NPM_REGISTRY_PUBLISH_TOKEN`; there is
-  no npm environment and no `NPM_TOKEN`. Every install step (the `setup`
-  composite action takes it as its `token` input, since a composite action
-  cannot read secrets) and `verify:artifacts` get
-  `NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}`, the org read
-  secret. Locally, `NPM_REGISTRY_TOKEN` comes from `~/.zshenv`.
+- **Every package is public on npmjs and nowhere else** (owner, 2026-11-19):
+  `publishConfig` is `{ "registry": "https://registry.npmjs.org", "access":
+  "public" }`, with the changeset config's `access` `public`. Never
+  npm.softistx.com, never GitHub Packages, never two registries (dual
+  publishing once gave one version different bytes per registry).
+- **`publish.yml` is the one workflow that publishes**, with the org secret
+  `NPM_TOKEN` (no `environment:`, no repository secret). From an up-to-date
+  `develop`, after merging the Version PR, run `bunx changeset tag`, then
+  start one run in any of three ways: push one tag
+  (`git push origin <pkg>@<ver>`), `gh release create <tag> --verify-tag`, or
+  `gh workflow run publish.yml --ref develop`. One run publishes every
+  version npmjs lacks; push the remaining tags one per push, since GitHub
+  fires nothing when more than 3 tags are pushed at once. A tag pushed by
+  `GITHUB_TOKEN` triggers nothing, and only a commit on develop publishes
+  (the run refuses any other). The run builds, runs `verify:artifacts`, then
+  `scripts/publish.ts`, and its `close-issues` job closes the issues the
+  published versions fixed.
+- **`bun publish`, not `changeset publish`.** `scripts/publish.ts` (with
+  `scripts/publish/*`) packs each package once into a temp directory, publishes
+  that one tarball in dependency order, and skips a version already on npmjs
+  (`isPublished`: a 404 means not published, any other failure throws). An
+  E409 "previously staged" counts as published. After a publish the tarball's
+  sha512 is compared with npmjs's `dist.integrity` (a difference warns). The
+  token is read only from `$NPM_TOKEN`, through a throwaway bunfig; nothing
+  is written to disk or `~/.npmrc`. `PUBLISH_DRY_RUN=1` adds `--dry-run`.
+  It writes `published` and `published-packages` to `$GITHUB_OUTPUT`, and the
+  `git-tag` events of `$CHANGESETS_OUTPUT` for a manual run. There is no
+  npm token on the laptop: publishing is for CI.
+- **Registry configuration for installs lives in `bunfig.toml`, never in
+  `.npmrc`.** `[install.scopes] "@softistx"` still points at
+  `https://npm.softistx.com/` with `token = "$NPM_REGISTRY_TOKEN"`, read-only
+  and only for `@softistx/zod` (an optional peer and a devDependency, not on
+  npmjs yet). Temporary, until nxgt-zod publishes `@softistx/zod` publicly on
+  npmjs: then `bunfig.toml` and `NPM_REGISTRY_TOKEN` go. An unset variable in
+  an `.npmrc` sends an empty token and a 401. The `setup` composite action
+  takes the token as its `token` input (a composite action cannot read
+  secrets); the jobs that install or run `verify:artifacts` pass
+  `NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}`. Locally it comes
+  from `~/.zshenv`. Apps keep their own `@softistx` route to
+  npm.softistx.com, which proxies npmjs, until every app is switched at once.
+  A job that installs versions `bun.lock` does not hold passes
+  `save-cache: 'false'` to `setup`.
   Workflows run on `${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}`.
-  After a first publish, `gh api /orgs/softistx/packages/npm/<name> -q .visibility`
-  must answer `private`.
+  After a first publish, check each version with
+  `npm view <name> version --registry https://registry.npmjs.org`.
 - **The release PR needs the repository's switch.** Settings → Actions →
   General → Workflow permissions: *Read and write*, plus *Allow GitHub Actions
   to create and approve pull requests*. The organisation's switch does not
@@ -479,8 +501,8 @@ publishes to npm.softistx.com and GitHub Packages.
   matches alxia's, which an alxia app installs beside the generator; nxgt-core
   and nxgt-data still say `^6.0.3`. Do not change it in one package alone:
   `scripts/newest-peers.ts` fails on two ranges of different majors.
-- **Every package is published, private on GitHub Packages** (`publishConfig`
-  restricted). Never `"private": true` in a manifest,
+- **Every package is published, public on npmjs** (`publishConfig`
+  `{ registry: "https://registry.npmjs.org", access: "public" }`). Never `"private": true` in a manifest,
   not even for a package that is not ready: `changeset:status` and
   `verify:artifacts` already keep a half-finished package from shipping.
 - **Every package is MIT**, `"license": "MIT"`, with `LICENSE` in its `files`
@@ -498,7 +520,7 @@ publishes to npm.softistx.com and GitHub Packages.
 | The pinned `tsp compile` and its drift check, in `openapi-codegen/test/typespec.ts` and `typespec/test/generate.ts` | neither can import the other: `@softistx/typespec` reaching into the generator's `test/` is a relative import into a sibling, and the generator depending on `@softistx/typespec` is a cycle. Change both together |
 | alxia's `RouteOperation`, `StatusCode` and `eventStream` (one schema, or one per event name), in `openapi-codegen/test/alxia/core.ts`; its router's rules, in `openapi-codegen/src/emit/alxia/routable.ts`; and its `ValidationErrorBody`, `{ error: 'validation', issues }`, in `openapi-codegen/src/ir/validation-errors.ts` | alxia lives in `softistx/alxia`, and the generator depends on no framework it writes for: the stand-in types the fixtures' `alxia.ts` is checked against, the warning for a path alxia's `compilePath` would refuse, and the 400 the client files declare with `alxia` alone. Change them when alxia's `app/route-operation.ts`, `types/status.ts`, `sse/event-stream.ts`, `sse/named-events.ts`, `errors/errors.ts` or `router/router.ts` change |
 | `GRAPHQL_SCALARS`, in `packages/typespec/test/scalars/index.ts` | the names `@nxgt/graphql-scalars` ships, beside its `ScalarName`: the parity the registry spec holds `lib/scalars/` to. Importing the package would make a devDependency of a repository outside this one. Change it when that package adds or renames a scalar |
-| `scripts/close-released-issues.ts`, `close-released-issues-lib.ts`, `close-released-issues-git.ts` and `close-released-issues.spec.ts`, from nxgt-core | canonical copies of nxgt-core's `plugins/nxgt-issues/scripts/release/` (the library-repository recipe in that plugin's README), byte for byte: they close the issues a release fixed. The `close-issues` job of `release.yml` runs them after `release` publishes, with `issues: write` alone, and `continue-on-error` so a failure never reddens the release. Do not edit them here: re-copy all four with `git show origin/develop:plugins/nxgt-issues/scripts/release/<file>` when nxgt-core changes them. They read the `git-tag` events `scripts/publish.ts` writes to `$CHANGESETS_OUTPUT`, through the action's hyphenated `published-packages` output |
+| `scripts/close-released-issues.ts`, `close-released-issues-lib.ts`, `close-released-issues-git.ts` and `close-released-issues.spec.ts`, from nxgt-core | canonical copies of nxgt-core's `plugins/nxgt-issues/scripts/release/` (the library-repository recipe in that plugin's README), byte for byte: they close the issues a release fixed. The `close-issues` job of `publish.yml` runs them after the publish, with `issues: write` alone, and `continue-on-error` so a failure never reddens the release. Do not edit them here: re-copy all four with `git show origin/develop:plugins/nxgt-issues/scripts/release/<file>` when nxgt-core changes them. They read the `published-packages` output `scripts/publish.ts` writes to `$GITHUB_OUTPUT` |
 | `openapi-codegen/test/fixtures/shared-components/` | a copy of the `openapi/components/` that nxgt-core's `@nxgt/shared-openapi` publishes: real split fragments for the loader and the `split` fixture. It is a fixture, not a dependency |
 
 ## Conventions

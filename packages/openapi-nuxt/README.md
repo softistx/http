@@ -1,13 +1,6 @@
 # @softistx/openapi-nuxt
 
-> `@softistx/openapi-nuxt` is a private package on the registry npm.softistx.com; it moved from `@nxgt/openapi-nuxt` on npm,
-> which gets no new version. Map the scope in `bunfig.toml` and give Bun the registry token
-> (`NPM_REGISTRY_TOKEN`):
->
-> ```toml
-> [install.scopes]
-> "@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }
-> ```
+> Public on npmjs; a registry that proxies npmjs keeps working.
 
 A [Nuxt](https://nuxt.com) module for the operations
 [`@softistx/openapi-codegen`](../openapi-codegen/README.md)

@@ -15,7 +15,7 @@ generator whose output serves a spec with Hono and calls it with that client.
 | [`@softistx/openapi-nuxt`](packages/openapi-nuxt) | a Nuxt module: the Hono app served by Nitro, and a typed `useApi()` that calls it in process during SSR | [readme](packages/openapi-nuxt/README.md) |
 | [`@softistx/typespec`](packages/typespec) | nxgt's HTTP conventions as a TypeSpec library, upstream of the generator: the error replies the packages send | [readme](packages/typespec/README.md) |
 
-The packages are private, on the self-hosted registry npm.softistx.com (moved from `@nxgt/*` on npm, which gets no new version): map the `@softistx` scope in `bunfig.toml` with `NPM_REGISTRY_TOKEN`, as each README shows. Each package's README shows how to use it, then documents
+The packages are public on npmjs (moved from `@nxgt/*` on npm, which gets no new version); a registry that proxies npmjs keeps working. Each package's README shows how to use it, then documents
 every function, method, class and type it exports in its **API** section.
 
 ## How they fit

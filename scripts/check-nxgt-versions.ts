@@ -22,7 +22,7 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
-/** `@nxgt/*` come from npm, `@softistx/*` from GitHub Packages (private). */
+/** `@nxgt/*` come from npm, `@softistx/*` from npm.softistx.com (the dependency @softistx/zod is not on npmjs yet). */
 const SCOPES = ['@nxgt/', '@softistx/'] as const;
 
 export interface Manifest {

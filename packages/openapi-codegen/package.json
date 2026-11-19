@@ -29,8 +29,8 @@
 		"directory": "packages/openapi-codegen"
 	},
 	"publishConfig": {
-		"registry": "https://npm.softistx.com",
-		"access": "restricted"
+		"registry": "https://registry.npmjs.org",
+		"access": "public"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",

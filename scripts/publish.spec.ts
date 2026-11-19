@@ -1,22 +1,21 @@
-import { afterAll, describe, expect, test } from 'bun:test';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { describe, expect, test } from 'bun:test';
+import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
 	appendChangesetsOutput,
-	bunfigFor,
 	changesetsGitTagEvent,
+	inDependencyOrder,
+	isAlreadyPublishedError,
 	isPublished,
-	TARGETS,
-	type Target,
+	NPMJS,
+	type Pkg,
+	publishBunfig,
+	publishFlags,
+	publishVerdict,
 } from './publish';
 
 describe('changesets/action@v2 output', () => {
-	const dirs: string[] = [];
-	afterAll(() =>
-		Promise.all(dirs.map((dir) => rm(dir, { recursive: true, force: true }))),
-	);
-
 	test('emits one NDJSON git-tag event per line', () => {
 		const line = changesetsGitTagEvent('@nxgt/shared', '@nxgt/shared@1.2.3');
 		expect(line.endsWith('\n')).toBe(true);
@@ -29,7 +28,6 @@ describe('changesets/action@v2 output', () => {
 
 	test('appends events so a second publish does not clobber the first', async () => {
 		const dir = await mkdtemp(join(tmpdir(), 'changesets-output-'));
-		dirs.push(dir);
 		const path = join(dir, 'output.ndjson');
 		await appendChangesetsOutput(path, '@nxgt/i18n', '@nxgt/i18n@1.0.3');
 		await appendChangesetsOutput(path, '@nxgt/shared', '@nxgt/shared@1.0.4');
@@ -53,42 +51,77 @@ describe('changesets/action@v2 output', () => {
 	});
 });
 
+describe('inDependencyOrder', () => {
+	const pkg = (name: string, deps: string[] = []): Pkg => ({
+		name,
+		version: '1.0.0',
+		dir: `/packages/${name}`,
+		deps: new Set(deps),
+	});
+
+	test('publishes a dependency before the package that needs it', () => {
+		const order = inDependencyOrder([
+			pkg('@nxgt/app', ['@nxgt/core']),
+			pkg('@nxgt/core'),
+			pkg('@nxgt/plugin', ['@nxgt/app']),
+		]);
+		expect(order.map((p) => p.name)).toEqual([
+			'@nxgt/core',
+			'@nxgt/app',
+			'@nxgt/plugin',
+		]);
+	});
+
+	test('a dependency outside the workspace waits for nothing', () => {
+		const order = inDependencyOrder([pkg('@nxgt/one', ['@nxgt/elsewhere'])]);
+		expect(order.map((p) => p.name)).toEqual(['@nxgt/one']);
+	});
+
+	test('names the packages in a cycle rather than looping', () => {
+		expect(() =>
+			inDependencyOrder([
+				pkg('@nxgt/a', ['@nxgt/b']),
+				pkg('@nxgt/b', ['@nxgt/a']),
+			]),
+		).toThrow('dependency cycle between: @nxgt/a, @nxgt/b');
+	});
+});
+
 describe('isPublished', () => {
 	const answer = (status: number, body: unknown = {}) =>
 		(async () =>
 			new Response(JSON.stringify(body), {
 				status,
 			})) as unknown as typeof fetch;
-
-	const primary = TARGETS[0] as Target;
+	const registry = NPMJS;
 
 	async function withToken<T>(
 		token: string | undefined,
 		run: () => Promise<T>,
 	): Promise<T> {
-		const before = process.env[primary.tokenEnv];
-		if (token === undefined) delete process.env[primary.tokenEnv];
-		else process.env[primary.tokenEnv] = token;
+		const before = process.env[registry.tokenEnv];
+		if (token === undefined) delete process.env[registry.tokenEnv];
+		else process.env[registry.tokenEnv] = token;
 		try {
 			return await run();
 		} finally {
-			if (before === undefined) delete process.env[primary.tokenEnv];
-			else process.env[primary.tokenEnv] = before;
+			if (before === undefined) delete process.env[registry.tokenEnv];
+			else process.env[registry.tokenEnv] = before;
 		}
 	}
 
-	test('fails fast when the target token is unset', async () => {
+	test('fails fast when the registry token is unset', async () => {
 		await expect(
 			withToken(undefined, () =>
-				isPublished('@softistx/httpyz', '1.0.0', primary, answer(200)),
+				isPublished('@softistx/mongo', '1.0.0', registry, answer(200)),
 			),
-		).rejects.toThrow('NPM_REGISTRY_PUBLISH_TOKEN is unset');
+		).rejects.toThrow('NPM_TOKEN is unset');
 	});
 
 	test('a 404 means never published', async () => {
 		expect(
 			await withToken('t', () =>
-				isPublished('@softistx/httpyz', '1.0.0', primary, answer(404)),
+				isPublished('@softistx/mongo', '1.0.0', registry, answer(404)),
 			),
 		).toBe(false);
 	});
@@ -97,7 +130,7 @@ describe('isPublished', () => {
 		for (const status of [401, 403]) {
 			await expect(
 				withToken('t', () =>
-					isPublished('@softistx/httpyz', '1.0.0', primary, answer(status)),
+					isPublished('@softistx/mongo', '1.0.0', registry, answer(status)),
 				),
 			).rejects.toThrow(String(status));
 		}
@@ -107,24 +140,48 @@ describe('isPublished', () => {
 		const doc = { versions: { '1.0.0': {} } };
 		const ask = (v: string) =>
 			withToken('t', () =>
-				isPublished('@softistx/httpyz', v, primary, answer(200, doc)),
+				isPublished('@softistx/mongo', v, registry, answer(200, doc)),
 			);
 		expect(await ask('1.0.0')).toBe(true);
 		expect(await ask('1.0.1')).toBe(false);
 	});
 });
 
-describe('targets', () => {
-	test('npm.softistx.com comes first, then GitHub Packages, each with its own token', () => {
-		expect(TARGETS.map((t) => [t.registry, t.tokenEnv])).toEqual([
-			['https://npm.softistx.com', 'NPM_REGISTRY_PUBLISH_TOKEN'],
-			['https://npm.pkg.github.com', 'GITHUB_TOKEN'],
-		]);
+describe('the one registry', () => {
+	test('is public npmjs, with its token from the environment', () => {
+		expect(NPMJS.url).toBe('https://registry.npmjs.org');
+		expect(NPMJS.tokenEnv).toBe('NPM_TOKEN');
+		const text = publishBunfig(NPMJS);
+		expect(text).toContain('url = "https://registry.npmjs.org/"');
+		expect(text).toContain('token = "$NPM_TOKEN"');
+	});
+});
+
+describe('publish', () => {
+	test('E409 "previously staged" counts as published', () => {
+		expect(
+			isAlreadyPublishedError(
+				'npm error code E409\nnpm error 409 Conflict - Cannot publish over previously staged version 1.0.0',
+			),
+		).toBe(true);
+		expect(isAlreadyPublishedError('npm error code E403')).toBe(false);
 	});
 
-	test('the bunfig names the registry and references the token without holding it', () => {
-		expect(bunfigFor(TARGETS[1] as Target)).toBe(
-			'[install.scopes]\n"@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }\n',
-		);
+	test('an E409 "previously staged" answer is skipped, not failed', () => {
+		const staged =
+			'npm error code E409\nnpm error 409 Conflict - Cannot publish over previously staged version 1.0.0';
+		expect(publishVerdict(false, staged)).toBe('skipped');
+		expect(publishVerdict(false, 'npm error code E403')).toBe('failed');
+		expect(publishVerdict(true, '')).toBe('published');
+	});
+});
+
+describe('publishFlags', () => {
+	test('every package publishes public', () => {
+		expect(publishFlags(false)).toEqual(['--access', 'public']);
+	});
+
+	test('a dry run adds --dry-run', () => {
+		expect(publishFlags(true)).toEqual(['--dry-run', '--access', 'public']);
 	});
 });

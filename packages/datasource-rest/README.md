@@ -1,13 +1,6 @@
 # @softistx/datasource-rest
 
-> `@softistx/datasource-rest` is a private package on the registry npm.softistx.com; it moved from `@nxgt/datasource-rest` on npm,
-> which gets no new version. Map the scope in `bunfig.toml` and give Bun the registry token
-> (`NPM_REGISTRY_TOKEN`):
->
-> ```toml
-> [install.scopes]
-> "@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }
-> ```
+> Public on npmjs; a registry that proxies npmjs keeps working.
 
 A REST service, called from a GraphQL resolver or any server code, through
 the client [`@softistx/openapi-httpyz`](../openapi-httpyz/README.md)
