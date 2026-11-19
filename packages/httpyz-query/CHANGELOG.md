@@ -1,5 +1,14 @@
 # @softistx/httpyz-query
 
+## 0.3.1
+
+### Patch Changes
+
+- [#195](https://github.com/softistx/nxgt-http/pull/195) [`e414189`](https://github.com/softistx/nxgt-http/commit/e414189ccd9d1b916fda2e20234bc3bb7635c125) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Publishes publicly to npmjs: `publishConfig` is `{ registry: "https://registry.npmjs.org", access: "public" }`, and the README no longer asks for a registry token. A registry that proxies npmjs keeps working.
+- Updated dependencies [[`e414189`](https://github.com/softistx/nxgt-http/commit/e414189ccd9d1b916fda2e20234bc3bb7635c125)]:
+  - @softistx/httpyz@0.6.1
+  - @softistx/openapi-httpyz@0.4.1
+
 ## 0.3.0
 
 ### Minor Changes
