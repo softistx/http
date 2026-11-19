@@ -44,7 +44,6 @@ jobs:
           fetch-depth: 0
       - name: Setup
         uses: ./.github/actions/setup
-        with:
       # The Biome bun.lock resolved, as `bun run check` runs it locally: one
       # version, the one biome.json's $schema names, and never `latest`.
       - name: Lint code
@@ -95,7 +94,6 @@ jobs:
       - name: Verify the built artifacts load
         if: steps.affected.outputs.packages != '0'
         run: bun run verify:artifacts
-        env:
       # A change to a package without a changeset is a change that never
       # reaches a consumer: the release workflow has nothing to version.
       #

@@ -124,8 +124,8 @@ no relative import into one.
   fixtures. The one `paths` entry left is its own name, so that the
   generated `hono.ts` in its fixtures runs the engine the specs import from
   `src`, not a build of it.
-- `@softistx/openapi-codegen` depends on no sibling. `@softistx/zod` (`^0.3.0`), from outside the repository, is its optional peer
-  and a devDependency: the code generated with `scalars: 'exact'` imports it,
+- `@softistx/openapi-codegen` depends on no sibling. `@softistx/zod`, from outside the repository, is its optional peer (`^0.3.0`)
+  and a devDependency (`^0.3.1`): the code generated with `scalars: 'exact'` imports it,
   the generator never does. `src/ir/schema/nxgt-scalars.ts` hardcodes the scalar-name to export table
   (the IR reads it for the `unknown_scalar` warning, so the table sits below
   the emitter that prints it, `src/emit/nxgt-zod.ts`), and `nxgt-scalars.spec.ts`

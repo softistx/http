@@ -3,4 +3,4 @@
 '@softistx/typespec': patch
 ---
 
-`@softistx/zod` is public on npmjs: install it with a plain `bun add`; no registry route needed. Optional peer floor stays `^0.3.0`.
+`@softistx/zod` is public on npmjs: `bun add @softistx/zod` installs it with no registry setup. The docs no longer say otherwise.

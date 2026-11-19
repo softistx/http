@@ -38,7 +38,6 @@ jobs:
           fetch-depth: 0
       - name: Setup
         uses: ./.github/actions/setup
-        with:
       - name: Open the Version PR
         uses: changesets/action@v2
         with:
