@@ -38,10 +38,6 @@ jobs:
           fetch-depth: 0
       - name: Setup
         uses: ./.github/actions/setup
-        with:
-          # Read-only, for @softistx/zod (bunfig.toml). Temporary, until
-          # softistx/nxgt-zod#28 publishes it publicly on npmjs.
-          token: ${{ secrets.NPM_REGISTRY_TOKEN }}
       - name: Open the Version PR
         uses: changesets/action@v2
         with:
@@ -53,5 +49,3 @@ jobs:
         env:
           # changelog-github reads GITHUB_TOKEN while versioning.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # `bun install --lockfile-only` reads @softistx/zod (see above).
-          NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}

@@ -42,8 +42,8 @@ const FIELDS = [
 /**
  * Paths that belong to no package and change no build, test or type: docs,
  * changesets, licence, notes. Everything else outside `packages/` and
- (the lockfile, root manifest, tsconfigs, Biome, `build.ts`,
- * `bunfig.toml`, `.github/`, `scripts/`) can change any package's result.
+ * (the lockfile, root manifest, tsconfigs, Biome, `build.ts`,
+ * `.github/`, `scripts/`) can change any package's result.
  */
 const INERT = [
 	/^docs\//,

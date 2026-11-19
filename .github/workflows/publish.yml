@@ -55,9 +55,6 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
         with:
-          # Reads @softistx/zod, still only on npm.softistx.com. Temporary,
-          # until softistx/nxgt-zod#28 publishes it publicly on npmjs.
-          token: ${{ secrets.NPM_REGISTRY_TOKEN }}
           # The post-save of the cache hangs and shows a good publish as cancelled.
           save-cache: 'false'
       # Builds, checks the artifacts, then publishes (bun publish, token from
@@ -94,7 +91,8 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
         with:
-          token: ${{ secrets.NPM_REGISTRY_TOKEN }}
+          # The post-save of the cache hangs and shows a good publish as cancelled.
+          save-cache: 'false'
       - name: Close released issues
         env:
           GH_TOKEN: ${{ github.token }}

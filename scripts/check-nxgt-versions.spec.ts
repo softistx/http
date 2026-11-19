@@ -196,20 +196,12 @@ describe('latestOf', () => {
 		);
 	});
 
-	test('reads a @softistx package from npm.softistx.com, with the token', async () => {
-		const before = process.env.NPM_REGISTRY_TOKEN;
-		process.env.NPM_REGISTRY_TOKEN = 't';
-		try {
-			const spy = answer({ 'dist-tags': { latest: '0.3.1' } });
-			expect(await latestOf('@softistx/zod')).toBe('0.3.1');
-			expect(spy).toHaveBeenCalledWith(
-				'https://npm.softistx.com/@softistx%2Fzod',
-				{ headers: { authorization: 'Bearer t' } },
-			);
-		} finally {
-			if (before === undefined) delete process.env.NPM_REGISTRY_TOKEN;
-			else process.env.NPM_REGISTRY_TOKEN = before;
-		}
+	test('reads a @softistx package from npmjs too', async () => {
+		const spy = answer({ version: '0.3.1' });
+		expect(await latestOf('@softistx/zod')).toBe('0.3.1');
+		expect(spy).toHaveBeenCalledWith(
+			'https://registry.npmjs.org/@softistx%2fzod/latest',
+		);
 	});
 
 	test('throws when the registry does not answer 2xx, rather than calling it current', async () => {
