@@ -1,13 +1,6 @@
 # @softistx/openapi-codegen
 
-> `@softistx/openapi-codegen` is a private package on the registry npm.softistx.com; it moved from `@nxgt/openapi-codegen` on npm,
-> which gets no new version. Map the scope in `bunfig.toml` and give Bun the registry token
-> (`NPM_REGISTRY_TOKEN`):
->
-> ```toml
-> [install.scopes]
-> "@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }
-> ```
+> Public on npmjs; a registry that proxies npmjs keeps working.
 
 Generates TypeScript types, Zod 4 validators and a typed map of every
 operation from an OpenAPI 3.1 or 3.2 document, whether it is one file or
@@ -35,6 +28,7 @@ Peers:
 - `@softistx/zod` `^0.3.0`, **optional**: only for
   [`scalars: 'exact'`](docs/guide/options.md#scalars), whose generated code
   imports it. It peers on `zod` `>=4.6.5`. Add it with `bun add`.
+  @softistx/zod is not on npmjs yet (Temporary, until softistx/nxgt-zod#28).
 - `typescript` 6 or 7, **required**: `^6.0.3 || ^7.0.0`, the range every
   `@nxgt` package accepts. The generator does not call it.
 - `@redocly/openapi-core`, **optional**: only for
@@ -159,6 +153,8 @@ own schema from `@softistx/zod` instead:
 ```sh
 bun add @softistx/zod
 ```
+
+@softistx/zod is not on npmjs yet (Temporary, until softistx/nxgt-zod#28).
 
 ```ts
 import { generate } from '@softistx/openapi-codegen';

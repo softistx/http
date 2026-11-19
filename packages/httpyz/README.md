@@ -1,13 +1,6 @@
 # @softistx/httpyz
 
-> `@softistx/httpyz` is a private package on the registry npm.softistx.com; it moved from `@nxgt/httpyz` on npm,
-> which gets no new version. Map the scope in `bunfig.toml` and give Bun the registry token
-> (`NPM_REGISTRY_TOKEN`):
->
-> ```toml
-> [install.scopes]
-> "@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }
-> ```
+> Public on npmjs; a registry that proxies npmjs keeps working.
 
 A typed HTTP client over the standard `fetch`. A call's path parameters are
 typed from the path it names, and its replies from the schemas it declares.

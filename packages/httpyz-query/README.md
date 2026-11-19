@@ -1,13 +1,6 @@
 # @softistx/httpyz-query
 
-> `@softistx/httpyz-query` is a private package on the registry npm.softistx.com; it moved from `@nxgt/httpyz-query` on npm,
-> which gets no new version. Map the scope in `bunfig.toml` and give Bun the registry token
-> (`NPM_REGISTRY_TOKEN`):
->
-> ```toml
-> [install.scopes]
-> "@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }
-> ```
+> Public on npmjs; a registry that proxies npmjs keeps working.
 
 [TanStack Query](https://tanstack.com/query) options for the calls of an
 [`@softistx/httpyz`](../httpyz/README.md) client. Each

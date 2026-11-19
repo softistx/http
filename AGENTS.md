@@ -4,7 +4,7 @@ Instructions for any coding agent working in `nxgt-http`.
 
 ## What this repository is
 
-The `@softistx/*` packages for HTTP APIs, published to the private registry npm.softistx.com, and to GitHub Packages as well until 2026-12-14.
+The `@softistx/*` packages for HTTP APIs, public on npmjs, published only through `publish.yml`.
 They were `@nxgt/*` on public npm until 2026-11-04, when the owner approved the
 move; the old `@nxgt/*` versions on npm are deprecated and get no new release:
 
@@ -182,8 +182,8 @@ Rules carried over from nxgt-core, each learned from a shipped defect:
   other kind under a `src/` is openapi-codegen's `__snapshots__/*.snap`,
   which `tsc` does not emit and `files` does not list, so no tarball holds
   any today. This check is what holds that. It refuses a package whose
-  `publishConfig` is not exactly `{ "registry": "https://npm.softistx.com",
-  "access": "restricted" }` (`<package>: publishConfig must be …`):
+  `publishConfig` is not exactly `{ "registry": "https://registry.npmjs.org",
+  "access": "public" }` (`<package>: publishConfig must be …`):
   `scripts/publish.ts` runs `bun publish`, which never reads the changeset
   config's `access`. And once the tarballs are installed, it reads
   every built import, the `.js` through Bun's own scanner and the `.d.ts`
@@ -352,13 +352,16 @@ Rules carried over from nxgt-core, each learned from a shipped defect:
 - **Every job has a `timeout-minutes`**, sized well above the slowest run
   measured: 15 for CI (the worst case, every package, is about a minute on the
   laptop; the CPU-capped vps runner can take 2.5 times that, plus the install),
-  20 for the nightly jobs and for the release (which also runs
-  `verify:artifacts`, installing every packed tarball from the registry cold;
-  it was 10 until alxia's release was cut at that limit), 5 for the weekly
-  `nxgt versions` job, as nxgt-janus's. Past it a run is hung, and the
-  six-hour default holds the runner for nothing. `ci.yml` has a
-  `concurrency` group: a pull request's new push cancels its run in progress.
-  The release keeps its own group, which never cancels a run under way.
+  20 for the nightly jobs and for `release.yml` (which installs and opens the
+  Version PR, nothing else), 60 for `publish.yml` (the last real release took
+  1 h 52 min, and the first tag after the CI freeze carries a backlog of
+  unpublished versions; a publish killed half-way is worse than one waited on,
+  so the limit only has to stop a run that has hung), 10 for its
+  `close-issues` job, 5 for the weekly `nxgt versions` job, as nxgt-janus's.
+  Past it a run is hung, and the six-hour default holds the runner for
+  nothing. `ci.yml` has a `concurrency` group: a pull request's new push
+  cancels its run in progress. `release.yml` keeps its own group and
+  `publish.yml` one per commit sha, neither of which cancels a run under way.
 - **An asset ships only if it is outside `dist`.** The codegen docs are in
   `files` for that reason.
 
@@ -440,34 +443,56 @@ now the packages' own source holds them too.
 ## Releasing
 
 Changesets, with independent versions. `bun changeset` describes a change.
-Merging to `develop` opens a "Version packages" PR, and merging that PR
-publishes to npm.softistx.com and GitHub Packages.
+Merging to `develop` opens a "Version packages" PR (`release.yml`, which
+publishes nothing). **Merging that PR publishes nothing either: a tag does.**
 
 - **A change under `packages/` needs a changeset.** CI runs
   `changeset:status`, except on `changeset-release/develop`.
-- **`bun publish`, not `changeset publish`.** `scripts/publish.ts` publishes in
-  dependency order and skips versions already on the registry
-  (`isPublished`, per registry: a 404 means not published, a 401 or 403
-  throws). Every version goes to two registries for 30 days from 2026-11-14:
-  npm.softistx.com (primary, `NPM_REGISTRY_PUBLISH_TOKEN`) then GitHub Packages
-  (`GITHUB_TOKEN`), each with a temporary bunfig and `publishConfig.registry`
-  pointed at it for the call; `bun scripts/publish.ts --dry-run` packs without
-  publishing. Locally it needs `NPM_REGISTRY_PUBLISH_TOKEN` and `GITHUB_TOKEN`. It writes the
-  `git-tag` events `changesets/action@v2` reads from `$CHANGESETS_OUTPUT`.
-- **Registry configuration lives in `bunfig.toml`, never in `.npmrc`.**
-  `[install.scopes] "@softistx"` points at `https://npm.softistx.com/` with
-  `token = "$NPM_REGISTRY_TOKEN"`: an unset variable in an `.npmrc` sends an
-  empty token and a 401. The release job has `permissions: packages: write`
-  for the GitHub Packages copy (the job's `GITHUB_TOKEN`) and publishes to
-  npm.softistx.com with the org secret `NPM_REGISTRY_PUBLISH_TOKEN`; there is
-  no npm environment and no `NPM_TOKEN`. Every install step (the `setup`
-  composite action takes it as its `token` input, since a composite action
-  cannot read secrets) and `verify:artifacts` get
-  `NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}`, the org read
-  secret. Locally, `NPM_REGISTRY_TOKEN` comes from `~/.zshenv`.
+- **Every package is public on npmjs and nowhere else** (owner, 2026-11-19):
+  `publishConfig` is `{ "registry": "https://registry.npmjs.org", "access":
+  "public" }`, with the changeset config's `access` `public`. Never
+  npm.softistx.com, never GitHub Packages, never two registries (dual
+  publishing once gave one version different bytes per registry).
+- **`publish.yml` is the one workflow that publishes**, with the org secret
+  `NPM_TOKEN` (no `environment:`, no repository secret). From an up-to-date
+  `develop`, after merging the Version PR, run `bunx changeset tag`, then
+  start one run in any of three ways: push one tag
+  (`git push origin <pkg>@<ver>`), `gh release create <tag> --verify-tag`, or
+  `gh workflow run publish.yml --ref develop`. One run publishes every
+  version npmjs lacks; push the remaining tags one per push, since GitHub
+  fires nothing when more than 3 tags are pushed at once. A tag pushed by
+  `GITHUB_TOKEN` triggers nothing, and only a commit on develop publishes
+  (the run refuses any other). The run builds, runs `verify:artifacts`, then
+  `scripts/publish.ts`, and its `close-issues` job closes the issues the
+  published versions fixed.
+- **`bun publish`, not `changeset publish`.** `scripts/publish.ts` (with
+  `scripts/publish/*`) packs each package once into a temp directory, publishes
+  that one tarball in dependency order, and skips a version already on npmjs
+  (`isPublished`: a 404 means not published, any other failure throws). An
+  E409 "previously staged" counts as published. After a publish the tarball's
+  sha512 is compared with npmjs's `dist.integrity` (a difference warns). The
+  token is read only from `$NPM_TOKEN`, through a throwaway bunfig; nothing
+  is written to disk or `~/.npmrc`. `PUBLISH_DRY_RUN=1` adds `--dry-run`.
+  It writes `published` and `published-packages` to `$GITHUB_OUTPUT`, and the
+  `git-tag` events of `$CHANGESETS_OUTPUT` for a manual run. There is no
+  npm token on the laptop: publishing is for CI.
+- **Registry configuration for installs lives in `bunfig.toml`, never in
+  `.npmrc`.** `[install.scopes] "@softistx"` still points at
+  `https://npm.softistx.com/` with `token = "$NPM_REGISTRY_TOKEN"`, read-only
+  and only for `@softistx/zod` (an optional peer and a devDependency, not on
+  npmjs yet). Temporary, until softistx/nxgt-zod#28 publishes `@softistx/zod` publicly on
+  npmjs: then `bunfig.toml` and `NPM_REGISTRY_TOKEN` go. An unset variable in
+  an `.npmrc` sends an empty token and a 401. The `setup` composite action
+  takes the token as its `token` input (a composite action cannot read
+  secrets); the jobs that install or run `verify:artifacts` pass
+  `NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}`. Locally it comes
+  from `~/.zshenv`. Apps keep their own `@softistx` route to
+  npm.softistx.com, which proxies npmjs, until every app is switched at once.
+  A job that installs versions `bun.lock` does not hold passes
+  `save-cache: 'false'` to `setup`.
   Workflows run on `${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}`.
-  After a first publish, `gh api /orgs/softistx/packages/npm/<name> -q .visibility`
-  must answer `private`.
+  After a first publish, check each version with
+  `npm view <name> version --registry https://registry.npmjs.org`.
 - **The release PR needs the repository's switch.** Settings → Actions →
   General → Workflow permissions: *Read and write*, plus *Allow GitHub Actions
   to create and approve pull requests*. The organisation's switch does not
@@ -479,8 +504,8 @@ publishes to npm.softistx.com and GitHub Packages.
   matches alxia's, which an alxia app installs beside the generator; nxgt-core
   and nxgt-data still say `^6.0.3`. Do not change it in one package alone:
   `scripts/newest-peers.ts` fails on two ranges of different majors.
-- **Every package is published, private on GitHub Packages** (`publishConfig`
-  restricted). Never `"private": true` in a manifest,
+- **Every package is published, public on npmjs** (`publishConfig`
+  `{ registry: "https://registry.npmjs.org", access: "public" }`). Never `"private": true` in a manifest,
   not even for a package that is not ready: `changeset:status` and
   `verify:artifacts` already keep a half-finished package from shipping.
 - **Every package is MIT**, `"license": "MIT"`, with `LICENSE` in its `files`
@@ -492,13 +517,14 @@ publishes to npm.softistx.com and GitHub Packages.
 | --- | --- |
 | `unroutable`, in `openapi-hono/src/routable.ts` and `openapi-codegen/src/emit/routable.ts` | the runtime refuses the route and the generator warns. Importing one from the other would make the runtime a dependency of the generator. Change both together |
 | `tsconfig.base.json`, `scripts/tsconfig.json` and `biome.json`, beside alxia and nxgt-data | one skeleton, the strictest, chosen by the owner on 2026-10-02 (softistx/nxgt-data#143, then this copy). Each repository releases on its own, so the files are copied, not shared: the compiler options and the rules are alxia's, byte for byte; only the comment in `scripts/tsconfig.json` names its own repository. Change all three copies together. The one local addition is `packages/openapi-nuxt/biome.json` (`"root": false`, `extends` the root), which turns off `noUnusedVariables` and `noUnusedImports` for `**/*.vue` because Biome cannot see a binding used only in `<template>`; the root stays identical |
+| `scripts/publish.ts` and `scripts/publish/*`, from nxgt-core | copies of nxgt-core's publish script (pack once, skip versions already on npmjs, E409 "staged" is a skip, token from `$NPM_TOKEN` only, one registry), adapted by nothing but nxgt-core's own changes. Each repository releases on its own, so they are copied, not shared. Change them from nxgt-core's, not here |
 | `LICENSE`, at the root and in each `packages/*/` | npm ships only the `LICENSE` in the package's own directory. `verify:artifacts` fails a tarball without one. Change them all together |
 | `scripts/verify-artifacts.ts` and `scripts/artifacts/`, beside nxgt-janus, nxgt-data and nxgt-core, and `scripts/workspace.ts` and `scripts/newest-peers.ts`, beside alxia and nxgt-data | each repository releases on its own, so the skeleton is copied, not shared. The four copies of `verify-artifacts.ts` are split module for module and hold the same three checks: the test-code check, the guard that reports an unbuilt package as `no dist/`, and `missingFiles`, whose spec holds that a `files` entry `dis` is not covered by `dist/`. This copy, nxgt-data's, alxia's and bumail's hold two more, which alxia took from bumail (softistx/alxia#32), nxgt-data from alxia (softistx/nxgt-data#144) and this copy from nxgt-data: `imports.ts` with `declarations.ts`, the undeclared-import check, and `accessProblems` in `manifest.ts`. nxgt-janus, nxgt-core and nxgt-telemetry hold them too. The four files, `imports.ts`, `imports.spec.ts`, `declarations.ts` and `declarations.spec.ts`, are byte copies of nxgt-data's (softistx/nxgt-data#192): the `#!` skip (softistx/alxia#79, softistx/nxgt-data#146), `scanFailure` and the bin spec are nxgt-data's, and this copy's earlier drift (its own fixtures) is gone. `scripts/workspace.ts` and `scripts/newest-peers.ts`, with their specs and the "Newest peers" job in `nightly.yml`, are alxia's, by way of nxgt-data's. `workspace.ts` is unchanged except for its comment. This `newest-peers.ts` is nxgt-data's with two changes: it reads no `examples/*`, which this repository has none of, and two carets of one major count as one range, the narrower (`agreed`), where nxgt-data's and alxia's fail on any two ranges that differ. `workspace.ts` prints a package's output only once it exits, as alxia's does, where `bun run --filter` streamed it: a package that hangs leaves nothing in the log for its wave. `emit.ts`, the declaration-emit check over `test/declarations/`, comes from softistx/alxia#87; this copy takes the tsc run as a parameter and has `emit.spec.ts`, and compiles with Bun's types where alxia's #87 had `types: []`; alxia's copy takes all of it back in softistx/alxia#94, and nxgt-data (softistx/nxgt-data#146), nxgt-janus (softistx/nxgt-janus#186) and nxgt-core (softistx/nxgt-core#173) carry the same module and spec, so the copies were in step until the `nodenext` pass below, which nxgt-data and this copy hold and nxgt-janus and nxgt-core do not yet. This copy lacks nxgt-core's `browser.ts`, a check for the `browser` export condition, which no package here declares. `siblings.ts` and its spec are byte copies of nxgt-data's (softistx/nxgt-data#193, #194): `siblings.ts` reads each source `package.json` for the spec, and is exact rather than `Bun.semver.satisfies`, because a lock stale within one minor packs `^0.19.0` beside 0.19.1, which satisfies it and lets a consumer keep 0.19.0, and `satisfies` answers `true` for `garbage!!`, `latest` and `''`. `manifest.ts` also refuses a `workspace:` left in a packed field. Outside `scripts/artifacts/`, `check-changesets.ts` is nxgt-janus's alone, and `check-nxgt-versions.ts` with its weekly `nxgt versions` workflow is nxgt-janus's, copied into nxgt-data and nxgt-core by softistx/nxgt-data#139 and softistx/nxgt-core#158, and here since `@softistx/openapi-codegen` took `@softistx/zod` from outside, as an optional peer and a devDependency (softistx/nxgt-http, "exact scalar validation"): `scripts/check-nxgt-versions.ts`, its spec and `.github/workflows/nxgt-versions.yml` are copies of nxgt-janus's, with the root script `nxgt:outdated`; the spec differs by the one package its `read` test expects (`@softistx/zod` here, as nxgt-core's expects `@nxgt/ory-sdk`), and the script's header and the workflow's comments and issue text say what this repository peers (`@softistx/zod` by `^0.3.0`, so a new minor needs the peer widened with a changeset), as nxgt-core's and nxgt-data's copies adapt theirs. It tracks `@nxgt/*` devDependencies from outside the repository; the siblings, by `workspace:^`, it leaves out. A package that takes one from outside brings the check with it. `types.ts`, `resolve-types.ts` and their specs, the check that each `.d.ts` import's types reach a consumer, are byte copies of nxgt-data's (softistx/nxgt-data#195) in all six repositories, with nxgt-data's `imports.ts`, which exports `RUNTIME_FIELDS` and `isRuntime` for it, and a `typesReachConsumer` stage after `importsDeclared` in `verify-artifacts.ts`. A check added to one copy is a check to port to the others. `build.ts`'s rewrite of the emitted declarations (the `withExtensions` loop and the `declarationSpecifiers` check that it missed nothing), `dts-imports.ts` with its spec, and `emit.ts` (a second pass under `nodenext`) are byte copies of nxgt-data's 0895cc1, itself from nxgt-graphql#53 and nxgt-zod#6; `emit.spec.ts` differs from it only in its temp-directory prefix. nxgt-data's AGENTS.md lists nxgt-janus, nxgt-core, nxgt-telemetry, nxgt-di and alxia as still emitting extensionless declarations (as of 2026-10-09, not re-measured here). `nodenext.ts` and its spec, the consumer compiled under `module: nodenext` with `skipLibCheck: false`, are this repository's own (softistx/nxgt-http#132) and owed to the others |
 | How a request is read and refused, in `openapi-hono/src/route/` (`validate.ts`, `parameters.ts`, `body.ts`) and `openapi-msw/src/request/read-request.ts` | the mock answers with the server's 400, with the same issues in the same order. The engine reads through Hono's `Context`, which the mock has no use for, and the mock depending on the runtime would pull in Hono. Change both together |
 | The pinned `tsp compile` and its drift check, in `openapi-codegen/test/typespec.ts` and `typespec/test/generate.ts` | neither can import the other: `@softistx/typespec` reaching into the generator's `test/` is a relative import into a sibling, and the generator depending on `@softistx/typespec` is a cycle. Change both together |
 | alxia's `RouteOperation`, `StatusCode` and `eventStream` (one schema, or one per event name), in `openapi-codegen/test/alxia/core.ts`; its router's rules, in `openapi-codegen/src/emit/alxia/routable.ts`; and its `ValidationErrorBody`, `{ error: 'validation', issues }`, in `openapi-codegen/src/ir/validation-errors.ts` | alxia lives in `softistx/alxia`, and the generator depends on no framework it writes for: the stand-in types the fixtures' `alxia.ts` is checked against, the warning for a path alxia's `compilePath` would refuse, and the 400 the client files declare with `alxia` alone. Change them when alxia's `app/route-operation.ts`, `types/status.ts`, `sse/event-stream.ts`, `sse/named-events.ts`, `errors/errors.ts` or `router/router.ts` change |
 | `GRAPHQL_SCALARS`, in `packages/typespec/test/scalars/index.ts` | the names `@nxgt/graphql-scalars` ships, beside its `ScalarName`: the parity the registry spec holds `lib/scalars/` to. Importing the package would make a devDependency of a repository outside this one. Change it when that package adds or renames a scalar |
-| `scripts/close-released-issues.ts`, `close-released-issues-lib.ts`, `close-released-issues-git.ts` and `close-released-issues.spec.ts`, from nxgt-core | canonical copies of nxgt-core's `plugins/nxgt-issues/scripts/release/` (the library-repository recipe in that plugin's README), byte for byte: they close the issues a release fixed. The `close-issues` job of `release.yml` runs them after `release` publishes, with `issues: write` alone, and `continue-on-error` so a failure never reddens the release. Do not edit them here: re-copy all four with `git show origin/develop:plugins/nxgt-issues/scripts/release/<file>` when nxgt-core changes them. They read the `git-tag` events `scripts/publish.ts` writes to `$CHANGESETS_OUTPUT`, through the action's hyphenated `published-packages` output |
+| `scripts/close-released-issues.ts`, `close-released-issues-lib.ts`, `close-released-issues-git.ts` and `close-released-issues.spec.ts`, from nxgt-core | canonical copies of nxgt-core's `plugins/nxgt-issues/scripts/release/` (the library-repository recipe in that plugin's README), byte for byte: they close the issues a release fixed. The `close-issues` job of `publish.yml` runs them after the publish, with `issues: write` alone, and `continue-on-error` so a failure never reddens the release. Do not edit them here: re-copy all four with `git show origin/develop:plugins/nxgt-issues/scripts/release/<file>` when nxgt-core changes them. They read the `published-packages` output `scripts/publish.ts` writes to `$GITHUB_OUTPUT` |
 | `openapi-codegen/test/fixtures/shared-components/` | a copy of the `openapi/components/` that nxgt-core's `@nxgt/shared-openapi` publishes: real split fragments for the loader and the `split` fixture. It is a fixture, not a dependency |
 
 ## Conventions
