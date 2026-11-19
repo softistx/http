@@ -382,6 +382,8 @@ code:
 bun add @softistx/zod zod
 ```
 
+@softistx/zod is not on npmjs yet (Temporary, until softistx/nxgt-zod#28).
+
 ### `` `x-nxgt-scalar: Bogus` is not a scalar of @softistx/typespec; it is checked by its `pattern` alone ``
 
 **When:** a run warns `unknown_scalar`, with `scalars: 'pattern'` or

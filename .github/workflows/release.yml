@@ -6,7 +6,7 @@ name: Release
 # .changeset/ into version bumps and opens the Version PR. It publishes nothing:
 # publish.yml does, from a tag.
 #
-# The "Version Packages" pull request keeps the version bump and the changelog
+# The "Version packages" pull request keeps the version bump and the changelog
 # reviewable; merging it publishes nothing, a tag does.
 
 on:
@@ -40,7 +40,7 @@ jobs:
         uses: ./.github/actions/setup
         with:
           # Read-only, for @softistx/zod (bunfig.toml). Temporary, until
-          # nxgt-zod publishes it publicly on npmjs.
+          # softistx/nxgt-zod#28 publishes it publicly on npmjs.
           token: ${{ secrets.NPM_REGISTRY_TOKEN }}
       - name: Open the Version PR
         uses: changesets/action@v2

@@ -8,7 +8,7 @@
 # still serves; it demands a token to install. `$NPM_REGISTRY_TOKEN` is read
 # from the environment and never committed (the org secret in CI, ~/.zshenv
 # locally).
-# Temporary, until nxgt-zod publishes @softistx/zod publicly on npmjs: then
+# Temporary, until softistx/nxgt-zod#28 publishes @softistx/zod publicly on npmjs: then
 # this file and NPM_REGISTRY_TOKEN go.
 [install.scopes]
 "@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }

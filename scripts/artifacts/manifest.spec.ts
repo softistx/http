@@ -69,14 +69,14 @@ describe('accessProblems', () => {
 
 	test('accepts the npmjs, public pair', () => {
 		expect(
-			accessProblems({ name: '@softistx/shared', publishConfig: ok }),
+			accessProblems({ name: '@softistx/httpyz', publishConfig: ok }),
 		).toEqual([]);
 	});
 
 	test('refuses a package published as restricted', () => {
 		expect(
 			accessProblems({
-				name: '@softistx/shared',
+				name: '@softistx/httpyz',
 				publishConfig: { ...ok, access: 'restricted' },
 			}),
 		).toHaveLength(1);
@@ -89,7 +89,7 @@ describe('accessProblems', () => {
 		]) {
 			expect(
 				accessProblems({
-					name: '@softistx/shared',
+					name: '@softistx/httpyz',
 					publishConfig: { ...ok, registry },
 				}),
 			).toHaveLength(1);
@@ -97,15 +97,15 @@ describe('accessProblems', () => {
 	});
 
 	test('refuses a package with no publishConfig', () => {
-		expect(accessProblems({ name: '@softistx/shared' })).toEqual([
-			'@softistx/shared: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" }; every package is public on npmjs',
+		expect(accessProblems({ name: '@softistx/httpyz' })).toEqual([
+			'@softistx/httpyz: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" }; every package is public on npmjs',
 		]);
 	});
 
 	test('refuses a private package', () => {
 		expect(
 			accessProblems({
-				name: '@softistx/shared',
+				name: '@softistx/httpyz',
 				publishConfig: ok,
 				private: true,
 			}),

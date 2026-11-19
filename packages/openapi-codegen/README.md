@@ -28,6 +28,7 @@ Peers:
 - `@softistx/zod` `^0.3.0`, **optional**: only for
   [`scalars: 'exact'`](docs/guide/options.md#scalars), whose generated code
   imports it. It peers on `zod` `>=4.6.5`. Add it with `bun add`.
+  @softistx/zod is not on npmjs yet (Temporary, until softistx/nxgt-zod#28).
 - `typescript` 6 or 7, **required**: `^6.0.3 || ^7.0.0`, the range every
   `@nxgt` package accepts. The generator does not call it.
 - `@redocly/openapi-core`, **optional**: only for
@@ -152,6 +153,8 @@ own schema from `@softistx/zod` instead:
 ```sh
 bun add @softistx/zod
 ```
+
+@softistx/zod is not on npmjs yet (Temporary, until softistx/nxgt-zod#28).
 
 ```ts
 import { generate } from '@softistx/openapi-codegen';
