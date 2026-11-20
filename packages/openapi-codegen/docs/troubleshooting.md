@@ -354,6 +354,18 @@ and only then.
 **Fix:** add `@softistx/alxia` to the app's dependencies, as an alxia app
 already has it.
 
+An app still on `@alxia/core` sees, after bumping the codegen and
+regenerating:
+
+```text
+error: Cannot find module '@softistx/alxia' from '/app/src/generated/alxia.ts'
+```
+
+The codegen imports `@softistx/alxia` since the minor that followed the
+rename of `@alxia/core`. Stay on the previous codegen minor, or migrate the
+app with alxia's
+[migration guide](https://github.com/softistx/alxia/blob/develop/packages/core/docs/guide/migrating-from-alxia-scope.md).
+
 ## Scalars
 
 ### `Cannot find module '@softistx/zod'`
