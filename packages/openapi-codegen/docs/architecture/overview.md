@@ -56,7 +56,7 @@ app.
    consumer's runtime never depends on this package for the schema code. The
    one exception is `hono.ts`, written only with the `hono` option: it
    imports `hono` and `@softistx/openapi-hono`. `alxia.ts`, written only with the
-   `alxia` option, imports `eventStream` from `@alxia/core` when an
+   `alxia` option, imports `eventStream` from `@softistx/alxia` when an
    operation replies with server-sent events, and nothing else beyond
    `zod`.
 

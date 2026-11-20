@@ -3,7 +3,7 @@ import { HELPERS } from '../operation/helpers';
 import { list } from '../printer';
 import { LOCALS, type Printing } from './printing';
 
-const RUNTIME = '@alxia/core';
+const RUNTIME = '@softistx/alxia';
 
 /** The imports, then the helpers the schemas call. */
 export function preamble(printing: Printing): string[] {

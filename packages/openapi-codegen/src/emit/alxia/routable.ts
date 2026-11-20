@@ -1,5 +1,5 @@
 /**
- * What alxia's router (`compilePath` in `@alxia/core`'s `router/router.ts`)
+ * What alxia's router (`compilePath` in `@softistx/alxia`'s `router/router.ts`)
  * refuses, so `alxia.ts` leaves it out with a warning instead of writing a
  * route `app.route()` would throw on. A deliberate copy of alxia's rules: the
  * generator does not depend on alxia. Change it when alxia's router changes.

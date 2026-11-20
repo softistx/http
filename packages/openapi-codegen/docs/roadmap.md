@@ -60,7 +60,7 @@ Nothing in progress.
   operation, which `@softistx/typespec`'s `@queryMethod` writes, marks the
   operation's entry in the `operations` table, `queryMethod: true`, and its
   JSDoc; elsewhere it is ignored with a warning — 0.9.0.
-- **`alxia.ts` for `@alxia/core` 0.4's middleware model** —
+- **`alxia.ts` for `@softistx/alxia` 0.4's middleware model** —
   `app.route(operation, ...middlewares, handler)`, with `validate(operation)`
   and `responds(operation)` placed among the middlewares; cookie
   parameters validated as `cookies`, where the other files leave them out

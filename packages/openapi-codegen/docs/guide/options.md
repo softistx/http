@@ -114,7 +114,7 @@ gets no file it cannot compile. See [Typed Hono routes](https://github.com/softi
 all of them by `operationId`:
 
 ```ts
-import { alxia, validate } from '@alxia/core';
+import { alxia, validate } from '@softistx/alxia';
 import { operations as api } from './generated/alxia';
 
 const app = alxia()
@@ -130,14 +130,14 @@ const app = alxia()
 ```
 
 The file is plain data: it imports `zod` and `./zod`, and `eventStream`
-from `@alxia/core` only when an operation replies with server-sent events.
-It needs `@alxia/core` 0.4 or later: its routes take middlewares, and its
+from `@softistx/alxia` only when an operation replies with server-sent events.
+It needs `@softistx/alxia` 0.4 or later: its routes take middlewares, and its
 `validate` and `responds` are middlewares too. The route runs a `validate`
 of its request and a `responds` of the operation's replies, which checks
 the handler's reply, both just before the handler, unless
 `validate(operation)` or `responds(operation)` stands earlier among the
 middlewares. `matchesSpec(app, operations)` from
-[`@alxia/openapi`](https://github.com/softistx/alxia/tree/develop/packages/openapi),
+[`@softistx/alxia-openapi`](https://github.com/softistx/alxia/tree/develop/packages/openapi),
 formerly `@alxia/openapi-routes`, fails a test while an operation has no
 route.
 
@@ -483,7 +483,7 @@ depends on which server the options generate for:
 | `hono` | `alxia` | `ValidationErrorBody` |
 | --- | --- | --- |
 | either | `false` | `@softistx/openapi-hono`'s `{ status: 400, message, timestamp, issues }`, each issue's `target` one of `param`, `query`, `header`, `json`, `form`, `body`, `response` |
-| `false` | `true` | alxia's `{ error: 'validation', issues }`, `@alxia/core`'s `ValidationErrorBody`, each issue `{ target, path, code, message }` with `target` one of `params`, `query`, `headers`, `cookies`, `body`; declared too on an operation that takes only a cookie, which alxia validates |
+| `false` | `true` | alxia's `{ error: 'validation', issues }`, `@softistx/alxia`'s `ValidationErrorBody`, each issue `{ target, path, code, message }` with `target` one of `params`, `query`, `headers`, `cookies`, `body`; declared too on an operation that takes only a cookie, which alxia validates |
 | `true` | `true` | a union of the two: a client generated from these files cannot tell which server answers, so it accepts either |
 
 ```ts

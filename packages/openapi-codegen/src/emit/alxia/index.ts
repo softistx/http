@@ -1,9 +1,9 @@
 /**
  * `alxia.ts`, with the `alxia` option: each operation as the data
- * `@alxia/core`'s `app.route(operation, ...middlewares, handler)` takes
+ * `@softistx/alxia`'s `app.route(operation, ...middlewares, handler)` takes
  * (0.4 or later) — its method, its path written with `:name`, and its route
  * schema — then `operations`, all of them by operationId. Plain data: it
- * imports `zod` and `./zod`, and `eventStream` from `@alxia/core` only for
+ * imports `zod` and `./zod`, and `eventStream` from `@softistx/alxia` only for
  * a reply that streams events.
  *
  * The schemas accept what alxia hands them: path parameters as strings, a
@@ -111,12 +111,12 @@ export function emitAlxia(
 
 /** How the file is used, below the header. */
 const USAGE = `/**
- * Each operation as \`@alxia/core\`'s \`app.route(operation, ...middlewares, handler)\`
- * takes it, @alxia/core 0.4 or later. The route validates the request and
+ * Each operation as \`@softistx/alxia\`'s \`app.route(operation, ...middlewares, handler)\`
+ * takes it, @softistx/alxia 0.4 or later. The route validates the request and
  * checks the handler's reply against \`schema.response\`, both just before
  * the handler: \`validate(operation)\` or \`responds(operation)\` stands
  * earlier among the middlewares when one is placed there.
- * \`matchesSpec(app, operations)\`, from \`@alxia/openapi\`, fails while an
+ * \`matchesSpec(app, operations)\`, from \`@softistx/alxia-openapi\`, fails while an
  * operation has no route.
  */`;
 

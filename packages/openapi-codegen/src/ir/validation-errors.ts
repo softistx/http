@@ -85,7 +85,7 @@ const HONO_BODY: ObjectNode = object(
 );
 
 /**
- * alxia's 400: `@alxia/core`'s `ValidationErrorBody`, `{ error: 'validation',
+ * alxia's 400: `@softistx/alxia`'s `ValidationErrorBody`, `{ error: 'validation',
  * issues }`, each issue's target one of the request parts it validates.
  */
 const ALXIA_BODY: ObjectNode = object(
