@@ -39,7 +39,7 @@ your app's dependencies. The generator stays a dev dependency.
 
 With `alxia: true`, the generated `alxia.ts` imports only `zod` and
 `./zod`, plus `eventStream` from `@softistx/alxia` when an operation replies
-with server-sent events. It needs `@softistx/alxia` 0.4 or later, whose
+with server-sent events. It needs `@softistx/alxia` 0.28 or later, whose
 `app.route(operation, ...middlewares, handler)` it is written for.
 
 The generator runs on Bun. The code it generates runs anywhere, and compiles
@@ -280,7 +280,7 @@ const app = alxia()
 	);
 ```
 
-`app.route(operation, ...middlewares, handler)` needs `@softistx/alxia` 0.4 or
+`app.route(operation, ...middlewares, handler)` needs `@softistx/alxia` 0.28 or
 later. The route adds two middlewares of its own, just before the handler: a
 `validate` of its request and a `responds` of the operation's replies, which
 checks the handler's reply, whose status the types hold to a declared one. A
@@ -437,7 +437,7 @@ this one does not, when it still starts with the generated header. See
 | `importExtension` | `'' \| '.js' \| '.ts'` | `''` | appended to imports between generated files; `'.js'` for `nodenext` ([more](docs/guide/options.md#importextension)) |
 | `enums` | `'object' \| 'union'` | `'object'` | a named enum as an `as const` object that `z.enum()` reuses, or a plain union ([more](docs/guide/options.md#enums)) |
 | `hono` | `boolean` | `false` | also write `hono.ts`; `hono` and `@softistx/openapi-hono` become runtime dependencies ([more](docs/guide/options.md#hono)) |
-| `alxia` | `boolean` | `false` | also write `alxia.ts`: each operation as the data `@softistx/alxia` 0.4's `app.route(operation, ...middlewares, handler)` takes; imports `@softistx/alxia` only for a reply of server-sent events ([more](docs/guide/options.md#alxia)) |
+| `alxia` | `boolean` | `false` | also write `alxia.ts`: each operation as the data `@softistx/alxia` 0.28's `app.route(operation, ...middlewares, handler)` takes; imports `@softistx/alxia` only for a reply of server-sent events ([more](docs/guide/options.md#alxia)) |
 | `dates` | `'string' \| 'date'` | `'string'` | a `date-time` kept as its string, or decoded to a `Date` by a `z.codec` ([more](docs/guide/options.md#dates)) |
 | `scalars` | `'pattern' \| 'exact'` | `'pattern'` | a string or numeric scalar of `@softistx/typespec` checked by its `pattern` or bounds, or by its schema from `@softistx/zod`, the spec's own constraints kept on top ([more](docs/guide/options.md#scalars)) |
 | `readOnly` | `'omit' \| 'keep'` | `'omit'` | a request body leaves out the `readOnly` properties (a `<Name>Write` view where responses share the schema), or keeps every schema as written ([more](docs/guide/options.md#readonly)) |

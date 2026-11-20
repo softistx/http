@@ -361,8 +361,8 @@ regenerating:
 error: Cannot find module '@softistx/alxia' from '/app/src/generated/alxia.ts'
 ```
 
-The codegen imports `@softistx/alxia` since the minor that followed the
-rename of `@alxia/core`. Stay on the previous codegen minor, or migrate the
+The codegen imports `@softistx/alxia` since 0.13.0, which followed the
+rename of `@alxia/core`. Stay on 0.12.x, or migrate the
 app with alxia's
 [migration guide](https://github.com/softistx/alxia/blob/develop/packages/core/docs/guide/migrating-from-alxia-scope.md).
 

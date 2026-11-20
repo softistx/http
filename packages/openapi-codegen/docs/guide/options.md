@@ -131,7 +131,7 @@ const app = alxia()
 
 The file is plain data: it imports `zod` and `./zod`, and `eventStream`
 from `@softistx/alxia` only when an operation replies with server-sent events.
-It needs `@softistx/alxia` 0.4 or later: its routes take middlewares, and its
+It needs `@softistx/alxia` 0.28 or later: its routes take middlewares, and its
 `validate` and `responds` are middlewares too. The route runs a `validate`
 of its request and a `responds` of the operation's replies, which checks
 the handler's reply, both just before the handler, unless

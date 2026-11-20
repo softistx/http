@@ -926,7 +926,7 @@ exports[`generated code is unchanged for split: split/alxia.ts 1`] = `
 
 /**
  * Each operation as \`@softistx/alxia\`'s \`app.route(operation, ...middlewares, handler)\`
- * takes it, @softistx/alxia 0.4 or later. The route validates the request and
+ * takes it, @softistx/alxia 0.28 or later. The route validates the request and
  * checks the handler's reply against \`schema.response\`, both just before
  * the handler: \`validate(operation)\` or \`responds(operation)\` stands
  * earlier among the middlewares when one is placed there.
@@ -1403,7 +1403,7 @@ exports[`generated code is unchanged for query: query/alxia.ts 1`] = `
 
 /**
  * Each operation as \`@softistx/alxia\`'s \`app.route(operation, ...middlewares, handler)\`
- * takes it, @softistx/alxia 0.4 or later. The route validates the request and
+ * takes it, @softistx/alxia 0.28 or later. The route validates the request and
  * checks the handler's reply against \`schema.response\`, both just before
  * the handler: \`validate(operation)\` or \`responds(operation)\` stands
  * earlier among the middlewares when one is placed there.
@@ -2822,7 +2822,7 @@ exports[`generated code is unchanged for kitchen-sink: kitchen-sink/alxia.ts 1`]
 
 /**
  * Each operation as \`@softistx/alxia\`'s \`app.route(operation, ...middlewares, handler)\`
- * takes it, @softistx/alxia 0.4 or later. The route validates the request and
+ * takes it, @softistx/alxia 0.28 or later. The route validates the request and
  * checks the handler's reply against \`schema.response\`, both just before
  * the handler: \`validate(operation)\` or \`responds(operation)\` stands
  * earlier among the middlewares when one is placed there.
@@ -3630,7 +3630,7 @@ exports[`generated code is unchanged for dates: dates/alxia.ts 1`] = `
 
 /**
  * Each operation as \`@softistx/alxia\`'s \`app.route(operation, ...middlewares, handler)\`
- * takes it, @softistx/alxia 0.4 or later. The route validates the request and
+ * takes it, @softistx/alxia 0.28 or later. The route validates the request and
  * checks the handler's reply against \`schema.response\`, both just before
  * the handler: \`validate(operation)\` or \`responds(operation)\` stands
  * earlier among the middlewares when one is placed there.
@@ -4576,7 +4576,7 @@ exports[`generated code is unchanged for scalars: scalars/alxia.ts 1`] = `
 
 /**
  * Each operation as \`@softistx/alxia\`'s \`app.route(operation, ...middlewares, handler)\`
- * takes it, @softistx/alxia 0.4 or later. The route validates the request and
+ * takes it, @softistx/alxia 0.28 or later. The route validates the request and
  * checks the handler's reply against \`schema.response\`, both just before
  * the handler: \`validate(operation)\` or \`responds(operation)\` stands
  * earlier among the middlewares when one is placed there.
@@ -5638,7 +5638,7 @@ exports[`generated code is unchanged for streams: streams/alxia.ts 1`] = `
 
 /**
  * Each operation as \`@softistx/alxia\`'s \`app.route(operation, ...middlewares, handler)\`
- * takes it, @softistx/alxia 0.4 or later. The route validates the request and
+ * takes it, @softistx/alxia 0.28 or later. The route validates the request and
  * checks the handler's reply against \`schema.response\`, both just before
  * the handler: \`validate(operation)\` or \`responds(operation)\` stands
  * earlier among the middlewares when one is placed there.
@@ -7446,7 +7446,7 @@ exports[`generated code is unchanged for read-only: read-only/alxia.ts 1`] = `
 
 /**
  * Each operation as \`@softistx/alxia\`'s \`app.route(operation, ...middlewares, handler)\`
- * takes it, @softistx/alxia 0.4 or later. The route validates the request and
+ * takes it, @softistx/alxia 0.28 or later. The route validates the request and
  * checks the handler's reply against \`schema.response\`, both just before
  * the handler: \`validate(operation)\` or \`responds(operation)\` stands
  * earlier among the middlewares when one is placed there.
@@ -9260,7 +9260,7 @@ exports[`generated code is unchanged for read-only-keep: read-only-keep/alxia.ts
 
 /**
  * Each operation as \`@softistx/alxia\`'s \`app.route(operation, ...middlewares, handler)\`
- * takes it, @softistx/alxia 0.4 or later. The route validates the request and
+ * takes it, @softistx/alxia 0.28 or later. The route validates the request and
  * checks the handler's reply against \`schema.response\`, both just before
  * the handler: \`validate(operation)\` or \`responds(operation)\` stands
  * earlier among the middlewares when one is placed there.
@@ -11129,7 +11129,7 @@ exports[`generated code is unchanged for write-only-keep: write-only-keep/alxia.
 
 /**
  * Each operation as \`@softistx/alxia\`'s \`app.route(operation, ...middlewares, handler)\`
- * takes it, @softistx/alxia 0.4 or later. The route validates the request and
+ * takes it, @softistx/alxia 0.28 or later. The route validates the request and
  * checks the handler's reply against \`schema.response\`, both just before
  * the handler: \`validate(operation)\` or \`responds(operation)\` stands
  * earlier among the middlewares when one is placed there.
@@ -11774,7 +11774,7 @@ exports[`generated code is unchanged for alxia: alxia/alxia.ts 1`] = `
 
 /**
  * Each operation as \`@softistx/alxia\`'s \`app.route(operation, ...middlewares, handler)\`
- * takes it, @softistx/alxia 0.4 or later. The route validates the request and
+ * takes it, @softistx/alxia 0.28 or later. The route validates the request and
  * checks the handler's reply against \`schema.response\`, both just before
  * the handler: \`validate(operation)\` or \`responds(operation)\` stands
  * earlier among the middlewares when one is placed there.
@@ -13228,7 +13228,7 @@ exports[`generated code is unchanged for typespec: typespec/alxia.ts 1`] = `
 
 /**
  * Each operation as \`@softistx/alxia\`'s \`app.route(operation, ...middlewares, handler)\`
- * takes it, @softistx/alxia 0.4 or later. The route validates the request and
+ * takes it, @softistx/alxia 0.28 or later. The route validates the request and
  * checks the handler's reply against \`schema.response\`, both just before
  * the handler: \`validate(operation)\` or \`responds(operation)\` stands
  * earlier among the middlewares when one is placed there.

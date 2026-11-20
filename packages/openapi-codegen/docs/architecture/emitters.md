@@ -191,7 +191,7 @@ generator does not depend on the runtime. Change both together.
 ## alxia (`src/emit/alxia/`)
 
 Written only with the `alxia` option: one `as const` object per operation,
-`{ method, path, schema }`, as `@softistx/alxia` 0.4's
+`{ method, path, schema }`, as `@softistx/alxia` 0.28's
 `app.route(operation, ...middlewares, handler)` reads it, then
 `operations`, below a comment saying how the route validates and checks
 replies (`USAGE`). It reuses the operation readers (`fromString` and

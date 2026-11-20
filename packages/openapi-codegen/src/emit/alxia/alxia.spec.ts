@@ -569,7 +569,7 @@ describe('alxia.ts', () => {
 		const { code } = await alxia(doc({ '/a': { get: { responses: ok } } }));
 		const usage = code.split('*/')[0] ?? '';
 		expect(usage).toContain('app.route(operation, ...middlewares, handler)');
-		expect(usage).toContain('@softistx/alxia 0.4 or later');
+		expect(usage).toContain('@softistx/alxia 0.28 or later');
 		expect(usage).toContain('`validate(operation)`');
 		expect(usage).toContain('`responds(operation)`');
 		expect(usage).toContain("checks the handler's reply");
