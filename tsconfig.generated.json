@@ -28,7 +28,7 @@
 		// are checked against a stand-in of the types they import.
 		"paths": {
 			"@softistx/openapi-hono": ["./packages/openapi-hono/dist/index.d.ts"],
-			"@alxia/core": ["./packages/openapi-codegen/test/alxia/core.ts"]
+			"@softistx/alxia": ["./packages/openapi-codegen/test/alxia/core.ts"]
 		}
 	},
 	"include": ["packages/*/test/generated/**/*.ts"],

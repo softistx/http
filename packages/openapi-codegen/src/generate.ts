@@ -41,9 +41,9 @@ export interface GenerateOptions extends IROptions {
 	hono?: boolean;
 	/**
 	 * Also emit `alxia.ts`: each operation as the data alxia's
-	 * `app.route(operation, ...middlewares, handler)` takes (`@alxia/core`
+	 * `app.route(operation, ...middlewares, handler)` takes (`@softistx/alxia`
 	 * 0.4 or later), its schemas typed by the spec. It imports `zod`, and
-	 * `@alxia/core` only for a reply that streams events. alxia answers a
+	 * `@softistx/alxia` only for a reply that streams events. alxia answers a
 	 * refused request with its own 400, so the `validationErrors` 400 is not
 	 * declared there.
 	 */

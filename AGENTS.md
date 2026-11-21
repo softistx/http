@@ -135,7 +135,7 @@ no relative import into one.
   conformance ones included, against the runtime's built declarations; `hono`
   is a devDependency of the generator for that. It does not depend on alxia
   either, though its `alxia` option writes `alxia.ts` for an alxia app: the
-  fixtures' `alxia.ts`, which import `eventStream` from `@alxia/core` for a
+  fixtures' `alxia.ts`, which import `eventStream` from `@softistx/alxia` for a
   reply of server-sent events, are checked against `test/alxia/core.ts`, a
   stand-in of alxia's types, through a `paths` entry in the generator's
   `tsconfig.json` and in `tsconfig.generated.json`.

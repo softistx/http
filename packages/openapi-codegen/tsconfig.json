@@ -3,10 +3,10 @@
 	"compilerOptions": {
 		"rootDirs": ["src"],
 		"outDir": "dist",
-		// A generated alxia.ts imports `eventStream` from `@alxia/core`, which
+		// A generated alxia.ts imports `eventStream` from `@softistx/alxia`, which
 		// the generator does not depend on: a stand-in of its types.
 		"paths": {
-			"@alxia/core": ["./test/alxia/core.ts"]
+			"@softistx/alxia": ["./test/alxia/core.ts"]
 		}
 	},
 	// A generated hono.ts imports `@softistx/openapi-hono`, which depends on this

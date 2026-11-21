@@ -1,5 +1,5 @@
 /**
- * A stand-in for `@alxia/core` 0.4, as the generated `alxia.ts` sees it. The
+ * A stand-in for `@softistx/alxia` 0.28, as the generated `alxia.ts` sees it. The
  * generator does not depend on alxia, so `tsc` checks its fixtures' `alxia.ts`
  * against this copy of the part they touch: `eventStream`, with one schema or
  * one per event name, and the `RouteOperation` that

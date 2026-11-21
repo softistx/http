@@ -442,7 +442,7 @@ export interface Replies {
 
 Written with the [`alxia` option](options.md#alxia) only. Each operation
 [alxia](https://github.com/softistx/alxia) can route is a constant named by
-its `operationId`, holding the three things `@alxia/core`'s
+its `operationId`, holding the three things `@softistx/alxia`'s
 `app.route(operation, ...middlewares, handler)` reads, 0.4 or later: the
 method, the path and the route schema. `operations` then lists them all,
 keyed by `operationId`:
@@ -503,7 +503,7 @@ export const operations = {
 ```
 
 ```ts
-import { alxia, defineMiddleware, validate } from '@alxia/core';
+import { alxia, defineMiddleware, validate } from '@softistx/alxia';
 import { operations as api } from './generated/alxia';
 
 const auth = defineMiddleware(({ cookies, reply }, next) =>
@@ -538,7 +538,7 @@ placed among the middlewares replaces the implicit one: the middlewares
 before a `validate(operation)` read the request unvalidated, and a
 `responds(operation)` placed first also checks their replies.
 `matchesSpec(app, operations)`, from
-[`@alxia/openapi`](https://github.com/softistx/alxia/tree/develop/packages/openapi)
+[`@softistx/alxia-openapi`](https://github.com/softistx/alxia/tree/develop/packages/openapi)
 (formerly `@alxia/openapi-routes`), fails a test while an operation of the
 table has no route. Each file opens with a comment saying as much.
 

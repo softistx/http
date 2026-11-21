@@ -256,7 +256,7 @@ own segment (`/files/{name}`), rename it (`{itemId}`), name the parameters of
 paths of one shape alike, give each event's data a JSON `contentSchema`.
 Otherwise declare that route with alxia's own
 `app.get(path, ...middlewares, handler)` beside the generated ones, and
-leave it to `matchesSpec`'s `exclude` from `@alxia/openapi`.
+leave it to `matchesSpec`'s `exclude` from `@softistx/alxia-openapi`.
 
 ### `not_enforced`: `alxia declares one schema per status, so its 200 reply is declared as application/json only, not text/html`
 
@@ -344,15 +344,27 @@ not guess how a list is joined in it.
 
 **Fix:** declare the cookie as a string, and split it in the handler.
 
-### `Cannot find module '@alxia/core'` in `alxia.ts`
+### `Cannot find module '@softistx/alxia'` in `alxia.ts`
 
 **When:** an operation replies with server-sent events.
 
-**Why:** `alxia.ts` imports `eventStream` from `@alxia/core` for that reply,
+**Why:** `alxia.ts` imports `eventStream` from `@softistx/alxia` for that reply,
 and only then.
 
-**Fix:** add `@alxia/core` to the app's dependencies, as an alxia app
+**Fix:** add `@softistx/alxia` to the app's dependencies, as an alxia app
 already has it.
+
+An app still on `@alxia/core` sees, after bumping the codegen and
+regenerating:
+
+```text
+error: Cannot find module '@softistx/alxia' from '/app/src/generated/alxia.ts'
+```
+
+The codegen imports `@softistx/alxia` since 0.13.0, which followed the
+rename of `@alxia/core`. Stay on 0.12.x, or migrate the
+app with alxia's
+[migration guide](https://github.com/softistx/alxia/blob/develop/packages/core/docs/guide/migrating-from-alxia-scope.md).
 
 ## Scalars
 

@@ -73,7 +73,7 @@ describe('alxia.ts', () => {
 		expect(code).toContain(
 			'export const operations = {\n\tgetToy,\n\tsearchPets,\n} as const;',
 		);
-		expect(code).not.toContain("from '@alxia/core'");
+		expect(code).not.toContain("from '@softistx/alxia'");
 	});
 
 	it('reads a query list given once as a list of one, and splits a list sent with commas', async () => {
@@ -565,16 +565,16 @@ describe('alxia.ts', () => {
 		);
 	});
 
-	it('says how the file is used: route() with its middlewares, validate(), responds, @alxia/openapi', async () => {
+	it('says how the file is used: route() with its middlewares, validate(), responds, @softistx/alxia-openapi', async () => {
 		const { code } = await alxia(doc({ '/a': { get: { responses: ok } } }));
 		const usage = code.split('*/')[0] ?? '';
 		expect(usage).toContain('app.route(operation, ...middlewares, handler)');
-		expect(usage).toContain('@alxia/core 0.4 or later');
+		expect(usage).toContain('@softistx/alxia 0.28 or later');
 		expect(usage).toContain('`validate(operation)`');
 		expect(usage).toContain('`responds(operation)`');
 		expect(usage).toContain("checks the handler's reply");
 		expect(usage).not.toContain('run first');
-		expect(usage).toContain('`@alxia/openapi`');
+		expect(usage).toContain('`@softistx/alxia-openapi`');
 		expect(code).not.toContain('app.route(operation, handler)');
 	});
 
@@ -674,7 +674,7 @@ describe('alxia.ts', () => {
 				{ Tick: { type: 'object', properties: { n: { type: 'integer' } } } },
 			),
 		);
-		expect(code).toContain("import { eventStream } from '@alxia/core';");
+		expect(code).toContain("import { eventStream } from '@softistx/alxia';");
 		expect(code).toContain(
 			"\t\t\t200: eventStream({\n\t\t\t\ttick: zTick,\n\t\t\t\t'end-of-stream': z.int(),\n\t\t\t}),",
 		);

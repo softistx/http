@@ -191,7 +191,7 @@ generator does not depend on the runtime. Change both together.
 ## alxia (`src/emit/alxia/`)
 
 Written only with the `alxia` option: one `as const` object per operation,
-`{ method, path, schema }`, as `@alxia/core` 0.4's
+`{ method, path, schema }`, as `@softistx/alxia` 0.28's
 `app.route(operation, ...middlewares, handler)` reads it, then
 `operations`, below a comment saying how the route validates and checks
 replies (`USAGE`). It reuses the operation readers (`fromString` and
@@ -239,7 +239,7 @@ Only what alxia hands over differs:
   `z<Name>` the file may import, and the file's own names (`ALXIA_NAMES`),
   in a namespace apart from the types: an operation may share its id with a
   schema's type name.
-- **`@alxia/core` is not a dependency**: the generated file imports
+- **`@softistx/alxia` is not a dependency**: the generated file imports
   `eventStream` from it only for a reply of server-sent events. The fixtures
   are type-checked against `test/alxia/core.ts`, a stand-in of the types
   they touch, and `test/types/alxia.ts` holds every fixture's `operations`
