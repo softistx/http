@@ -64,7 +64,7 @@ describe('manifestShapeProblems', () => {
 describe('accessProblems', () => {
 	const ok = {
 		registry: 'https://registry.npmjs.org',
-		access: 'public',
+		access: 'restricted',
 	};
 
 	test('accepts the npmjs, public pair', () => {
@@ -73,11 +73,11 @@ describe('accessProblems', () => {
 		).toEqual([]);
 	});
 
-	test('refuses a package published as restricted', () => {
+	test('refuses a package published as public', () => {
 		expect(
 			accessProblems({
 				name: '@softistx/httpyz',
-				publishConfig: { ...ok, access: 'restricted' },
+				publishConfig: { ...ok, access: 'public' },
 			}),
 		).toHaveLength(1);
 	});
@@ -98,7 +98,7 @@ describe('accessProblems', () => {
 
 	test('refuses a package with no publishConfig', () => {
 		expect(accessProblems({ name: '@softistx/httpyz' })).toEqual([
-			'@softistx/httpyz: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" }; every package is public on npmjs',
+			'@softistx/httpyz: publishConfig must be { registry: "https://registry.npmjs.org", access: "restricted" }; every package is private on npmjs',
 		]);
 	});
 
