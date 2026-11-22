@@ -213,7 +213,7 @@ Anything else is an error, not a `POST` with a mark: an older version in
 `@typespec/openapi3` emitter is `query-method-needs-nxgt-emitter`
 ([troubleshooting](../troubleshooting.md)). `@softistx/openapi-codegen`
 generates `method: 'query'` from it
-([TypeSpec](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-codegen/docs/guide/typespec.md)).
+([TypeSpec](https://github.com/softistx/http/blob/develop/packages/openapi-codegen/docs/guide/typespec.md)).
 The emitter and what a real `QUERY` needs are in [The emitter](emitter.md).
 When `@typespec/http` declares `QUERY`, the decorator is what changes, not
 your spec ([roadmap](../roadmap.md#later)).

@@ -17,7 +17,7 @@
  *     given the `.js` (or `/index.js`) Node needs: tsc keeps the sources'
  *     extensionless `./client/types`, which a consumer under `nodenext`
  *     cannot resolve, so every type re-exported through it is `any`
- *     (softistx/nxgt-http#132). The emitted JavaScript is bundled, and
+ *     (softistx/http#132). The emitted JavaScript is bundled, and
  *     imports its chunks with their extension, so it needs nothing.
  *
  * Hand-written `.d.ts` files are copied, not emitted: tsc passes them through
@@ -110,7 +110,7 @@ if (tsc.exitCode !== 0) {
 // no Node is installed (the oven/bun image) tsc runs on Bun's `node`, and its
 // stdout into a pipe can lose its last lines under load, which pruned
 // declarations as stale and failed a dependent package with TS7016
-// (softistx/nxgt-http#186).
+// (softistx/http#186).
 for (const line of listed.split('\n')) {
 	if (line.startsWith('TSFILE: ')) written.add(resolve(line.slice(8).trim()));
 }

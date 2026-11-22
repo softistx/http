@@ -33,7 +33,7 @@
  *
  * Every package's declarations are compiled under `module: nodenext` with
  * `skipLibCheck: false`: an extensionless relative import in a `.d.ts` makes
- * its types `any` there (softistx/nxgt-http#132).
+ * its types `any` there (softistx/http#132).
  *
  * Each check lives in `scripts/artifacts/`, one module per responsibility;
  * this file only runs them in order and stops at the first that fails.

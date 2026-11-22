@@ -5,7 +5,7 @@ templates and decorators instead of hand-written YAML. It does not replace the
 generator. It sits upstream of it: TypeSpec compiles the spec to OpenAPI 3.1,
 and the generator reads that file like any other. `@softistx/typespec` has its
 own emitter too, which runs `@typespec/openapi3` and writes a `@queryMethod`
-as an OpenAPI 3.2 `query` operation ([its guide](https://github.com/softistx/nxgt-http/blob/develop/packages/typespec/docs/guide/emitter.md); see
+as an OpenAPI 3.2 `query` operation ([its guide](https://github.com/softistx/http/blob/develop/packages/typespec/docs/guide/emitter.md); see
 [A QUERY](#a-query-real-in-32-a-marked-post-by-hand)).
 
 ```
@@ -13,9 +13,9 @@ main.tsp ──tsp compile──▶ openapi.yaml (3.1) ──nxgt-openapi genera
 ```
 
 Everything after the spec stays the same: the generated code,
-[`@softistx/openapi-hono`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/README.md),
-[`@softistx/openapi-httpyz`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-httpyz/README.md),
-[`@softistx/openapi-msw`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-msw/README.md)
+[`@softistx/openapi-hono`](https://github.com/softistx/http/blob/develop/packages/openapi-hono/README.md),
+[`@softistx/openapi-httpyz`](https://github.com/softistx/http/blob/develop/packages/openapi-httpyz/README.md),
+[`@softistx/openapi-msw`](https://github.com/softistx/http/blob/develop/packages/openapi-msw/README.md)
 and the rest. The generator's own CI holds this path. It compiles a TypeSpec
 project with `@typespec/openapi3`, then generates from it. It type-checks the
 result under the strictest settings, and serves it with `@softistx/openapi-hono`.
@@ -195,7 +195,7 @@ its own name:
   after its interface: `Pets_list`. That id becomes the client's method and
   the prefix of its types (`PetsListQuery`). Give each operation an
   `@operationId`, or put
-  [`@softistx/typespec`](https://github.com/softistx/nxgt-http/blob/develop/packages/typespec/docs/guide/operation-ids.md)'s
+  [`@softistx/typespec`](https://github.com/softistx/http/blob/develop/packages/typespec/docs/guide/operation-ids.md)'s
   `@operationIds` on the interface or the service namespace, which names
   each operation as written: `@get listPets()` is `listPets`.
 - **Template instances.** `Page<Pet>` is emitted inline, and the generator
@@ -242,7 +242,7 @@ interface Users {
 The generator reads it like any 3.2 `query` operation: `method` is
 `'query'`, the client sends a `QUERY` and the Hono route serves one. A
 `@queryMethod` with OpenAPI 3.1, or emitted by `@typespec/openapi3`, is a
-compile error ([the emitter's guide](https://github.com/softistx/nxgt-http/blob/develop/packages/typespec/docs/guide/emitter.md)).
+compile error ([the emitter's guide](https://github.com/softistx/http/blob/develop/packages/typespec/docs/guide/emitter.md)).
 
 ### `x-nxgt-method`, in a document written by hand
 

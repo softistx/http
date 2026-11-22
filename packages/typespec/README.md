@@ -6,7 +6,7 @@ nxgt's HTTP conventions as a [TypeSpec](https://typespec.io) library, so an
 API spec states them in one word instead of rewriting them. Compile the spec to
 OpenAPI 3.1 or 3.2 with its emitter, `@softistx/typespec` (`@typespec/openapi3`, and a
 real `QUERY` in 3.2), then generate the code with
-[`@softistx/openapi-codegen`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-codegen/README.md).
+[`@softistx/openapi-codegen`](https://github.com/softistx/http/blob/develop/packages/openapi-codegen/README.md).
 Each shape here is one the `@nxgt/*` packages already send on the wire.
 
 ## Install
@@ -137,7 +137,7 @@ interface Posts {
 
 A gap met in `@softistx/typespec` (a missing decorator, scalar, lint rule or
 emitter option) is filed as an issue on
-[nxgt-http](https://github.com/softistx/nxgt-http/issues) and fixed here, not
+[http](https://github.com/softistx/http/issues) and fixed here, not
 worked around in the application. So is a part an application wrote that
 others could reuse.
 
@@ -380,7 +380,7 @@ model Place {
 Each is an OpenAPI component named as in GraphQL (`Latitude`, `URL`), with a
 `format`, a pattern or bounds approximating the rule, and `x-nxgt-scalar`
 naming it. The exact rules (checksums, ISO and IANA lists) are outside the
-pattern; [`@softistx/openapi-codegen`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-codegen/docs/guide/options.md#scalars)'s
+pattern; [`@softistx/openapi-codegen`](https://github.com/softistx/http/blob/develop/packages/openapi-codegen/docs/guide/options.md#scalars)'s
 `scalars: 'exact'` checks them with the schemas of `@softistx/zod`. TypeSpec's own `url` takes any scheme; `httpUrl` takes `http:` and
 `https:`. Every scalar by category, in
 [Scalars](docs/guide/scalars.md); the ids, the addresses and the columns, in

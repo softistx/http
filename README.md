@@ -1,4 +1,4 @@
-# nxgt-http
+# http
 
 Typed HTTP, from both ends: a standalone `fetch` client, and an OpenAPI
 generator whose output serves a spec with Hono and calls it with that client.

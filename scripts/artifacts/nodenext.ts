@@ -66,7 +66,7 @@ export function ownErrors(output: string): string[] {
  * an extension. The declarations tsc emits copy the sources' extensionless
  * specifiers (`from './client/types'`), which then resolve to nothing: each
  * type read through one is `any`, and `skipLibCheck: true`, which most
- * projects set, says nothing (softistx/nxgt-http#132). `build.ts` writes the
+ * projects set, says nothing (softistx/http#132). `build.ts` writes the
  * extension; this proves it, here and nowhere else, because the workspace
  * resolves a package to its own folder under `bundler`.
  */
@@ -127,7 +127,7 @@ export async function declarationsResolve(
 		"\nA package's declarations do not resolve for a consumer on\n" +
 			'`moduleResolution: nodenext`: a relative import without its `.js`\n' +
 			'makes every type behind it `any`. `build.ts` rewrites them; see\n' +
-			'AGENTS.md and softistx/nxgt-http#132.',
+			'AGENTS.md and softistx/http#132.',
 	);
 	return false;
 }

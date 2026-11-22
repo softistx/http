@@ -30,4 +30,4 @@ without the envelope.
 
 The next steps, serving the routes with Hono and renaming the `Users`
 resource, are in
-[Getting started](https://github.com/softistx/nxgt-http/blob/develop/packages/typespec/docs/guide/getting-started.md).
+[Getting started](https://github.com/softistx/http/blob/develop/packages/typespec/docs/guide/getting-started.md).

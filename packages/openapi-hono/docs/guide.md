@@ -1,6 +1,6 @@
 # Typed Hono routes
 
-With the `hono` option, [`@softistx/openapi-codegen`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-codegen/README.md)
+With the `hono` option, [`@softistx/openapi-codegen`](https://github.com/softistx/http/blob/develop/packages/openapi-codegen/README.md)
 also writes `hono.ts`: the routes of the spec, typed for a Hono app and
 validated with the generated validators. `@softistx/openapi-hono` is the runtime
 it binds to the spec.
@@ -86,7 +86,7 @@ A route runs as `[...middlewares, validator, handler]`, so `auth` answers
      `type/*`, then `*/*`. A required body sent empty is missing.
      - JSON is parsed and validated.
      - A form (`multipart/form-data`, `application/x-www-form-urlencoded`)
-       whose schema is a [flat object](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-codegen/docs/guide/schema-mapping.md#form-bodies) has
+       whose schema is a [flat object](https://github.com/softistx/http/blob/develop/packages/openapi-codegen/docs/guide/schema-mapping.md#form-bodies) has
        each field read from text, and a field sent once is taken as a list
        of one where the schema expects a list.
      - Text is validated as a string.
@@ -307,7 +307,7 @@ Registering a route throws when:
   and `c.req.valid('form')` as both present. Only the one the request sent
   is filled in.
 - **Keep form schemas flat.** Only a form whose schema is a
-  [flat object](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-codegen/docs/guide/schema-mapping.md#form-bodies) is read from text. Any other
+  [flat object](https://github.com/softistx/http/blob/develop/packages/openapi-codegen/docs/guide/schema-mapping.md#form-bodies) is read from text. Any other
   form is validated by its own `z<Name>`, so `copies=2` arrives as the
   string `'2'` and fails an integer.
 - **`security` is not enforced.** The spec's security requirements are not
