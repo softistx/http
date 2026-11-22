@@ -211,7 +211,7 @@ type Updated = Operations[Id]['responses'][200]['application/json']; // Employee
 ## The `ClientOperations` map
 
 `types.ts` describes each operation a second time, as a client calls it.
-This is the map [`@softistx/openapi-httpyz`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-httpyz/README.md)
+This is the map [`@softistx/openapi-httpyz`](https://github.com/softistx/http/blob/develop/packages/openapi-httpyz/README.md)
 reads, to type a client over `@softistx/httpyz`:
 
 ```ts
@@ -423,7 +423,7 @@ Written with the [`hono` option](options.md#hono) only. It holds:
   [stream](#streams): its handler writes each item, typed by the
   `operationId`.
 
-They are bound to the runtime in `@softistx/openapi-hono`. [Typed Hono routes](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/docs/guide.md)
+They are bound to the runtime in `@softistx/openapi-hono`. [Typed Hono routes](https://github.com/softistx/http/blob/develop/packages/openapi-hono/docs/guide.md)
 covers how to use them.
 
 ```ts

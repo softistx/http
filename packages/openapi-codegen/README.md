@@ -7,7 +7,7 @@ operation from an OpenAPI 3.1 or 3.2 document, whether it is one file or
 split across many. Types and validators are printed from the same reading of
 the spec, so they cannot disagree. With the `hono` option, it also types a
 Hono app's routes from the spec, which
-[`@softistx/openapi-hono`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/README.md) validates. With the `alxia`
+[`@softistx/openapi-hono`](https://github.com/softistx/http/blob/develop/packages/openapi-hono/README.md) validates. With the `alxia`
 option, it writes each operation as the data an
 [alxia](https://github.com/softistx/alxia) app's
 `app.route(operation, ...middlewares, handler)` takes, so the handler is the
@@ -85,7 +85,7 @@ argument: `defineConfig([{ input: 'a.yaml', output: 'gen/a' }, …],
 | `@softistx/openapi-codegen` | the generator: `generate()`, `defineConfig`, the pipeline stages |
 
 The Hono runtime that was `@softistx/openapi-codegen/hono` in 0.1.0 is now its
-own package, [`@softistx/openapi-hono`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/README.md).
+own package, [`@softistx/openapi-hono`](https://github.com/softistx/http/blob/develop/packages/openapi-hono/README.md).
 
 ## Usage
 
@@ -120,8 +120,8 @@ With `hono: true`, it writes a fifth, `hono.ts`, and with `alxia: true`,
 once `hono` is off, is deleted.
 
 `types.ts` also holds `ClientOperations`, the map
-[`@softistx/openapi-httpyz`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-httpyz/README.md) reads to type a
-client over [`@softistx/httpyz`](https://github.com/softistx/nxgt-http/blob/develop/packages/httpyz/README.md).
+[`@softistx/openapi-httpyz`](https://github.com/softistx/http/blob/develop/packages/openapi-httpyz/README.md) reads to type a
+client over [`@softistx/httpyz`](https://github.com/softistx/http/blob/develop/packages/httpyz/README.md).
 The `operations` table carries it in its type, so
 `createOpenApiClient(http, operations)` is typed from the table alone.
 A reply of server-sent events or JSON Lines is described an item at a time,
@@ -144,7 +144,7 @@ const query = operations.listEmployees.query.parse({ page: '2' }); // { page: 2 
 
 ### Validate scalars exactly
 
-A scalar of [`@softistx/typespec`](https://github.com/softistx/nxgt-http/blob/develop/packages/typespec/README.md)
+A scalar of [`@softistx/typespec`](https://github.com/softistx/http/blob/develop/packages/typespec/README.md)
 (`iban`, `countryCode`, `port`…) is checked by its pattern or its bounds,
 which cannot hold a checksum or a list. `scalars: 'exact'` checks it by its
 own schema from `@softistx/zod` instead:
@@ -251,7 +251,7 @@ createRoutes(app).put('/employees/{id}', auth, async (c) => {
 
 `auth` runs first. A request the spec refuses then gets a 400 listing every
 issue. A reply the spec does not declare does not compile.
-[Typed Hono routes](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/docs/guide.md) covers modules, error
+[Typed Hono routes](https://github.com/softistx/http/blob/develop/packages/openapi-hono/docs/guide.md) covers modules, error
 hooks and reply checks.
 
 ### Serve typed alxia routes
@@ -1411,7 +1411,7 @@ const streamEvents: <Id extends /* operations replying with events */>(
 
 `createApi` is one registry for the whole spec; `createRoutes` puts routes
 on one app, with a registry of its own. See
-[Typed Hono routes](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/docs/guide.md).
+[Typed Hono routes](https://github.com/softistx/http/blob/develop/packages/openapi-hono/docs/guide.md).
 
 `alxia.ts` is plain data, one constant per operation:
 
@@ -1512,7 +1512,7 @@ The package ships a `docs/` folder:
 - [troubleshooting](docs/troubleshooting.md): each trap, by the message you
   see;
 - [the roadmap](docs/roadmap.md): what is coming, and what is not planned;
-- [typed Hono routes](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/docs/guide.md), in
+- [typed Hono routes](https://github.com/softistx/http/blob/develop/packages/openapi-hono/docs/guide.md), in
   `@softistx/openapi-hono`: routes, validation errors, modules, reply checks;
 - [the architecture](docs/architecture/overview.md), for working on the
   generator.

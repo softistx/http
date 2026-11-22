@@ -727,7 +727,7 @@ maps it to the `@softistx/zod` schema only with `scalars: 'exact'`; the default 
 `'pattern'`.
 
 **Fix:** generate with
-[`scalars: 'exact'`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-codegen/docs/guide/options.md#scalars)
+[`scalars: 'exact'`](https://github.com/softistx/http/blob/develop/packages/openapi-codegen/docs/guide/options.md#scalars)
 (`bun add @softistx/zod`, then `generate({ …, scalars: 'exact' })`): `iban` is
 checked by `ibanSchema`, `countryCode` by its list of assigned codes. If you
 cannot, check the value in the handler against the exact rule, the list or the
@@ -750,7 +750,7 @@ where `@nxgt/graphql-scalars` refuses it.
 tell from `0`. For `nonNegativeInt`, `nonPositiveInt`, `port`, the bound holds,
 so the value passes (`positiveInt` and `negativeInt` refuse it by their bound).
 
-**Fix:** generate with [`scalars: 'exact'`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-codegen/docs/guide/options.md#scalars), whose schemas refuse `-0` for
+**Fix:** generate with [`scalars: 'exact'`](https://github.com/softistx/http/blob/develop/packages/openapi-codegen/docs/guide/options.md#scalars), whose schemas refuse `-0` for
 an integer scalar. Otherwise normalise in the handler when the sign matters:
 
 ```ts

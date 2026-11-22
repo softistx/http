@@ -26,7 +26,7 @@ yet.
 
 The routes `hono.ts` binds, their typing and its cost are tested in
 `@softistx/openapi-hono`, against these same fixture specs: see
-[its architecture](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/docs/architecture.md#testing).
+[its architecture](https://github.com/softistx/http/blob/develop/packages/openapi-hono/docs/architecture.md#testing).
 This package depends on no sibling, so its typecheck leaves out the
 fixtures' `hono.ts`, which imports that package.
 

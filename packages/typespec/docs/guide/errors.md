@@ -75,7 +75,7 @@ bunx --no-install tsp compile api && bunx nxgt-openapi generate
 
 A Hono handler then answers the 404 with the generated type. The generated
 `hono.ts` imports
-[`@softistx/openapi-hono`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/README.md),
+[`@softistx/openapi-hono`](https://github.com/softistx/http/blob/develop/packages/openapi-hono/README.md),
 and its validators `zod`: install them with `hono`.
 
 ```sh
@@ -151,7 +151,7 @@ on every operation that takes a parameter or a body, whether the spec says
 so or not. Beside `BadRequest`, the 400 is typed
 `BadRequestBody | ValidationErrorBody`. An app that answers a refused request
 its own way, through `onValidationError`, turns that off with the generator's
-[`validationErrors: false`](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-codegen/docs/guide/options.md#validationerrors).
+[`validationErrors: false`](https://github.com/softistx/http/blob/develop/packages/openapi-codegen/docs/guide/options.md#validationerrors).
 
 ## Each response
 

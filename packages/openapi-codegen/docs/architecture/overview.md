@@ -26,7 +26,7 @@ app.
 | [Emitters](emitters.md) | `src/emit/` | `ApiIR` | `GeneratedFile[]` |
 | Writer | `src/writer/` | files | written, unchanged and drifted paths |
 | Command line | `src/cli.ts`, `src/cli/run.ts`, `src/config.ts` | arguments, a config file | `generate()` per config, an exit code |
-| [Hono runtime](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/docs/architecture.md) | `@softistx/openapi-hono` | the operations table, a Hono app | routes that validate, then call the handler |
+| [Hono runtime](https://github.com/softistx/http/blob/develop/packages/openapi-hono/docs/architecture.md) | `@softistx/openapi-hono` | the operations table, a Hono app | routes that validate, then call the handler |
 
 `src/errors.ts` holds the diagnostic model that every stage shares.
 

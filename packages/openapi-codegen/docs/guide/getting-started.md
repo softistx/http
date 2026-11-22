@@ -90,7 +90,7 @@ const input = zNewEmployee.parse(await request.json()); // throws a ZodError on 
 ```
 
 [The generated code](generated-code.md) walks through every file, and
-[Typed Hono routes](https://github.com/softistx/nxgt-http/blob/develop/packages/openapi-hono/docs/guide.md) covers serving the spec with Hono.
+[Typed Hono routes](https://github.com/softistx/http/blob/develop/packages/openapi-hono/docs/guide.md) covers serving the spec with Hono.
 
 ## Keep the files in step, in CI
 
