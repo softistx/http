@@ -1,5 +1,11 @@
 # @softistx/openapi-nuxt
 
+## 0.4.2
+
+### Patch Changes
+
+- [#217](https://github.com/softistx/http/pull/217) [`9311d00`](https://github.com/softistx/http/commit/9311d005d078ce728aa31e8b067f1455cd36cebb) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Raise the `@nuxt/kit` and `@nuxt/schema` dependency ranges to `^4.7.0`.
+
 ## 0.4.1
 
 ### Patch Changes
