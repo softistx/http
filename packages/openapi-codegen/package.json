@@ -47,15 +47,15 @@
 	},
 	"devDependencies": {
 		"@softistx/zod": "^0.3.1",
-		"@redocly/openapi-core": "^2.52.1",
-		"@types/bun": "^1.4.0",
-		"@typespec/compiler": "1.17.0",
-		"@typespec/http": "1.17.0",
-		"@typespec/openapi": "1.17.0",
-		"@typespec/openapi3": "1.17.0",
-		"hono": "^4.13.4",
+		"@redocly/openapi-core": "^2.83.0",
+		"@types/bun": "^1.4.5",
+		"@typespec/compiler": "1.18.0",
+		"@typespec/http": "1.18.0",
+		"@typespec/openapi": "1.18.0",
+		"@typespec/openapi3": "1.18.0",
+		"hono": "^4.13.22",
 		"openapi-fetch": "^0.17.0",
-		"zod": "^4.5.4"
+		"zod": "^4.6.7"
 	},
 	"peerDependencies": {
 		"@softistx/zod": "^0.3.0",

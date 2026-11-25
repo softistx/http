@@ -38,10 +38,10 @@
 		"@softistx/httpyz": "workspace:^",
 		"@softistx/openapi-codegen": "workspace:^",
 		"@softistx/openapi-httpyz": "workspace:^",
-		"@types/bun": "^1.4.0",
+		"@types/bun": "^1.4.5",
 		"msw": "^2.15.0",
 		"typescript-6": "npm:typescript@~6.0.3",
-		"zod": "^4.5.4"
+		"zod": "^4.6.7"
 	},
 	"peerDependencies": {
 		"@softistx/httpyz": "workspace:^",

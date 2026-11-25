@@ -14,7 +14,7 @@ runs:
     - name: Setup Bun
       uses: oven-sh/setup-bun@v2
       with:
-        bun-version: 1.4.4
+        bun-version: 1.4.5
     # `@softistx/openapi-nuxt`'s specs build their fixture app with Nuxt, under
     # Node as an app is built, and Nuxt 4 wants a newer Node than the runner's.
     - name: Setup Node

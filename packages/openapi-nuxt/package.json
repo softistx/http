@@ -58,8 +58,8 @@
 		"typecheck": "bun run fixtures && tsc --noEmit && nuxi prepare test/app && tsc --noEmit -p test/app/.nuxt/tsconfig.app.json && tsc --noEmit -p test/app/.nuxt/tsconfig.server.json"
 	},
 	"dependencies": {
-		"@nuxt/kit": "^4.0.0",
-		"@nuxt/schema": "^4.0.0",
+		"@nuxt/kit": "^4.7.0",
+		"@nuxt/schema": "^4.7.0",
 		"h3": "^1.15.0"
 	},
 	"devDependencies": {
@@ -68,12 +68,12 @@
 		"@softistx/openapi-codegen": "workspace:^",
 		"@softistx/openapi-hono": "workspace:^",
 		"@softistx/openapi-httpyz": "workspace:^",
-		"@tanstack/vue-query": "^5.102.8",
-		"@types/bun": "^1.4.0",
-		"hono": "^4.13.4",
-		"nuxt": "^4.5.2",
-		"vue": "^3.5.0",
-		"zod": "^4.5.4"
+		"@tanstack/vue-query": "^5.108.4",
+		"@types/bun": "^1.4.5",
+		"hono": "^4.13.22",
+		"nuxt": "^4.7.0",
+		"vue": "^3.5.46",
+		"zod": "^4.6.7"
 	},
 	"peerDependencies": {
 		"@softistx/httpyz": "workspace:^",
