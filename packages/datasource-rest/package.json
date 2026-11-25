@@ -43,8 +43,8 @@
 		"@softistx/httpyz": "workspace:^",
 		"@softistx/openapi-codegen": "workspace:^",
 		"@softistx/openapi-httpyz": "workspace:^",
-		"@types/bun": "^1.4.0",
-		"zod": "^4.5.4"
+		"@types/bun": "^1.4.5",
+		"zod": "^4.6.7"
 	},
 	"peerDependencies": {
 		"@softistx/httpyz": "workspace:^",

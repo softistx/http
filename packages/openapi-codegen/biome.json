@@ -2,6 +2,6 @@
 	"root": false,
 	"extends": "//",
 	"files": {
-		"includes": ["**", "!**/dist", "!test/generated"]
+		"includes": ["**", "!**/dist", "!test/generated", "!test/fixtures"]
 	}
 }
