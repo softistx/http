@@ -9,7 +9,7 @@ export async function onRegistry(name: string): Promise<boolean> {
 	return res?.ok ?? false;
 }
 
-/** A private package answers 404 without the token: send it when set. */
+/** Send the token when set (a public package answers without it). */
 function npmAuth(): Record<string, string> {
 	const token =
 		process.env['NPM_TOKEN'] ?? process.env['NPM_SOFTISTX_READ_TOKEN'];
