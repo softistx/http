@@ -1,5 +1,14 @@
 # @softistx/openapi-msw
 
+## 0.3.2
+
+### Patch Changes
+
+- [#219](https://github.com/softistx/http/pull/219) [`0aee9e9`](https://github.com/softistx/http/commit/0aee9e96188b6d043b8e7050de6772693a26ab3a) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Publish on npmjs with public access: no token or scope mapping is needed to install.
+- Updated dependencies [[`0aee9e9`](https://github.com/softistx/http/commit/0aee9e96188b6d043b8e7050de6772693a26ab3a)]:
+  - @softistx/httpyz@0.6.2
+  - @softistx/openapi-httpyz@0.4.2
+
 ## 0.3.1
 
 ### Patch Changes
