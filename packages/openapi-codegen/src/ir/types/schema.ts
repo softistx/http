@@ -83,10 +83,7 @@ export interface ArrayNode extends Annotations {
  * spec's silence, and the generator's `unknownKeys` option decides it.
  */
 export type Additional =
-	| 'default'
-	| 'strict'
-	| 'loose'
-	| { schema: SchemaNode };
+	'default' | 'strict' | 'loose' | { schema: SchemaNode };
 
 export interface Property {
 	name: string;

@@ -38,7 +38,7 @@
 		"@softistx/httpyz": "workspace:^",
 		"@softistx/openapi-codegen": "workspace:^",
 		"@softistx/openapi-hono": "workspace:^",
-		"@types/bun": "^1.4.5",
+		"@types/bun": "^1.5.0",
 		"hono": "^4.13.22",
 		"zod": "^4.6.7"
 	},
