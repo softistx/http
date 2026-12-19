@@ -38,7 +38,7 @@
 	"devDependencies": {
 		"@softistx/httpyz": "workspace:^",
 		"@softistx/openapi-codegen": "workspace:^",
-		"@types/bun": "^1.4.5",
+		"@types/bun": "^1.5.0",
 		"hono": "^4.13.22",
 		"typescript-6": "npm:typescript@~6.0.3",
 		"zod": "^4.6.7"

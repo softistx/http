@@ -47,8 +47,7 @@ export type QueryNames<Input> = Input extends { readonly query?: infer Query }
  * input that returns each call's: its own `signal`, `latest` or headers.
  */
 export type MutationInit<Variables> =
-	| OperationInit
-	| ((variables: Variables) => OperationInit | undefined);
+	OperationInit | ((variables: Variables) => OperationInit | undefined);
 
 export interface OpenApiMutationOptions<Variables, Data> {
 	readonly mutationKey: readonly unknown[];

@@ -5,12 +5,7 @@ import type { Context } from 'hono';
  * `body` for a text body, which a handler reads with `c.req.text()`.
  */
 export type ValidationTarget =
-	| 'param'
-	| 'query'
-	| 'header'
-	| 'json'
-	| 'form'
-	| 'body';
+	'param' | 'query' | 'header' | 'json' | 'form' | 'body';
 
 export interface ValidationIssue {
 	target: ValidationTarget | 'response';

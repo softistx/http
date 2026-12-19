@@ -27,8 +27,7 @@ export type PathInput<Path extends string> = [PathParamNames<Path>] extends [
 export type QueryValue = ParamValue | readonly ParamValue[] | null | undefined;
 
 export type QueryInput =
-	| { readonly [name: string]: QueryValue }
-	| URLSearchParams;
+	{ readonly [name: string]: QueryValue } | URLSearchParams;
 
 /**
  * A form's fields: each value as text, a list as a repeated field, a `Blob`
