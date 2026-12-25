@@ -47,7 +47,7 @@
 	},
 	"devDependencies": {
 		"@softistx/zod": "^0.3.2",
-		"@redocly/openapi-core": "^2.97.0",
+		"@redocly/openapi-core": "^2.99.0",
 		"@types/bun": "^1.5.0",
 		"@typespec/compiler": "1.19.0",
 		"@typespec/http": "1.19.0",

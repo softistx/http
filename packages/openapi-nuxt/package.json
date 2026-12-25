@@ -58,8 +58,8 @@
 		"typecheck": "bun run fixtures && tsc --noEmit && nuxi prepare test/app && tsc --noEmit -p test/app/.nuxt/tsconfig.app.json && tsc --noEmit -p test/app/.nuxt/tsconfig.server.json"
 	},
 	"dependencies": {
-		"@nuxt/kit": "^4.7.0",
-		"@nuxt/schema": "^4.7.0",
+		"@nuxt/kit": "^4.7.1",
+		"@nuxt/schema": "^4.7.1",
 		"h3": "^1.15.0"
 	},
 	"devDependencies": {
