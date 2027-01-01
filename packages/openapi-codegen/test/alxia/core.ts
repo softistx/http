@@ -5,7 +5,7 @@
  * one per event name, and the `RouteOperation` that
  * `app.route(operation, ...middlewares, handler)` takes, which
  * `test/types/alxia.ts` holds every fixture's operations to. A deliberate
- * copy, kept in step with alxia by hand: see AGENTS.md.
+ * copy, kept in step with alxia by hand: see docs/agents/duplication.md.
  */
 
 export interface StandardSchemaV1<Input = unknown, Output = Input> {

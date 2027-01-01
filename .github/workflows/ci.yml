@@ -34,7 +34,7 @@ jobs:
     # The runner comes from the org variable CI_RUNNER_LIBS, JSON: a string or a
     # label array; ubuntu-latest when unset.
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
-    # Measured on the laptop, 2026-11-05 (see the numbers in AGENTS.md): a
+    # Measured on the laptop, 2026-11-05 (see the numbers in docs/agents/ci.md): a
     # change to scripts/ or a root file selects every package, the worst case.
     # The CPU-capped vps runner can take 2.5 times the laptop's time, plus the
     # install. A change to one package with its dependents is far shorter. Past
