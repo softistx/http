@@ -61,7 +61,7 @@ bun run verify:artifacts
 A change under `packages/` needs a changeset (`bun changeset`). Merging to
 `develop` opens a "Version packages" PR; merging it publishes nothing. A tag
 on the merged commit does (`publish.yml`, npmjs only).
-[AGENTS.md](AGENTS.md) explains why each of these steps exists.
+[docs/agents/releasing.md](docs/agents/releasing.md) explains why each of these steps exists.
 
 ## License
 
